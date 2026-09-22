@@ -277,9 +277,10 @@ sessionStorage.setItem("admin", JSON.stringify(response.user));
   style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}
 >
   {lockTime > 0
-    ? `حاول بعد ${Math.ceil(lockTime / 60)} دقيقة`
+    ? `حاول بعد ${lockTime >= 60 ? `${Math.ceil(lockTime / 60)} دقيقة` : `${lockTime} ثانية`}`
     : "دخول"}
 </button>
+
         </div>
         </form>
       </div>

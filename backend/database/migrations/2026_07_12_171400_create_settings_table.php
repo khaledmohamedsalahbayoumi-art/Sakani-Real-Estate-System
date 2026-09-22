@@ -13,9 +13,14 @@ return new class extends Migration
     {
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
-             $table->string('key')->unique();
-
-    $table->longText('value')->nullable();
+            $table->string('site_name')->default('سكني العقارية');
+            $table->string('phone')->default('01001234567');
+            $table->string('email')->default('contact@sakani.com');
+            $table->string('whatsapp')->nullable();
+            $table->text('address')->nullable();
+            $table->string('facebook')->nullable();
+            $table->string('instagram')->nullable();
+            $table->text('about')->nullable();
             $table->timestamps();
         });
     }

@@ -23,18 +23,23 @@ function Need() {
 const [requestType, setRequestType] = useState("");
 const navigate = useNavigate();
 const options = [
-  
   {
     key: "buy",
-    label: "عايز تشتري",
+    label: "عايز تشتري عقار",
     icon: ShoppingBag,
-    text: "قدّم طلب شراء بالمواصفات اللي محتاجها",
+    text: "قدّم طلب شراء بالمواصفات اللي محتاجها وسنتواصل معك بأفضل الفرص",
   },
   {
     key: "rent",
-    label: "عايز تأجر",
+    label: "عايز تأجر عقار",
     icon: KeyRound,
-    text: "قدّم طلب إيجار بالمواصفات اللي تناسبك",
+    text: "قدّم طلب إيجار بالمواصفات والميزانية اللي تناسبك في دمياط",
+  },
+  {
+    key: "sell",
+    label: "عايز تعرض عقارك",
+    icon: Tag,
+    text: "تواصل معنا لعرض شقتك أو عقارك وتسويقه لأكبر قاعدة مشترين",
   },
 ];
   return (
@@ -77,7 +82,7 @@ const options = [
                 as="button"
                onClick={() => {
                 if (o.key === "sell") {
-                  navigate("/sell");
+                  navigate("/contact");
                 } else {
                     setRequestType(o.key);
                     setOpenModal(true);

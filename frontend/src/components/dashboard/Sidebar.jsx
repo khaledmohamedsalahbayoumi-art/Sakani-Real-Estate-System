@@ -7,9 +7,11 @@ import {
   FolderTree,
   MapPinned,
   ClipboardList,
+  HelpCircle,
   MessageSquare,
   BarChart3,
   Settings,
+  Users,
   LogOut,
 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
@@ -41,15 +43,25 @@ const menuItems = [
     path: "/dashboard/reservations",
   },
   {
-  title: "رسائل التواصل",
-  icon: MessageSquare,
-  path: "/dashboard/contact-messages",
-},
+    title: "طلبات محتاج إيه؟",
+    icon: HelpCircle,
+    path: "/dashboard/need-requests",
+  },
+  {
+    title: "رسائل التواصل",
+    icon: MessageSquare,
+    path: "/dashboard/contact-messages",
+  },
 
   {
     title: "الإحصائيات",
     icon: BarChart3,
     path: "/dashboard/statistics",
+  },
+  {
+    title: "إدارة المستخدمين",
+    icon: Users,
+    path: "/dashboard/users",
   },
   {
     title: "الإعدادات",

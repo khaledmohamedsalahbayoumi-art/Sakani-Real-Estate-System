@@ -7,6 +7,9 @@ use App\Models\Category;
 use App\Models\Location;
 use App\Models\Property;
 use App\Models\Reservation;
+use App\Models\NeedRequest;
+use App\Models\ContactMessage;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -27,15 +30,17 @@ class DashboardController extends Controller
             return now()->subMonths($i)->format('Y-m');
         })->values();
 
-        $propertiesMonthly = Property::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
-            ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
-            ->groupBy('month')
-            ->pluck('total', 'month');
+        $startDate = now()->subMonths(5)->startOfMonth();
 
-        $reservationsMonthly = Reservation::selectRaw("DATE_FORMAT(created_at, '%Y-%m') as month, COUNT(*) as total")
-            ->where('created_at', '>=', now()->subMonths(5)->startOfMonth())
-            ->groupBy('month')
-            ->pluck('total', 'month');
+        $propertiesMonthly = Property::where('created_at', '>=', $startDate)
+            ->get(['created_at'])
+            ->groupBy(fn ($p) => $p->created_at->format('Y-m'))
+            ->map->count();
+
+        $reservationsMonthly = Reservation::where('created_at', '>=', $startDate)
+            ->get(['created_at'])
+            ->groupBy(fn ($r) => $r->created_at->format('Y-m'))
+            ->map->count();
 
         $monthlyStats = $months->map(function ($month) use ($propertiesMonthly, $reservationsMonthly) {
             return [
@@ -63,6 +68,85 @@ class DashboardController extends Controller
             'recent_reservations'   => $recentReservations,
             'monthly_stats'         => $monthlyStats,
             'category_distribution' => $categoryDistribution,
+        ]);
+    }
+
+    public function notifications()
+    {
+        $reservations = Reservation::with('property:id,title')
+            ->latest()
+            ->take(15)
+            ->get()
+            ->map(function ($r) {
+                return [
+                    'id'          => 'reservation_' . $r->id,
+                    'entity_id'   => $r->id,
+                    'category'    => 'reservation',
+                    'title'       => 'طلب حجز عقار جديد',
+                    'client_name' => $r->name,
+                    'phone'       => $r->phone,
+                    'subtitle'    => $r->property ? $r->property->title : ($r->message ? Str::limit($r->message, 45) : 'حجز عقار'),
+                    'status'      => $r->status,
+                    'link'        => '/dashboard/reservations',
+                    'created_at'  => $r->created_at ? $r->created_at->toISOString() : now()->toISOString(),
+                ];
+            });
+
+        $needs = NeedRequest::latest()
+            ->take(15)
+            ->get()
+            ->map(function ($n) {
+                $isRent = ($n->listing_type === 'rent' || $n->listing_type === 'إيجار');
+                $typeLabel = $isRent ? 'طلب إيجار جديد (محتاج إيه؟)' : 'طلب شراء جديد (محتاج إيه؟)';
+                $details = trim(($n->property_type ?? 'عقار') . ($n->location ? ' في ' . $n->location : ''));
+                if ($n->budget) {
+                    $details .= ' - ميزانية: ' . number_format($n->budget) . ' ج.م';
+                }
+                return [
+                    'id'          => 'need_' . $n->id,
+                    'entity_id'   => $n->id,
+                    'category'    => $isRent ? 'need_rent' : 'need_buy',
+                    'title'       => $typeLabel,
+                    'client_name' => $n->name,
+                    'phone'       => $n->phone,
+                    'subtitle'    => $details,
+                    'status'      => $n->status,
+                    'link'        => '/dashboard/need-requests',
+                    'created_at'  => $n->created_at ? $n->created_at->toISOString() : now()->toISOString(),
+                ];
+            });
+
+        $messages = ContactMessage::latest()
+            ->take(15)
+            ->get()
+            ->map(function ($m) {
+                return [
+                    'id'          => 'message_' . $m->id,
+                    'entity_id'   => $m->id,
+                    'category'    => 'contact',
+                    'title'       => 'رسالة تواصل جديدة',
+                    'client_name' => $m->name,
+                    'phone'       => $m->phone,
+                    'subtitle'    => $m->subject ?: Str::limit($m->message, 45),
+                    'status'      => $m->status,
+                    'link'        => '/dashboard/contact-messages',
+                    'created_at'  => $m->created_at ? $m->created_at->toISOString() : now()->toISOString(),
+                ];
+            });
+
+        $all = $reservations->concat($needs)->concat($messages)
+            ->sortByDesc('created_at')
+            ->values()
+            ->take(25);
+
+        return response()->json([
+            'notifications' => $all,
+            'counts'        => [
+                'total'        => $all->count(),
+                'reservations' => $reservations->count(),
+                'needs'        => $needs->count(),
+                'messages'     => $messages->count(),
+            ]
         ]);
     }
 }

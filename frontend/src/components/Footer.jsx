@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Building2,
   Phone,
@@ -14,24 +14,82 @@ import {
 } from "react-icons/fa6";
 
 import { COFFEE } from "../constants/constants";
+import { getSiteSettings } from "../services/settingsService";
 
 /* -------------------------------------------------------------------- */
 /*  Footer                                                               */
 /* -------------------------------------------------------------------- */
 function Footer() {
-  const quickLinks = [
-  { label: "الرئيسية", path: "/" },
-  { label: "شراء", path: "/buy" },
+  const navigate = useNavigate();
 
-  { label: "إيجار", path: "/rent" },
-  { label: "محتاج اي؟", path: "/need" },
-];
-const navigate = useNavigate();
+  const [settings, setSettings] = useState({
+    site_name: "سكني",
+    phone: "01067725976",
+    whatsapp: "201001234567",
+    email: "sakani.eg23@gmail.com",
+    address: "دمياط الجديدة، مصر",
+    about: "شريكك العقاري الموثوق في دمياط ودمياط الجديدة، نقدم خدمات البيع والشراء والإيجار بثقة وخبرة تمتد لسنوات.",
+    facebook: "https://facebook.com",
+    instagram: "https://instagram.com",
+  });
+
+  useEffect(() => {
+    getSiteSettings()
+      .then((data) => {
+        if (data) {
+          setSettings((prev) => ({
+            ...prev,
+            ...data,
+          }));
+        }
+      })
+      .catch((err) => console.error("فشل تحميل إعدادات الفوتر:", err));
+
+    const handleSettingsUpdated = (e) => {
+      if (e.detail) {
+        setSettings((prev) => ({
+          ...prev,
+          ...e.detail,
+        }));
+      }
+    };
+
+    window.addEventListener("sakani:settings-updated", handleSettingsUpdated);
+    return () => {
+      window.removeEventListener("sakani:settings-updated", handleSettingsUpdated);
+    };
+  }, []);
+
+  const quickLinks = [
+    { label: "الرئيسية", path: "/" },
+    { label: "شراء", path: "/buy" },
+    { label: "إيجار", path: "/rent" },
+    { label: "محتاج اي؟", path: "/need" },
+  ];
+
+  const cleanWhatsapp = (settings.whatsapp || "201001234567").replace(/[^0-9]/g, "");
+
   const socialLinks = [
-    { icon: FaWhatsapp, href: "https://chat.whatsapp.com/DIZms7FvL198Vb1mssASbL", label: "واتساب" },
-    { icon: FaInstagram, href: "https://instagram.com", label: "إنستجرام" },
-    { icon: FaFacebookF, href: "https://www.facebook.com/share/1LY2JvTmGu/", label: "فيسبوك" },
-    { icon: FaTelegram, href: "https://t.me/sakani264", label: "تليجرام" },
+    {
+      icon: FaWhatsapp,
+      href: `https://wa.me/${cleanWhatsapp}`,
+      label: "واتساب",
+    },
+    {
+      icon: FaInstagram,
+      href: settings.instagram || "https://instagram.com",
+      label: "إنستجرام",
+    },
+    {
+      icon: FaFacebookF,
+      href: settings.facebook || "https://facebook.com",
+      label: "فيسبوك",
+    },
+    {
+      icon: FaTelegram,
+      href: "https://t.me/sakani264",
+      label: "تليجرام",
+    },
   ];
 
   return (
@@ -52,12 +110,12 @@ const navigate = useNavigate();
                 <Building2 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" style={{ color: COFFEE.darkest }} />
               </div>
               <span className="text-xl sm:text-2xl font-extrabold" style={{ color: COFFEE.creamSoft }}>
-                سكني
+                {settings.site_name || "سكني"}
               </span>
             </div>
-            <p className="text-sm sm:text-base leading-relaxed max-w-md" style={{ color: COFFEE.cream }}>
-              شريكك العقاري الموثوق في دمياط ودمياط الجديدة، نقدم خدمات البيع
-              والشراء والإيجار بثقة وخبرة تمتد لسنوات.
+            <p className="text-sm sm:text-base leading-relaxed max-w-md font-medium" style={{ color: COFFEE.cream }}>
+              {settings.about ||
+                "شريكك العقاري الموثوق في دمياط ودمياط الجديدة، نقدم خدمات البيع والشراء والإيجار بثقة وخبرة تمتد لسنوات."}
             </p>
           </div>
 
@@ -94,21 +152,55 @@ const navigate = useNavigate();
             >
               تواصل معنا
             </h3>
-            <ul className="space-y-1.5 sm:space-y-2">
-              <li className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 shrink-0" style={{ color: COFFEE.gold }} />
-                <span className="text-sm sm:text-base" style={{ color: COFFEE.cream }}>01067725976</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 shrink-0" style={{ color: COFFEE.gold }} />
-                <span className="text-sm sm:text-base break-all" style={{ color: COFFEE.cream }}>
-                  sakani.eg23@gmail.com
-                </span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 shrink-0" style={{ color: COFFEE.gold }} />
-                <span className="text-sm sm:text-base" style={{ color: COFFEE.cream }}>دمياط الجديدة، مصر</span>
-              </li>
+            <ul className="space-y-2.5 sm:space-y-3">
+              {settings.phone && (
+                <li className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 shrink-0" style={{ color: COFFEE.gold }} />
+                  <a
+                    href={`tel:${settings.phone}`}
+                    className="text-sm sm:text-base hover:underline transition"
+                    style={{ color: COFFEE.cream }}
+                    dir="ltr"
+                  >
+                    {settings.phone}
+                  </a>
+                </li>
+              )}
+
+              {settings.email && (
+                <li className="flex items-center gap-2">
+                  <Mail className="w-4 h-4 shrink-0" style={{ color: COFFEE.gold }} />
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="text-sm sm:text-base break-all hover:underline transition"
+                    style={{ color: COFFEE.cream }}
+                    dir="ltr"
+                  >
+                    {settings.email}
+                  </a>
+                </li>
+              )}
+
+              {settings.address &&
+                settings.address
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean)
+                  .map((branch, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <MapPin
+                        className="w-4 h-4 shrink-0 mt-1"
+                        style={{ color: COFFEE.gold }}
+                      />
+                      <span
+                        className="text-sm sm:text-base leading-relaxed"
+                        style={{ color: COFFEE.cream }}
+                      >
+                        {branch}
+                      </span>
+                    </li>
+                  ))}
+
             </ul>
           </div>
 
@@ -150,7 +242,7 @@ const navigate = useNavigate();
       <div style={{ borderTop: "1px solid rgba(245,239,230,0.12)" }}>
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row items-center justify-between gap-1.5">
           <p className="text-xs sm:text-sm" style={{ color: COFFEE.cream }}>
-            © {new Date().getFullYear()} سكني. جميع الحقوق محفوظة.
+            © {new Date().getFullYear()} {settings.site_name || "سكني"}. جميع الحقوق محفوظة.
           </p>
           <p className="text-xs sm:text-sm" style={{ color: COFFEE.cream }}>
             صنع بكل حب في دمياط

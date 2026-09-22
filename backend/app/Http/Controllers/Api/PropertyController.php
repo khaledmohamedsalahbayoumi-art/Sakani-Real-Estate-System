@@ -19,15 +19,29 @@ class PropertyController extends Controller
 
     public function byCategory($category)
     {
+        $categories = in_array($category, ['buy', 'sell']) ? ['buy', 'sell', 'شراء', 'بيع'] : [$category];
+        if ($category === 'rent') {
+            $categories[] = 'إيجار';
+        }
+
         $properties = Property::with('category', 'propertyType', 'location', 'images', 'amenities')
-            ->whereHas('category', function ($query) use ($category) {
-                $query->where('slug', $category);
+            ->where(function ($query) use ($categories, $category) {
+                if (is_numeric($category)) {
+                    $query->where('category_id', $category);
+                } else {
+                    $query->whereHas('category', function ($sub) use ($categories, $category) {
+                        $sub->whereIn('slug', $categories)
+                            ->orWhereIn('name', $categories)
+                            ->orWhere('id', $category);
+                    });
+                }
             })
             ->latest()
             ->get();
 
         return response()->json($properties);
     }
+
 
     public function store(Request $request)
     {
@@ -44,6 +58,7 @@ class PropertyController extends Controller
             'floor' => 'nullable|integer',
             'balconies' => 'nullable|integer',
             'finishing' => 'nullable|in:super_lux,lux,semi_finished,red_brick',
+            'furnishing' => 'nullable|in:furnished,unfurnished',
             'video_url' => 'nullable|string',
             'video_public_id' => 'nullable|string',
             'status' => 'nullable|in:available,reserved,sold,rented',
@@ -63,6 +78,7 @@ class PropertyController extends Controller
             'floor' => $request->floor,
             'balconies' => $request->balconies,
             'finishing' => $request->finishing,
+            'furnishing' => $request->furnishing,
             'video_url' => $request->video_url,
             'video_public_id' => $request->video_public_id,
             'status' => $request->status ?? 'available',
@@ -70,8 +86,9 @@ class PropertyController extends Controller
         ]);
     
         if ($request->filled('amenities')) {
-    $property->amenities()->sync($request->amenities);
-}
+            $property->amenities()->sync($request->amenities);
+        }
+
         return response()->json([
             'message' => 'Property created successfully',
             'data' => Property::with('category', 'propertyType', 'location', 'images', 'amenities')->find($property->id)
@@ -88,11 +105,31 @@ class PropertyController extends Controller
     {
         $property = Property::findOrFail($id);
 
-        $request->validate([
+        $validated = $request->validate([
+            'title' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|required|string',
+            'price' => 'sometimes|required|numeric',
+            'property_type_id' => 'sometimes|required|exists:property_types,id',
+            'category_id' => 'sometimes|required|exists:categories,id',
+            'location_id' => 'sometimes|required|exists:locations,id',
+            'area' => 'sometimes|required|integer',
+            'rooms' => 'sometimes|required|integer',
+            'bathrooms' => 'sometimes|required|integer',
+            'floor' => 'nullable|integer',
+            'balconies' => 'nullable|integer',
+            'finishing' => 'nullable|in:super_lux,lux,semi_finished,red_brick',
+            'furnishing' => 'nullable|in:furnished,unfurnished',
+            'video_url' => 'nullable|string',
+            'video_public_id' => 'nullable|string',
             'status' => 'nullable|in:available,reserved,sold,rented',
+            'featured' => 'boolean',
         ]);
 
-        $property->update($request->all());
+        $property->update($validated);
+
+        if ($request->has('amenities')) {
+            $property->amenities()->sync($request->amenities ?? []);
+        }
 
         return response()->json([
             'message' => 'Property updated successfully',

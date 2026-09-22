@@ -4,7 +4,14 @@ import { COFFEE } from "../../constants/constants";
 import Swal from "sweetalert2";
 import { updateAdminCredentials } from "../../services/settingsService";
 function AdminSettings() {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem("admin");
+      return cached ? JSON.parse(cached).username || "" : "";
+    } catch {
+      return "";
+    }
+  });
  
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -27,6 +34,14 @@ function AdminSettings() {
       password,
       password_confirmation: confirmPassword,
     });
+
+    try {
+      const cached = sessionStorage.getItem("admin");
+      const current = cached ? JSON.parse(cached) : {};
+      const updated = { ...current, username: name };
+      sessionStorage.setItem("admin", JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent("sakani:user-updated", { detail: updated }));
+    } catch {}
 
     Swal.fire({
       icon: "success",

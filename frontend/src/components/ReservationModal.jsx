@@ -32,6 +32,7 @@ function ReservationModal({ open, property, onClose }) {
         message: form.message,
       });
 
+      window.dispatchEvent(new CustomEvent("sakani:refresh-notifications"));
       setSuccess(true);
     } catch (error) {
       console.error(error);

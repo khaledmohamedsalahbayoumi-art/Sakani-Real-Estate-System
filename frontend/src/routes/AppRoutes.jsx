@@ -18,6 +18,8 @@ import Statistics from "../pages/dashboard/Statistics";
 import Settings from "../pages/dashboard/Settings";
 import ProtectedRoute from "../components/ProtectedRoute";
 import ContactMessages from "../pages/dashboard/ContactMessages";
+import NeedRequests from "../pages/dashboard/NeedRequests";
+import Users from "../pages/dashboard/Users";
 function AppRoutes({
   properties,
   favorites,
@@ -141,8 +143,16 @@ function AppRoutes({
     element={<Settings />}
 />
 <Route
+  path="need-requests"
+  element={<NeedRequests />}
+/>
+<Route
   path="contact-messages"
   element={<ContactMessages />}
+/>
+<Route
+  path="users"
+  element={<Users />}
 />
 </Route>
 

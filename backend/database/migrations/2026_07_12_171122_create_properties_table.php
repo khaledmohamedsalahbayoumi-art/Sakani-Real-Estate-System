@@ -53,12 +53,12 @@ $table->string('video_public_id')->nullable();
         'lux',
         'semi_finished',
         'red_brick'
-    ]);
+    ])->nullable();
 
     $table->enum('furnishing', [
         'furnished',
         'unfurnished'
-    ]);
+    ])->nullable();
 
     $table->enum('status', [
     'available',

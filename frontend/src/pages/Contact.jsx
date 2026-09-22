@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 import {
   Phone,
   MapPin,
-  Image as ImageIcon,
+  Mail,
 } from "lucide-react";
 
 import Reveal from "../components/Reveal";
 
 import { COFFEE } from "../constants/constants";
 import { sendContactMessage } from "../services/contactService";
-
+import { getSiteSettings } from "../services/settingsService";
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: تواصل معنا                                                     */
@@ -21,6 +21,40 @@ function Contact() {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [formError, setFormError] = useState("");
+
+  const [settings, setSettings] = useState({
+    phone: "01067725976",
+    address: "دمياط الجديدة، مصر",
+    email: "sakani.eg23@gmail.com",
+  });
+
+  useEffect(() => {
+    getSiteSettings()
+      .then((data) => {
+        if (data) {
+          setSettings((prev) => ({
+            ...prev,
+            ...data,
+          }));
+        }
+      })
+      .catch((err) => console.error("فشل تحميل إعدادات التواصل:", err));
+
+    const handleSettingsUpdated = (e) => {
+      if (e.detail) {
+        setSettings((prev) => ({
+          ...prev,
+          ...e.detail,
+        }));
+      }
+    };
+
+    window.addEventListener("sakani:settings-updated", handleSettingsUpdated);
+    return () => {
+      window.removeEventListener("sakani:settings-updated", handleSettingsUpdated);
+    };
+  }, []);
+
   return (
     <div
       className="min-h-[70vh] w-full overflow-x-hidden py-16 px-4 sm:px-6 flex justify-center"
@@ -41,32 +75,65 @@ function Contact() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
           <Reveal
             delay={0}
-            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[120px]"
+            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[130px]"
           >
             <Phone className="w-6 h-6 mb-3 animate-float" style={{ color: COFFEE.gold }} />
-            <p className="font-bold text-sm break-words" style={{ color: COFFEE.dark }}>
-              01067725976
-            </p>
+            <a
+              href={`tel:${settings.phone}`}
+              className="font-bold text-sm sm:text-base break-words hover:underline"
+              style={{ color: COFFEE.dark }}
+              dir="ltr"
+            >
+              {settings.phone || "01067725976"}
+            </a>
           </Reveal>
+
           <Reveal
             delay={120}
-            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[120px]"
+            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[130px]"
           >
-            <MapPin className="w-6 h-6 mb-3 animate-float-delay" style={{ color: COFFEE.gold }} />
-            <p className="font-bold text-sm break-words" style={{ color: COFFEE.dark }}>
-              دمياط الجديدة، مصر
-            </p>
+            <div className="flex flex-col gap-2.5 items-center w-full">
+              {settings.address ? (
+                settings.address
+                  .split("\n")
+                  .map((line) => line.trim())
+                  .filter(Boolean)
+                  .map((branch, idx) => (
+                    <div key={idx} className="flex items-center gap-2 justify-center">
+                      <MapPin className="w-5 h-5 shrink-0" style={{ color: COFFEE.gold }} />
+                      <span className="font-bold text-xs sm:text-sm leading-relaxed" style={{ color: COFFEE.dark }}>
+                        {branch}
+                      </span>
+                    </div>
+                  ))
+              ) : (
+                <div className="flex items-center gap-2 justify-center">
+                  <MapPin className="w-5 h-5 shrink-0" style={{ color: COFFEE.gold }} />
+                  <span className="font-bold text-xs sm:text-sm" style={{ color: COFFEE.dark }}>
+                    دمياط الجديدة، مصر
+                  </span>
+                </div>
+              )}
+            </div>
           </Reveal>
+
+
           <Reveal
             delay={240}
-            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[120px]"
+            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[130px]"
           >
-            <ImageIcon className="w-6 h-6 mb-3 animate-float-slow" style={{ color: COFFEE.gold }} />
-            <p className="font-bold text-sm break-words" style={{ color: COFFEE.dark }}>
-              sakani.eg23@gmail.com
-            </p>
+            <Mail className="w-6 h-6 mb-3 animate-float-slow" style={{ color: COFFEE.gold }} />
+            <a
+              href={`mailto:${settings.email}`}
+              className="font-bold text-xs sm:text-sm break-all hover:underline"
+              style={{ color: COFFEE.dark }}
+              dir="ltr"
+            >
+              {settings.email || "sakani.eg23@gmail.com"}
+            </a>
           </Reveal>
         </div>
+
 
         {sent ? (
           <div className="animate-fadePop bg-white rounded-2xl p-10 text-center shadow-sm">
@@ -165,6 +232,7 @@ function Contact() {
       subject: "",
     });
 
+    window.dispatchEvent(new CustomEvent("sakani:refresh-notifications"));
     setSent(true);
 
     setName("");

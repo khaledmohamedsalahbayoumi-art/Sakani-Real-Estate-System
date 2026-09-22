@@ -17,6 +17,7 @@ use App\Http\Controllers\PropertyTypeController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\Api\CloudinaryController;
+use App\Http\Controllers\Api\UserController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,7 +25,7 @@ use App\Http\Controllers\Api\CloudinaryController;
 |--------------------------------------------------------------------------
 */
 
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/login-status', [AuthController::class, 'loginStatus']);
 Route::post('/contact-messages', [ContactMessageController::class, 'store']);
 Route::post('/reservations', [ReservationController::class, 'store']);
@@ -32,9 +33,18 @@ Route::get('/properties', [PropertyController::class, 'index']);
 Route::get('/properties/{property}', [PropertyController::class, 'show']);
 Route::get('/properties/category/{category}', [PropertyController::class, 'byCategory']);
 Route::post('/need-requests', [NeedRequestController::class, 'store']);
+
+// Public Read Endpoints
+Route::get('/locations', [LocationController::class, 'index']);
+Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/{category}', [CategoryController::class, 'show']);
+Route::get('/amenities', [AmenityController::class, 'index']);
+Route::get('/property-types', [PropertyTypeController::class, 'index']);
+Route::get('/settings', [SettingController::class, 'index']);
+
 /*
 |--------------------------------------------------------------------------
-| Protected Routes
+| Protected Routes (Admin)
 |--------------------------------------------------------------------------
 */
 
@@ -44,22 +54,24 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
         return $request->user();
     });
 
-    Route::apiResource('locations', LocationController::class);
-    Route::apiResource('categories', CategoryController::class);
-    Route::apiResource('amenities', AmenityController::class);
+    Route::apiResource('locations', LocationController::class)->except(['index']);
+    Route::apiResource('categories', CategoryController::class)->except(['index', 'show']);
+    Route::apiResource('amenities', AmenityController::class)->except(['index']);
+    Route::apiResource('property-types', PropertyTypeController::class)->except(['index']);
+    Route::apiResource('settings', SettingController::class)->except(['index']);
+    Route::apiResource('users', UserController::class);
+
     Route::post('/properties', [PropertyController::class, 'store']);
-Route::put('/properties/{property}', [PropertyController::class, 'update']);
-Route::delete('/properties/{property}', [PropertyController::class, 'destroy']);
+    Route::put('/properties/{property}', [PropertyController::class, 'update']);
+    Route::delete('/properties/{property}', [PropertyController::class, 'destroy']);
     Route::apiResource('property-images', PropertyImageController::class);
-    Route::apiResource('reservations', ReservationController::class)
-    ->except(['store']);
-    Route::apiResource('need-requests', NeedRequestController::class)
-    ->except(['store']);
+    Route::apiResource('reservations', ReservationController::class)->except(['store']);
+    Route::apiResource('need-requests', NeedRequestController::class)->except(['store']);
     Route::apiResource('contact-messages', ContactMessageController::class)->except(['store']);
-    Route::apiResource('settings', SettingController::class);
-    Route::apiResource('property-types', PropertyTypeController::class);
+
     Route::get('/dashboard', [DashboardController::class, 'index']);
+    Route::get('/notifications', [DashboardController::class, 'notifications']);
     Route::get('/statistics', [StatisticsController::class, 'index']);
     Route::post('/cloudinary/signature', [CloudinaryController::class, 'signature']);
-Route::put('/admin/credentials', [AuthController::class, 'updateCredentials']);
+    Route::put('/admin/credentials', [AuthController::class, 'updateCredentials']);
 });

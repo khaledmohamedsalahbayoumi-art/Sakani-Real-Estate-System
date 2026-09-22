@@ -68,6 +68,8 @@ function RentRequestForm({ onClose }) {
       notes: form.notes,
     });
 
+    window.dispatchEvent(new CustomEvent("sakani:refresh-notifications"));
+
     await Swal.fire({
       icon: "success",
       title: "تم إرسال الطلب",

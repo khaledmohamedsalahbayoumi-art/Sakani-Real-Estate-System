@@ -20,7 +20,12 @@ function Rent({ favorites, onToggleFav, onOpen }) {
       }
     };
     fetchProperties();
+
+    const handleUpdated = () => fetchProperties();
+    window.addEventListener("sakani:properties-updated", handleUpdated);
+    return () => window.removeEventListener("sakani:properties-updated", handleUpdated);
   }, []);
+
 
   return (
     <div className="min-h-[70vh] pt-28 pb-14 px-4 sm:px-6 bg-white" dir="rtl">

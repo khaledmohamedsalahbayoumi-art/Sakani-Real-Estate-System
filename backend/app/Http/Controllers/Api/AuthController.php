@@ -17,18 +17,15 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        // الـ key بقى على أساس الـ IP بس، مش اليوزرنيم + الـ IP
-        // عشان لو حد جرب يوزرنيمات مختلفة من نفس الجهاز يتقفل برضو
+        // الـ key على أساس الـ IP
         $key = 'login_attempts_' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-
             $seconds = RateLimiter::availableIn($key);
-
-            $minutes = ceil($seconds / 60);
+            $timeText = $seconds <= 60 ? "{$seconds} ثانية" : ceil($seconds / 60) . " دقيقة";
 
             return response()->json([
-                'message' => "تم تجاوز عدد المحاولات. حاول مرة أخرى بعد {$minutes} دقيقة.",
+                'message' => "تم تجاوز عدد المحاولات. حاول مرة أخرى بعد {$timeText}.",
                 'seconds' => $seconds,
             ], 429);
         }
@@ -36,8 +33,8 @@ class AuthController extends Controller
         $user = User::where('username', $request->username)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-
-            RateLimiter::hit($key, 600);
+            // تقليل وقت الحظر إلى دقيقة واحدة (60 ثانية)
+            RateLimiter::hit($key, 60);
 
             return response()->json([
                 'message' => 'اسم المستخدم أو كلمة المرور غير صحيحة'
@@ -64,25 +61,23 @@ class AuthController extends Controller
 
     public function loginStatus(Request $request)
     {
-        // مفيش حاجة اسمها username هنا خالص، الفحص بقى على أساس الـ IP بس
         $key = 'login_attempts_' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
-
             $seconds = RateLimiter::availableIn($key);
-
-            $minutes = ceil($seconds / 60);
+            $timeText = $seconds <= 60 ? "{$seconds} ثانية" : ceil($seconds / 60) . " دقيقة";
 
             return response()->json([
                 'locked' => true,
                 'seconds' => $seconds,
-                'message' => "تم تجاوز عدد المحاولات. حاول مرة أخرى بعد {$minutes} دقيقة."
+                'message' => "تم تجاوز عدد المحاولات. حاول مرة أخرى بعد {$timeText}."
             ]);
         }
 
         return response()->json([
             'locked' => false
         ]);
+
     }
     public function logout(Request $request)
 {

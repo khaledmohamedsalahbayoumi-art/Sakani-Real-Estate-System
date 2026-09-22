@@ -34,11 +34,23 @@ class SettingController extends Controller
         ], 201);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, $id = null)
     {
-        $setting = Setting::findOrFail($id);
+        $setting = Setting::first() ?? new Setting();
 
-        $setting->update($request->all());
+        $validated = $request->validate([
+            'site_name' => 'sometimes|required|string|max:255',
+            'phone' => 'sometimes|required|string|max:20',
+            'email' => 'sometimes|required|email',
+            'address' => 'nullable|string',
+            'facebook' => 'nullable|string',
+            'instagram' => 'nullable|string',
+            'whatsapp' => 'nullable|string',
+            'about' => 'nullable|string',
+        ]);
+
+        $setting->fill($validated);
+        $setting->save();
 
         return response()->json([
             'message' => 'Settings updated successfully',

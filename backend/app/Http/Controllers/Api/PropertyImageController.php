@@ -13,24 +13,34 @@ class PropertyImageController extends Controller
     }
 
     public function store(Request $request)
-{
-    $request->validate([
-        'property_id' => 'required|exists:properties,id',
-        'image_url' => 'required|string',
-        'image_public_id' => 'required|string',
-    ]);
+    {
+        $request->validate([
+            'property_id' => 'required|exists:properties,id',
+            'image' => 'nullable|image|max:10240',
+            'image_url' => 'nullable|string',
+            'image_public_id' => 'nullable|string',
+        ]);
 
-    $image = PropertyImage::create([
-        'property_id' => $request->property_id,
-        'image_url' => $request->image_url,
-        'image_public_id' => $request->image_public_id,
-    ]);
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('properties', 'public');
+            $imageUrl = url('storage/' . $path);
+            $publicId = 'local_' . basename($path);
+        } else {
+            $imageUrl = $request->image_url;
+            $publicId = $request->image_public_id ?? 'img_' . uniqid();
+        }
 
-    return response()->json([
-        'message' => 'Image added successfully',
-        'data' => $image
-    ], 201);
-}
+        $image = PropertyImage::create([
+            'property_id' => $request->property_id,
+            'image_url' => $imageUrl,
+            'image_public_id' => $publicId,
+        ]);
+
+        return response()->json([
+            'message' => 'Image added successfully',
+            'data' => $image
+        ], 201);
+    }
 
     public function show($id)
     {

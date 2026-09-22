@@ -1,134 +1,468 @@
-import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import React, { useEffect, useState, useCallback } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
+import {
+  Building2,
+  FolderTree,
+  Search,
+  Filter,
+  Layers,
+  Plus,
+} from "lucide-react";
 
 import CategoryDetailsHeader from "../../components/categories/CategoryDetailsHeader";
-import CategoryItemToolbar from "../../components/categories/CategoryItemToolbar";
+import PropertyTable from "../../components/properties/PropertyTable";
+import PropertyForm from "../../components/properties/PropertyForm";
+import PropertyPreviewModal from "../../components/properties/PropertyPreviewModal";
+
 import CategoryItemsTable from "../../components/categories/CategoryItemsTable";
 import CategoryItemForm from "../../components/categories/CategoryItemForm";
-import {
-    getPropertyTypes,
-    deletePropertyType,
-} from "../../services/propertyTypeService";
-import {
-  successToast,
-  errorToast,
-} from "../../utils/toast";
-import {
-  getCategories,
-} from "../../services/categoryService";
 
+import { getCategory } from "../../services/categoryService";
+import {
+  deleteProperty,
+  changePropertyStatus,
+} from "../../services/propertyService";
+import {
+  getPropertyTypes,
+  deletePropertyType,
+} from "../../services/propertyTypeService";
+import { getLocations } from "../../services/locationService";
+import { successToast, errorToast } from "../../utils/toast";
 import { confirmDelete } from "../../utils/confirm";
+import { COFFEE } from "../../constants/constants";
+
 function CategoryDetails() {
   const { id } = useParams();
+  const navigate = useNavigate();
 
-  const [search, setSearch] = useState("");
+  // Active Tab: "properties" or "types"
+  const [activeTab, setActiveTab] = useState("properties");
 
-  const [openForm, setOpenForm] = useState(false);
+  // Category Info
+  const [category, setCategory] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const [selectedItem, setSelectedItem] = useState(null);
+  // Properties State
+  const [properties, setProperties] = useState([]);
+  const [locations, setLocations] = useState([]);
+  const [selectedProperty, setSelectedProperty] = useState(null);
+  const [previewProperty, setPreviewProperty] = useState(null);
+  const [openPropertyForm, setOpenPropertyForm] = useState(false);
 
-  // بيانات مؤقتة لحد الباك إند
-  const [items, setItems] = useState([]);
-  const [categoryName, setCategoryName] = useState("");
-const loadItems = async () => {
+  // Property Filters
+  const [propSearch, setPropSearch] = useState("");
+  const [propStatus, setPropStatus] = useState("");
+  const [propLocation, setPropLocation] = useState("");
+  const [propType, setPropType] = useState("");
+
+  // Property Types State (Tab 2)
+  const [types, setTypes] = useState([]);
+  const [typeSearch, setTypeSearch] = useState("");
+  const [openTypeForm, setOpenTypeForm] = useState(false);
+  const [selectedType, setSelectedType] = useState(null);
+
+  const loadCategoryData = useCallback(async () => {
     try {
-
-        const data = await getPropertyTypes();
-
-        setItems(
-            data.filter(item => item.category_id == id)
-        );
-
+      setLoading(true);
+      const data = await getCategory(id);
+      setCategory(data);
+      setProperties(data.properties || []);
     } catch (error) {
-        console.error(error);
+      errorToast("تعذر تحميل بيانات القسم");
+      console.error(error);
+    } finally {
+      setLoading(false);
     }
-};
+  }, [id]);
 
-const loadCategory = async () => {
-  try {
-    const data = await getCategories();
+  const loadTypes = useCallback(async () => {
+    try {
+      const allTypes = await getPropertyTypes();
+      setTypes(allTypes.filter((t) => String(t.category_id) === String(id)));
+    } catch (error) {
+      console.error(error);
+    }
+  }, [id]);
 
-    const category = data.find(
-      (item) => item.id == id
-    );
+  const loadLocationsData = async () => {
+    try {
+      const locs = await getLocations();
+      setLocations(locs);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-    setCategoryName(category?.name || "");
-  } catch (error) {
-    console.error(error);
-  }
-};
+  useEffect(() => {
+    loadCategoryData();
+    loadTypes();
+    loadLocationsData();
 
-useEffect(() => {
-  loadItems();
-  loadCategory();
-}, [id]);
-  const filteredItems = items.filter((item) =>
-    item.name.toLowerCase().includes(search.toLowerCase())
+    const handleUpdated = () => {
+      loadCategoryData();
+    };
+
+    window.addEventListener("sakani:properties-updated", handleUpdated);
+    return () => {
+      window.removeEventListener("sakani:properties-updated", handleUpdated);
+    };
+  }, [loadCategoryData, loadTypes]);
+
+  // Property Handlers
+  const handleDeleteProperty = async (propertyId) => {
+    const result = await Swal.fire({
+      title: "حذف العقار؟",
+      text: "لن تستطيع استرجاعه بعد الحذف",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "نعم، حذف",
+      cancelButtonText: "إلغاء",
+      confirmButtonColor: "#DC2626",
+      cancelButtonColor: "#6B7280",
+    });
+
+    if (!result.isConfirmed) return;
+
+    try {
+      await deleteProperty(propertyId);
+      successToast("تم حذف العقار بنجاح");
+      await loadCategoryData();
+    } catch (error) {
+      errorToast(error.response?.data?.message || "حدث خطأ أثناء حذف العقار");
+    }
+  };
+
+  const handleStatusChange = async (propertyId, status) => {
+    try {
+      await changePropertyStatus(propertyId, status);
+      successToast("تم تحديث حالة العقار بنجاح");
+      await loadCategoryData();
+    } catch (error) {
+      errorToast(error.response?.data?.message || "تعذر تحديث الحالة");
+    }
+  };
+
+  // Property Types Handlers
+  const handleDeleteType = async (typeId) => {
+    const confirmed = await confirmDelete("النوع");
+    if (!confirmed) return;
+
+    try {
+      await deletePropertyType(typeId);
+      successToast("تم حذف نوع العقار بنجاح");
+      await loadTypes();
+    } catch (error) {
+      errorToast(error.response?.data?.message || "حدث خطأ أثناء حذف النوع");
+    }
+  };
+
+  // Filter Properties
+  const filteredProperties = properties.filter((p) => {
+    const matchSearch =
+      !propSearch ||
+      p.title?.toLowerCase().includes(propSearch.toLowerCase()) ||
+      p.description?.toLowerCase().includes(propSearch.toLowerCase());
+
+    const matchStatus = !propStatus || p.status === propStatus;
+    const matchLocation =
+      !propLocation || String(p.location_id) === String(propLocation);
+    const matchType =
+      !propType || String(p.property_type_id) === String(propType);
+
+    return matchSearch && matchStatus && matchLocation && matchType;
+  });
+
+  // Filter Types
+  const filteredTypes = types.filter((t) =>
+    t.name?.toLowerCase().includes(typeSearch.toLowerCase())
   );
 
- const handleDelete = async (id) => {
-
-  const confirmed = await confirmDelete("النوع");
-
-  if (!confirmed) return;
-
-  try {
-
-    await deletePropertyType(id);
-
-    successToast("تم حذف النوع بنجاح");
-
-    await loadItems();
-
-  } catch (error) {
-
-    errorToast(
-      error.response?.data?.message ||
-      "حدث خطأ أثناء حذف النوع"
-    );
-
-    console.error(error);
-
-  }
-};
-
   return (
-    <div className="p-8">
-
+    <div className="p-6 sm:p-8" dir="rtl">
+      {/* Header */}
       <CategoryDetailsHeader
-       categoryName={categoryName || "جارٍ التحميل..."}
-        onAdd={() => {
-          setSelectedItem(null);
-          setOpenForm(true);
+        categoryName={category?.name || (loading ? "جارٍ التحميل..." : "القسم")}
+        propertiesCount={properties.length}
+        activeTab={activeTab}
+        onAddProperty={() => {
+          setSelectedProperty(null);
+          setOpenPropertyForm(true);
+        }}
+        onAddType={() => {
+          setSelectedType(null);
+          setOpenTypeForm(true);
         }}
       />
 
-      <CategoryItemToolbar
-        search={search}
-        setSearch={setSearch}
-      />
+      {/* Tabs */}
+      <div className="flex items-center gap-3 border-b border-stone-200 mb-8">
+        <button
+          onClick={() => setActiveTab("properties")}
+          className={`flex items-center gap-2 pb-4 px-3 font-extrabold text-base transition-all relative ${
+            activeTab === "properties"
+              ? "text-amber-900 border-b-2"
+              : "text-stone-400 hover:text-stone-700"
+          }`}
+          style={{
+            borderColor: activeTab === "properties" ? COFFEE.gold : "transparent",
+          }}
+        >
+          <Building2 size={20} />
+          <span>عقارات هذا القسم</span>
+          <span
+            className="px-2.5 py-0.5 rounded-full text-xs font-bold"
+            style={{
+              backgroundColor:
+                activeTab === "properties"
+                  ? "rgba(204,154,58,0.15)"
+                  : "#F3F4F6",
+              color: activeTab === "properties" ? COFFEE.dark : "#6B7280",
+            }}
+          >
+            {properties.length}
+          </span>
+        </button>
 
-   <CategoryItemsTable
-  items={filteredItems}
-  onEdit={(item) => {
-    setSelectedItem(item);
-    setOpenForm(true);
-  }}
-  onDelete={handleDelete}
-/>
+        <button
+          onClick={() => setActiveTab("types")}
+          className={`flex items-center gap-2 pb-4 px-3 font-extrabold text-base transition-all relative ${
+            activeTab === "types"
+              ? "text-amber-900 border-b-2"
+              : "text-stone-400 hover:text-stone-700"
+          }`}
+          style={{
+            borderColor: activeTab === "types" ? COFFEE.gold : "transparent",
+          }}
+        >
+          <Layers size={20} />
+          <span>أنواع العقارات التابعة</span>
+          <span
+            className="px-2.5 py-0.5 rounded-full text-xs font-bold"
+            style={{
+              backgroundColor:
+                activeTab === "types" ? "rgba(204,154,58,0.15)" : "#F3F4F6",
+              color: activeTab === "types" ? COFFEE.dark : "#6B7280",
+            }}
+          >
+            {types.length}
+          </span>
+        </button>
+      </div>
 
-      {openForm && (
-       <CategoryItemForm
-  item={selectedItem}
-  categoryId={id}
-  loadItems={loadItems}
-  onClose={() => {
-    setOpenForm(false);
-    setSelectedItem(null);
-  }}
-/>
+      {/* Tab 1: Properties */}
+      {activeTab === "properties" && (
+        <div className="space-y-6">
+          {/* Properties Filter Toolbar */}
+          <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm">
+            <div className="flex items-center gap-2 mb-6">
+              <Filter size={20} style={{ color: COFFEE.gold }} />
+              <h3 className="font-extrabold text-lg" style={{ color: COFFEE.dark }}>
+                تصفية عقارات القسم
+              </h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Search */}
+              <div>
+                <label className="block text-xs font-bold mb-2 text-stone-600">
+                  بحث بالاسم
+                </label>
+                <div className="relative">
+                  <Search
+                    size={18}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none"
+                  />
+                  <input
+                    type="text"
+                    placeholder="ابحث في عقارات القسم..."
+                    value={propSearch}
+                    onChange={(e) => setPropSearch(e.target.value)}
+                    className="w-full rounded-xl border border-stone-200 pr-10 pl-3 py-2.5 text-sm outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
+                  />
+                </div>
+              </div>
+
+              {/* Status */}
+              <div>
+                <label className="block text-xs font-bold mb-2 text-stone-600">
+                  حالة العقار
+                </label>
+                <select
+                  value={propStatus}
+                  onChange={(e) => setPropStatus(e.target.value)}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-amber-500 bg-white"
+                >
+                  <option value="">جميع الحالات</option>
+                  <option value="available">متاح</option>
+                  <option value="reserved">محجوز</option>
+                  <option value="sold">تم البيع</option>
+                  <option value="rented">تم التأجير</option>
+                </select>
+              </div>
+
+              {/* Location */}
+              <div>
+                <label className="block text-xs font-bold mb-2 text-stone-600">
+                  المكان / المنطقة
+                </label>
+                <select
+                  value={propLocation}
+                  onChange={(e) => setPropLocation(e.target.value)}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-amber-500 bg-white"
+                >
+                  <option value="">جميع الأماكن</option>
+                  {locations.map((loc) => (
+                    <option key={loc.id} value={loc.id}>
+                      {loc.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Property Type */}
+              <div>
+                <label className="block text-xs font-bold mb-2 text-stone-600">
+                  نوع العقار
+                </label>
+                <select
+                  value={propType}
+                  onChange={(e) => setPropType(e.target.value)}
+                  className="w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm outline-none focus:border-amber-500 bg-white"
+                >
+                  <option value="">جميع الأنواع</option>
+                  {types.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          {/* Properties Table */}
+          {loading ? (
+            <div className="text-center py-20 bg-white rounded-3xl border border-stone-200">
+              <div className="inline-block animate-spin w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full mb-3" />
+              <p className="text-stone-500 font-bold">جاري تحميل عقارات القسم...</p>
+            </div>
+          ) : properties.length === 0 ? (
+            <div className="text-center py-16 bg-white rounded-3xl border border-stone-200 px-6">
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4"
+                style={{ backgroundColor: "rgba(204,154,58,0.12)" }}
+              >
+                <Building2 size={32} style={{ color: COFFEE.gold }} />
+              </div>
+              <h4 className="text-xl font-extrabold text-stone-800 mb-2">
+                لا توجد عقارات مضافة في هذا القسم حتى الآن
+              </h4>
+              <p className="text-stone-500 text-sm max-w-md mx-auto mb-6">
+                يمكنك إضافة أول عقار داخل قسم "{category?.name}" مباشرة وسينعكس فورياً في الموقع والاستور ولوحة التحكم.
+              </p>
+              <button
+                onClick={() => {
+                  setSelectedProperty(null);
+                  setOpenPropertyForm(true);
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-white shadow-md transition hover:opacity-95"
+                style={{ backgroundColor: COFFEE.gold }}
+              >
+                <Plus size={18} />
+                إضافة عقار لهذا القسم الآن
+              </button>
+            </div>
+          ) : (
+            <PropertyTable
+              properties={filteredProperties}
+              onPreview={(p) => setPreviewProperty(p)}
+              onEdit={(p) => {
+                setSelectedProperty(p);
+                setOpenPropertyForm(true);
+              }}
+              onDelete={handleDeleteProperty}
+              onStatusChange={handleStatusChange}
+            />
+          )}
+        </div>
       )}
 
+      {/* Tab 2: Property Types */}
+      {activeTab === "types" && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm flex items-center justify-between flex-wrap gap-4">
+            <div className="relative flex-1 max-w-md">
+              <Search
+                size={18}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 pointer-events-none"
+              />
+              <input
+                type="text"
+                placeholder="ابحث في أنواع العقارات..."
+                value={typeSearch}
+                onChange={(e) => setTypeSearch(e.target.value)}
+                className="w-full rounded-xl border border-stone-200 pr-10 pl-3 py-2.5 text-sm outline-none focus:border-amber-500"
+              />
+            </div>
+
+            <button
+              onClick={() => {
+                setSelectedType(null);
+                setOpenTypeForm(true);
+              }}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-white shadow transition hover:opacity-95"
+              style={{ backgroundColor: COFFEE.gold }}
+            >
+              <Plus size={16} />
+              إضافة نوع جديد
+            </button>
+          </div>
+
+          <CategoryItemsTable
+            items={filteredTypes}
+            onEdit={(item) => {
+              setSelectedType(item);
+              setOpenTypeForm(true);
+            }}
+            onDelete={handleDeleteType}
+          />
+        </div>
+      )}
+
+      {/* Property Form Modal */}
+      {openPropertyForm && (
+        <PropertyForm
+          property={selectedProperty}
+          defaultCategoryId={id}
+          loadProperties={loadCategoryData}
+          onClose={() => {
+            setOpenPropertyForm(false);
+            setSelectedProperty(null);
+          }}
+        />
+      )}
+
+      {/* Property Preview Modal */}
+      {previewProperty && (
+        <PropertyPreviewModal
+          property={previewProperty}
+          onClose={() => setPreviewProperty(null)}
+        />
+      )}
+
+      {/* Category Item (Property Type) Form Modal */}
+      {openTypeForm && (
+        <CategoryItemForm
+          item={selectedType}
+          categoryId={id}
+          loadItems={loadTypes}
+          onClose={() => {
+            setOpenTypeForm(false);
+            setSelectedType(null);
+          }}
+        />
+      )}
     </div>
   );
 }

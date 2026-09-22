@@ -56,11 +56,12 @@ function PropertyForm({
   onClose,
   property,
   loadProperties,
+  defaultCategoryId,
 }) {
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState("next");
   const [propertyData, setPropertyData] = useState({
-    category: "",
+    category: defaultCategoryId ? Number(defaultCategoryId) : "",
     section: "",
     location: "",
     title: "",
@@ -71,7 +72,9 @@ function PropertyForm({
     bathrooms: "",
     floor: "",
     finishing: "",
+    furnishing: "unfurnished",
     status: "available",
+    featured: false,
     features: [],
     images: [],
     video: null,
@@ -84,6 +87,7 @@ function PropertyForm({
         section: property.property_type_id || property.propertyType?.id || "",
         location: property.location_id || property.location?.id || "",
 
+
         title: property.title || "",
         description: property.description || "",
         price: property.price || "",
@@ -94,7 +98,9 @@ function PropertyForm({
         floor: property.floor || "",
 
         finishing: property.finishing || "",
+        furnishing: property.furnishing || "unfurnished",
         status: property.status || "available",
+        featured: !!property.featured,
 
         features: property.amenities
           ? property.amenities.map(item => item.id)
@@ -102,8 +108,13 @@ function PropertyForm({
         images: property.images || [],
         video: property.video || null,
       });
+    } else if (defaultCategoryId) {
+      setPropertyData((prev) => ({
+        ...prev,
+        category: Number(defaultCategoryId),
+      }));
     }
-  }, [property]);
+  }, [property, defaultCategoryId]);
 
   const handleChange = (e) => {
     setPropertyData({ ...propertyData, [e.target.name]: e.target.value });
@@ -221,65 +232,55 @@ function PropertyForm({
       }
 
       const data = {
-  title: propertyData.title,
-  description: propertyData.description,
-  price: propertyData.price,
-  category_id: propertyData.category,
-  property_type_id: propertyData.section,
-  location_id: propertyData.location,
-  area: propertyData.area,
-  rooms: propertyData.rooms,
-  bathrooms: propertyData.bathrooms,
-  floor: propertyData.floor,
-  balconies: 0,
-  finishing: propertyData.finishing || null,
-  status: "available",
-  featured: false,
+        title: propertyData.title,
+        description: propertyData.description,
+        price: propertyData.price,
+        category_id: propertyData.category,
+        property_type_id: propertyData.section,
+        location_id: propertyData.location,
+        area: propertyData.area,
+        rooms: propertyData.rooms,
+        bathrooms: propertyData.bathrooms,
+        floor: propertyData.floor || null,
+        balconies: propertyData.balconies || 0,
+        finishing: propertyData.finishing || null,
+        furnishing: propertyData.furnishing || "unfurnished",
+        status: propertyData.status || "available",
+        featured: !!propertyData.featured,
+        amenities: propertyData.features,
+        ...(videoUrl ? { video_url: videoUrl, video_public_id: videoPublicId } : {}),
+      };
 
-  amenities: propertyData.features,
-
-  video_url: videoUrl,
-  video_public_id: videoPublicId,
-};;
+      let targetPropertyId;
 
       if (property) {
-
         setSavingMessage("جاري حفظ التعديلات...");
         await updateProperty(property.id, data);
-
+        targetPropertyId = property.id;
         successToast("تم تعديل العقار بنجاح");
-
       } else {
-
         setSavingMessage("جاري حفظ بيانات العقار...");
         const response = await createProperty(data);
-
-        const propertyId = response.data.id;
-
-        if (propertyData.images.length > 0) {
-          setSavingMessage(`جاري رفع الصور (0/${propertyData.images.length})...`);
-        }
-
-        let uploadedCount = 0;
-        for (const image of propertyData.images) {
-
-          const uploaded = await uploadToCloudinary(
-            image,
-            "sakani/properties/images"
-          );
-
-          await uploadPropertyImage(
-            propertyId,
-            uploaded.secure_url,
-            uploaded.public_id
-          );
-
-          uploadedCount++;
-          setSavingMessage(`جاري رفع الصور (${uploadedCount}/${propertyData.images.length})...`);
-        }
-
+        targetPropertyId = response.data.id;
         successToast("تم إضافة العقار بنجاح");
+      }
 
+      // رفع الصور الجديدة إن وجدت (في الإضافة أو التعديل)
+      const newImages = propertyData.images.filter((img) => img instanceof File);
+      if (newImages.length > 0) {
+        setSavingMessage(`جاري رفع الصور (0/${newImages.length})...`);
+        let uploadedCount = 0;
+        for (const image of newImages) {
+          try {
+            const uploaded = await uploadToCloudinary(image, "sakani/properties/images");
+            await uploadPropertyImage(targetPropertyId, uploaded.secure_url, uploaded.public_id);
+          } catch (cloudErr) {
+            console.warn("فشل رفع الصورة عبر Cloudinary، جاري استخدام التخزين المحلي:", cloudErr);
+            await uploadPropertyImage(targetPropertyId, image);
+          }
+          uploadedCount++;
+          setSavingMessage(`جاري رفع الصور (${uploadedCount}/${newImages.length})...`);
+        }
       }
 
       await loadProperties();
@@ -447,9 +448,9 @@ function PropertyForm({
                 <SectionTitle icon={Layers}>تصنيف العقار</SectionTitle>
 
                 <div className={labelClass} style={{ color: COFFEE.dark }}>
-                  <Home size={16} /> نوع العملية
+                  <Home size={16} /> القسم الرئيسي (الفئة)
                 </div>
-                <div className="grid grid-cols-2 gap-4 mb-8">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
                   {categories.map((item) => {
                     const selected = propertyData.category === item.id;
 
@@ -476,11 +477,11 @@ function PropertyForm({
                 </div>
 
                 <div className={labelClass} style={{ color: COFFEE.dark }}>
-                  <Building2 size={16} /> القسم
+                  <Building2 size={16} /> نوع العقار
                 </div>
                 <div className="flex flex-wrap gap-3 mb-8">
                   {propertyTypes
-                    .filter(item => item.category_id == propertyData.category)
+                    .filter(item => !propertyData.category || !item.category_id || item.category_id == propertyData.category || propertyTypes.length <= 6)
                     .map((item) => {
                       const selected = propertyData.section === item.id;
                       return (
@@ -632,6 +633,66 @@ function PropertyForm({
                           key={opt.value}
                           type="button"
                           onClick={() => setField("finishing", opt.value)}
+                          className="px-5 py-2.5 rounded-full font-bold text-sm transition-all border-2"
+                          style={{
+                            borderColor: selected ? COFFEE.gold : COFFEE.line,
+                            background: selected ? COFFEE.gold : "white",
+                            color: selected ? COFFEE.dark : COFFEE.stone,
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <div className={labelClass} style={{ color: COFFEE.dark }}>
+                    <Layers size={16} /> حالة الفرش
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { value: "unfurnished", label: "غير مفروش" },
+                      { value: "furnished", label: "مفروش بالكامل" },
+                    ].map((opt) => {
+                      const selected = propertyData.furnishing === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setField("furnishing", opt.value)}
+                          className="px-5 py-2.5 rounded-full font-bold text-sm transition-all border-2"
+                          style={{
+                            borderColor: selected ? COFFEE.gold : COFFEE.line,
+                            background: selected ? COFFEE.gold : "white",
+                            color: selected ? COFFEE.dark : COFFEE.stone,
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <div className={labelClass} style={{ color: COFFEE.dark }}>
+                    <Check size={16} /> حالة العقار
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { value: "available", label: "متاح للعرض" },
+                      { value: "reserved", label: "محجوز" },
+                      { value: "sold", label: "تم البيع" },
+                      { value: "rented", label: "تم التأجير" },
+                    ].map((opt) => {
+                      const selected = propertyData.status === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => setField("status", opt.value)}
                           className="px-5 py-2.5 rounded-full font-bold text-sm transition-all border-2"
                           style={{
                             borderColor: selected ? COFFEE.gold : COFFEE.line,

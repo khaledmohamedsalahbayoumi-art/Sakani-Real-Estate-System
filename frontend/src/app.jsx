@@ -5,11 +5,9 @@ import "./styles/animations.css";
 
 import { COFFEE } from "./constants/constants";
 
-import DEFAULT_PROPERTIES from "./data/properties";
+import { getProperties } from "./services/propertyService";
 import Footer from "./components/Footer";
 import {
-  loadFromStorage,
-  saveToStorage,
   loadFavorites,
   saveFavorites,
 } from "./utils/storage";
@@ -22,51 +20,58 @@ import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import ScrollToTop from "./components/ScrollToTop";
 import AppRoutes from "./routes/AppRoutes";
 
-
-
 /* -------------------------------------------------------------------- */
 /*  المكون الرئيسي                                                       */
 /* -------------------------------------------------------------------- */
 export default function App() {
-  const [properties, setProperties] = useState(DEFAULT_PROPERTIES);
+  const [properties, setProperties] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [favorites, setFavorites] = useState(new Set());
   const [activeProperty, setActiveProperty] = useState(null);
   const [reservationOpen, setReservationOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
-const isAdmin = !!sessionStorage.getItem("token");
+  const isAdmin = !!sessionStorage.getItem("token");
+
+  const refreshProperties = useCallback(async () => {
+    try {
+      const data = await getProperties();
+      if (Array.isArray(data)) {
+        setProperties(data);
+      }
+    } catch (err) {
+      console.error("فشل تحميل العقارات من السيرفر:", err);
+    }
+  }, []);
+
   useEffect(() => {
     (async () => {
-      const stored = await loadFromStorage();
-      if (stored && Array.isArray(stored) && stored.length) setProperties(stored);
+      await refreshProperties();
       const favs = await loadFavorites();
       if (Array.isArray(favs)) setFavorites(new Set(favs));
       setLoaded(true);
     })();
-  }, []);
+
+    const handlePropertiesUpdated = () => {
+      refreshProperties();
+    };
+    window.addEventListener("sakani:properties-updated", handlePropertiesUpdated);
+    return () => {
+      window.removeEventListener("sakani:properties-updated", handlePropertiesUpdated);
+    };
+  }, [refreshProperties]);
 
 
-
-  const addProperty = async (prop) => {
-    const next = [prop, ...properties];
-    setProperties(next);
-    await saveToStorage(next);
+  const addProperty = async () => {
+    await refreshProperties();
   };
-  const updateProperty = async (updatedProperty) => {
-  const next = properties.map((property) =>
-    property.id === updatedProperty.id
-      ? updatedProperty
-      : property
-  );
 
-  setProperties(next);
-  await saveToStorage(next);
-};
-  const deleteProperty = async (id) => {
-    const next = properties.filter((p) => p.id !== id);
-    setProperties(next);
-    await saveToStorage(next);
+  const updateProperty = async () => {
+    await refreshProperties();
+  };
+
+  const deleteProperty = async () => {
+    await refreshProperties();
   };
 
   const toggleFav = useCallback((id) => {

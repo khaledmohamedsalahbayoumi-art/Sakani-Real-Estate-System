@@ -36,7 +36,8 @@ function Home({ properties = [], favorites, onToggleFav, onOpen }) {
     setHeroTilt({ x: px * 16, y: py * 12 });
   };
 
-  const featured = [];
+  const featured = properties.filter((p) => p.featured).slice(0, 6);
+  const displayedFeatured = featured.length > 0 ? featured : properties.slice(0, 6);
   const testimonials = [];
 
   const services = [
@@ -82,14 +83,14 @@ function Home({ properties = [], favorites, onToggleFav, onOpen }) {
         <video
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out"
           style={{ transform: `scale(1.08) translate(${heroTilt.x * 0.6}px, ${heroTilt.y * 0.6}px)` }}
-          src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-          poster="https://picsum.photos/seed/herohouse/1600/900"
+          src="https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-interior-living-room-41011-large.mp4"
+          poster="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80"
           autoPlay
           muted
           loop
           playsInline
         />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgba(43,27,18,0.35) 0%, rgba(43,27,18,0.75) 100%)` }} />
+        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgba(43,27,18,0.45) 0%, rgba(43,27,18,0.82) 100%)` }} />
         <div className="absolute -top-10 -right-10 w-56 h-56 rounded-full blur-3xl opacity-30 animate-blob pointer-events-none" style={{ backgroundColor: COFFEE.gold }} />
         <div className="absolute bottom-0 -left-16 w-72 h-72 rounded-full blur-3xl opacity-20 animate-blob-2 pointer-events-none" style={{ backgroundColor: COFFEE.cream }} />
 
@@ -106,7 +107,7 @@ function Home({ properties = [], favorites, onToggleFav, onOpen }) {
             نقدم لك أفضل فرص البيع والشراء والإيجار في دمياط ودمياط الجديدة، بثقة وخبرة تمتد لسنوات.
           </p>
           <div className="animate-heroFade-3 flex flex-wrap gap-2.5 justify-center mb-6">
-            <button onClick={() => navigate("/sell")} className="btn-shimmer px-5 py-2.5 rounded-full font-bold text-sm hover:scale-105 hover:shadow-xl transition-transform duration-300" style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}>تصفح شقق البيع</button>
+            <button onClick={() => navigate("/buy")} className="btn-shimmer px-5 py-2.5 rounded-full font-bold text-sm hover:scale-105 hover:shadow-xl transition-transform duration-300" style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}>تصفح شقق البيع</button>
             <button onClick={() => navigate("/need")} className="btn-shimmer px-5 py-2.5 rounded-full font-bold text-sm border-2 hover:scale-105 hover:bg-white/10 transition-all duration-300" style={{ borderColor: COFFEE.cream, color: COFFEE.cream }}>محتاج مساعدة؟</button>
           </div>
         </div>
@@ -142,6 +143,42 @@ function Home({ properties = [], favorites, onToggleFav, onOpen }) {
           })}
         </div>
       </section>
+
+      {/* --------------------------- عقارات مميزة -------------------------- */}
+      {displayedFeatured.length > 0 && (
+        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-[#FAF6F0]" dir="rtl">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+              <div>
+                <span className="text-xs font-bold tracking-[0.2em] text-[#B08D57] block mb-1">
+                  عروض حصرية
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold" style={{ color: COFFEE.dark }}>
+                  أحدث وأفضل العقارات المميزة
+                </h2>
+              </div>
+              <button
+                onClick={() => navigate("/buy")}
+                className="inline-flex items-center gap-1.5 font-bold text-sm text-[#B08D57] hover:underline"
+              >
+                تصفح كل العقارات <ChevronLeft className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {displayedFeatured.map((p) => (
+                <PropertyCard
+                  key={p.id}
+                  p={p}
+                  isFav={favorites ? favorites.has(p.id) : false}
+                  onToggleFav={onToggleFav}
+                  onOpen={onOpen}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ----------------------------- من نحن ------------------------------ */}
       <section className="py-10 sm:py-14 px-4 sm:px-6" style={{ backgroundColor: COFFEE.creamSoft }} dir="rtl">

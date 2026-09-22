@@ -69,7 +69,22 @@ useEffect(() => {
   loadProperties();
   loadCategories();
   loadLocations();
+
+  const handlePropsUpdated = () => {
+    loadProperties();
+  };
+  const handleCatsUpdated = () => {
+    loadCategories();
+  };
+
+  window.addEventListener("sakani:properties-updated", handlePropsUpdated);
+  window.addEventListener("sakani:categories-updated", handleCatsUpdated);
+  return () => {
+    window.removeEventListener("sakani:properties-updated", handlePropsUpdated);
+    window.removeEventListener("sakani:categories-updated", handleCatsUpdated);
+  };
 }, []);
+
   
 
   const filteredProperties = properties.filter((property) => {

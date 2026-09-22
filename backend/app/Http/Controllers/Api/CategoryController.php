@@ -5,35 +5,72 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class CategoryController extends Controller
 {
     public function index()
     {
-        return response()->json(Category::all());
+        $categories = Category::withCount('properties')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        return response()->json($categories);
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
+            'slug' => 'nullable|string|max:255|unique:categories,slug',
             'icon' => 'nullable|string'
         ]);
 
+        $slug = $request->filled('slug')
+            ? Str::slug($request->slug)
+            : Str::slug($request->name);
+
+        if (empty($slug)) {
+            $slug = 'category-' . time();
+        }
+
         $category = Category::create([
             'name' => $request->name,
+            'slug' => $slug,
             'icon' => $request->icon
         ]);
 
+        $category->loadCount('properties');
+
         return response()->json([
-            'message' => 'Category created successfully',
-            'data' => $category
+            'message' => 'تم إنشاء القسم بنجاح',
+            'data'    => $category
         ], 201);
     }
 
     public function show($id)
     {
-        return response()->json(Category::findOrFail($id));
+        $query = Category::withCount('properties')
+            ->with([
+                'properties.location',
+                'properties.propertyType',
+                'properties.images',
+                'properties.amenities'
+            ]);
+
+        if (is_numeric($id)) {
+            $category = $query->find($id);
+        } else {
+            $category = $query->where('slug', $id)->orWhere('name', $id)->first();
+        }
+
+        if (!$category) {
+            return response()->json([
+                'message' => 'القسم غير موجود'
+            ], 404);
+        }
+
+        return response()->json($category);
     }
 
     public function update(Request $request, $id)
@@ -42,26 +79,42 @@ class CategoryController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $id,
+            'slug' => 'nullable|string|max:255|unique:categories,slug,' . $id,
             'icon' => 'nullable|string'
         ]);
 
-        $category->update([
+        $data = [
             'name' => $request->name,
             'icon' => $request->icon
-        ]);
+        ];
+
+        if ($request->filled('slug')) {
+            $data['slug'] = Str::slug($request->slug);
+        }
+
+        $category->update($data);
+        $category->loadCount('properties');
 
         return response()->json([
-            'message' => 'Category updated successfully',
-            'data' => $category
+            'message' => 'تم تعديل القسم بنجاح',
+            'data'    => $category
         ]);
     }
 
     public function destroy($id)
     {
-        Category::findOrFail($id)->delete();
+        $category = Category::withCount('properties')->findOrFail($id);
+
+        if ($category->properties_count > 0) {
+            return response()->json([
+                'message' => "لا يمكن حذف هذا القسم لأنه يحتوي على {$category->properties_count} عقارات مرتبطة به. يرجى نقل أو حذف العقارات التابعة له أولاً."
+            ], 422);
+        }
+
+        $category->delete();
 
         return response()->json([
-            'message' => 'Category deleted successfully'
+            'message' => 'تم حذف القسم بنجاح'
         ]);
     }
 }

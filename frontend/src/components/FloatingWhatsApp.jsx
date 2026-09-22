@@ -1,22 +1,54 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
+import { getSiteSettings } from "../services/settingsService";
 
 /* -------------------------------------------------------------------- */
 /*  مكون: زر واتساب عائم                                                 */
 /* -------------------------------------------------------------------- */
 function FloatingWhatsApp() {
+  const [whatsapp, setWhatsapp] = useState("201001234567");
+
+  useEffect(() => {
+    const fetchSettings = () => {
+      getSiteSettings()
+        .then((data) => {
+          if (data?.whatsapp) {
+            const cleanNum = data.whatsapp.replace(/[^0-9]/g, "");
+            if (cleanNum) setWhatsapp(cleanNum);
+          }
+        })
+        .catch(() => {});
+    };
+
+    fetchSettings();
+
+    const handleSettingsUpdated = (e) => {
+      if (e.detail?.whatsapp) {
+        const cleanNum = e.detail.whatsapp.replace(/[^0-9]/g, "");
+        if (cleanNum) setWhatsapp(cleanNum);
+      }
+    };
+
+    window.addEventListener("sakani:settings-updated", handleSettingsUpdated);
+    return () => {
+      window.removeEventListener("sakani:settings-updated", handleSettingsUpdated);
+    };
+  }, []);
+
+
   const handleClick = (e) => {
     e.preventDefault();
-    const url = "https://wa.me/201000000000";
+    const url = `https://wa.me/${whatsapp}`;
     const win = window.open(url, "_blank", "noopener,noreferrer");
     if (!win) {
       window.location.href = url;
     }
   };
+
   return (
     <a
-      href="https://wa.me/201000000000"
+      href={`https://wa.me/${whatsapp}`}
       onClick={handleClick}
       target="_blank"
       rel="noreferrer"
