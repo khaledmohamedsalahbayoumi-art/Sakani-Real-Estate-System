@@ -28,13 +28,13 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'username' => 'required|string|max:255|unique:users,username',
-            'password' => 'required|string|min:6',
+            'password' => 'required|string|min:10',
             'role'     => 'nullable|string|in:admin,moderator',
         ], [
             'username.required' => 'اسم المستخدم مطلوب',
             'username.unique'   => 'اسم المستخدم مسجل مسبقاً، يرجى اختيار اسم آخر',
             'password.required' => 'كلمة المرور مطلوبة',
-            'password.min'      => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
+            'password.min'      => 'يجب ألا تقل كلمة المرور عن 10 أحرف',
         ]);
 
         $user = User::create([
@@ -74,12 +74,12 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
-            'password' => 'nullable|string|min:6',
+            'password' => 'nullable|string|min:10',
             'role'     => 'nullable|string|in:admin,moderator',
         ], [
             'username.required' => 'اسم المستخدم مطلوب',
             'username.unique'   => 'اسم المستخدم مسجل مسبقاً، يرجى اختيار اسم آخر',
-            'password.min'      => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
+            'password.min'      => 'يجب ألا تقل كلمة المرور عن 10 أحرف',
         ]);
 
         $data = [

@@ -117,7 +117,7 @@ public function updateCredentials(Request $request)
 {
     $validated = $request->validate([
         'username' => 'required|string|max:255|unique:users,username,' . $request->user()->id,
-        'password' => 'required|string|min:6|confirmed',
+        'password' => 'required|string|min:10|confirmed',
     ]);
 
     $user = $request->user();

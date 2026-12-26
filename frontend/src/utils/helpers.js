@@ -45,3 +45,18 @@ export {
   fmtPrice,
   toWhatsAppNumber
 };
+
+/**
+ * Returns `url` only when it is an https link, otherwise `fallback`.
+ * Keeps admin-entered links from becoming javascript: or other schemes.
+ * @param {string | undefined | null} url
+ * @param {string} fallback
+ * @returns {string}
+ */
+export const safeHttpsUrl = (url, fallback) => {
+  try {
+    return new URL(String(url)).protocol === "https:" ? String(url) : fallback;
+  } catch {
+    return fallback;
+  }
+};

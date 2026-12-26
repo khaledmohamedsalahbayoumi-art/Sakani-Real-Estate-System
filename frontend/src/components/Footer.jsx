@@ -6,7 +6,7 @@ import {
   MapPin,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toWhatsAppNumber } from "../utils/helpers";
+import { toWhatsAppNumber, safeHttpsUrl } from "../utils/helpers";
 import {
   FaFacebookF,
   FaInstagram,
@@ -79,12 +79,12 @@ function Footer() {
     },
     {
       icon: FaInstagram,
-      href: settings.instagram || "https://instagram.com",
+      href: safeHttpsUrl(settings.instagram, "https://instagram.com"),
       label: t("إنستجرام"),
     },
     {
       icon: FaFacebookF,
-      href: settings.facebook || "https://facebook.com",
+      href: safeHttpsUrl(settings.facebook, "https://facebook.com"),
       label: t("فيسبوك"),
     },
     {

@@ -112,8 +112,8 @@ function Users() {
       return;
     }
 
-    if (formData.password && formData.password.length < 6) {
-      setFormError(t("كلمة المرور يجب ألا تقل عن 6 أحرف"));
+    if (formData.password && formData.password.length < 10) {
+      setFormError(t("كلمة المرور يجب ألا تقل عن 10 أحرف"));
       return;
     }
 

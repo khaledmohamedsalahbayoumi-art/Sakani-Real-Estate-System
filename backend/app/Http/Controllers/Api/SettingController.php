@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 
 class SettingController extends Controller
 {
+    private const LINK_MESSAGES = [
+        'facebook.url'   => 'لينك فيسبوك لازم يبدأ بـ https://',
+        'instagram.url'  => 'لينك إنستجرام لازم يبدأ بـ https://',
+        'whatsapp.regex' => 'رقم واتساب لازم يكون أرقام بس (ممكن يبدأ بـ +).',
+    ];
+
     public function index()
     {
         return response()->json(Setting::first());
@@ -20,11 +26,11 @@ class SettingController extends Controller
             'phone' => 'required|string|max:20',
             'email' => 'required|email',
             'address' => 'nullable|string',
-            'facebook' => 'nullable|string',
-            'instagram' => 'nullable|string',
-            'whatsapp' => 'nullable|string',
+            'facebook' => 'nullable|url:https|max:255',
+            'instagram' => 'nullable|url:https|max:255',
+            'whatsapp' => 'nullable|string|max:20|regex:/^\+?[0-9 ]{6,20}$/',
             'about' => 'nullable|string',
-        ]);
+        ], self::LINK_MESSAGES);
 
         $setting = Setting::create($request->all());
 
@@ -46,11 +52,11 @@ class SettingController extends Controller
             'phone' => 'sometimes|required|string|max:20',
             'email' => 'sometimes|required|email',
             'address' => 'nullable|string',
-            'facebook' => 'nullable|string',
-            'instagram' => 'nullable|string',
-            'whatsapp' => 'nullable|string',
+            'facebook' => 'nullable|url:https|max:255',
+            'instagram' => 'nullable|url:https|max:255',
+            'whatsapp' => 'nullable|string|max:20|regex:/^\+?[0-9 ]{6,20}$/',
             'about' => 'nullable|string',
-        ]);
+        ], self::LINK_MESSAGES);
 
         $setting->fill($validated);
         $setting->save();

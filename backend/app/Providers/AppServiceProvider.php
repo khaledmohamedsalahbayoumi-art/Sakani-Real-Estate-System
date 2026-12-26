@@ -14,6 +14,11 @@ class AppServiceProvider extends ServiceProvider
     private const FORMS_PER_MINUTE = 5;
     private const FORMS_PER_HOUR = 30;
 
+    // Every API call. Visitors browse a handful of requests per page; the admin
+    // dashboard fires several at once, so signed-in users get more headroom.
+    private const GUEST_API_PER_MINUTE = 120;
+    private const ADMIN_API_PER_MINUTE = 600;
+
     /**
      * Register any application services.
      */
@@ -27,7 +32,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Debug pages expose file paths and config; never serve them in production,
+        // even if APP_DEBUG=true slips into the server's .env.
+        if ($this->app->isProduction()) {
+            config(['app.debug' => false]);
+        }
+
         SubmissionNotifier::register();
+
+        RateLimiter::for('api', function (Request $request) {
+            $user = $request->user('sanctum');
+
+            return $user
+                ? Limit::perMinute(self::ADMIN_API_PER_MINUTE)->by('user:' . $user->id)
+                : Limit::perMinute(self::GUEST_API_PER_MINUTE)->by('ip:' . $request->ip());
+        });
 
         RateLimiter::for('public-forms', function (Request $request) {
             $tooMany = fn () => response()->json([

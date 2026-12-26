@@ -22,6 +22,9 @@
 
     $middleware->append(SecurityHeaders::class);
 
+    // Rate limit every API route (limiter "api" in AppServiceProvider).
+    $middleware->throttleApi();
+
 })
         ->withExceptions(function (Exceptions $exceptions): void {
             $exceptions->shouldRenderJsonWhen(
