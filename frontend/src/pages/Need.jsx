@@ -10,10 +10,11 @@ import {
   ChevronLeft,
 } from "lucide-react";
 
-import Reveal from "../components/Reveal";
+import SectionHeader from "../components/SectionHeader";
 
 import { COFFEE } from "../constants/constants";
 import { useNavigate } from "react-router-dom";
+import { t } from "../i18n";
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: محتاج؟                                                         */
@@ -25,61 +26,43 @@ const navigate = useNavigate();
 const options = [
   {
     key: "buy",
-    label: "عايز تشتري عقار",
+    label: t("عايز تشتري عقار"),
     icon: ShoppingBag,
-    text: "قدّم طلب شراء بالمواصفات اللي محتاجها وسنتواصل معك بأفضل الفرص",
+    text: t("قدّم طلب شراء بالمواصفات اللي محتاجها وسنتواصل معك بأفضل الفرص"),
   },
   {
     key: "rent",
-    label: "عايز تأجر عقار",
+    label: t("عايز تأجر عقار"),
     icon: KeyRound,
-    text: "قدّم طلب إيجار بالمواصفات والميزانية اللي تناسبك في دمياط",
+    text: t("قدّم طلب إيجار بالمواصفات والميزانية اللي تناسبك في دمياط"),
   },
   {
     key: "sell",
-    label: "عايز تعرض عقارك",
+    label: t("عايز تعرض عقارك"),
     icon: Tag,
-    text: "تواصل معنا لعرض شقتك أو عقارك وتسويقه لأكبر قاعدة مشترين",
+    text: t("تواصل معنا لعرض شقتك أو عقارك وتسويقه لأكبر قاعدة مشترين"),
   },
 ];
   return (
-    <div
-      className="relative min-h-[85vh] flex items-center justify-center py-20 px-4 sm:px-6 overflow-hidden"
-      style={{ backgroundColor: COFFEE.creamSoft }}
-      dir="rtl"
-    >
-      {/* لمسة خلفية بسيطة عشان الصفحة متبقاش فاضية */}
-      <div
-        className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full blur-3xl opacity-20"
-        style={{ backgroundColor: COFFEE.gold }}
-      />
-      <div
-        className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full blur-3xl opacity-20"
-        style={{ backgroundColor: COFFEE.gold }}
-      />
+    <div className="page">
+      <div className="max-w-5xl mx-auto w-full">
+        <div className="animate-heroFade">
+          <SectionHeader
+            as="h1"
+            center
+            eyebrow={t("خدماتنا")}
+            title={t("محتاج مساعدة؟ قولنا محتاج إيه بالظبط")}
+            lead={t("اختر الخدمة اللي تناسبك وهنوجهك للصفحة الصح على طول")}
+          />
+        </div>
 
-      <div className="relative max-w-4xl mx-auto text-center w-full">
-        <span
-          className="animate-heroFade-1 inline-block text-xs font-bold tracking-wider px-4 py-1.5 rounded-full mb-5"
-          style={{ backgroundColor: `${COFFEE.gold}22`, color: COFFEE.dark }}
-        >
-          خدماتنا
-        </span>
-        <h1 className="animate-heroFade-1 text-2xl sm:text-4xl font-extrabold mb-4 leading-snug" style={{ color: COFFEE.dark }}>
-          محتاج مساعدة؟ قولنا محتاج إيه بالظبط
-        </h1>
-        <p className="animate-heroFade-2 text-stone-500 mb-14 text-sm sm:text-base">
-          اختر الخدمة اللي تناسبك وهنوجهك للصفحة الصح على طول
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">
-          {options.map((o, i) => {
+        <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {options.map((o) => {
             const Icon = o.icon;
             return (
-              <Reveal
-                key={o.key}
-                delay={i * 120}
-                as="button"
+              <li key={o.key}>
+              <button
+                type="button"
                onClick={() => {
                 if (o.key === "sell") {
                   navigate("/contact");
@@ -88,24 +71,25 @@ const options = [
                     setOpenModal(true);
                   }
                 }}
-                className="group flex flex-col items-center rounded-2xl bg-white p-8 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all border w-full text-center h-full"
-                style={{ borderColor: "#EADFD0" }}
+                className="card card--interactive flex h-full w-full flex-col items-center p-10 text-center"
               >
                 <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center mb-5 group-hover:scale-110 group-hover:rotate-12 transition-transform animate-float"
+                  className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
                   style={{ backgroundColor: COFFEE.gold }}
+                  aria-hidden="true"
                 >
-                  <Icon className="w-7 h-7" style={{ color: COFFEE.darkest }} />
+                  <Icon className="w-7 h-7" style={{ color: COFFEE.onAccent }} />
                 </div>
-                <h3 className="font-extrabold text-lg mb-2" style={{ color: COFFEE.dark }}>{o.label}</h3>
-                <p className="text-sm text-stone-500 mb-5 leading-relaxed flex-1">{o.text}</p>
-                <span className="inline-flex items-center gap-1 text-sm font-bold" style={{ color: COFFEE.gold }}>
-                  اذهب الآن <ChevronLeft className="w-4 h-4" />
+                <h2 className="font-extrabold mb-2" style={{ fontSize: "var(--fs-h3)", color: COFFEE.dark }}>{o.label}</h2>
+                <p className="mb-6 flex-1" style={{ color: "var(--text-muted)" }}>{o.text}</p>
+                <span className="inline-flex items-center gap-1 text-sm font-bold" style={{ color: "var(--gold-ink)" }}>
+                  {t("اذهب الآن")} <ChevronLeft className="ltr:-scale-x-100 w-4 h-4" />
                 </span>
-              </Reveal>
+              </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
       <RequestModal
   open={openModal}

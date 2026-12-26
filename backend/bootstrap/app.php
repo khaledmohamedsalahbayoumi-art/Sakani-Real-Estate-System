@@ -5,6 +5,7 @@
     use Illuminate\Foundation\Configuration\Middleware;
     use Illuminate\Http\Request;
     use App\Http\Middleware\AdminMiddleware;
+    use App\Http\Middleware\SecurityHeaders;
 
     return Application::configure(basePath: dirname(__DIR__))
         ->withRouting(
@@ -18,6 +19,8 @@
     $middleware->alias([
         'admin' => AdminMiddleware::class,
     ]);
+
+    $middleware->append(SecurityHeaders::class);
 
 })
         ->withExceptions(function (Exceptions $exceptions): void {

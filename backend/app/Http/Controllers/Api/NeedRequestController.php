@@ -29,15 +29,15 @@ class NeedRequestController extends Controller
 
            'location' => 'required|string|max:255',
 
-            'budget' => 'required|numeric',
+            'budget' => 'required|numeric|min:0|max:1000000000',
 
-            'area' => 'nullable|integer',
+            'area' => 'nullable|integer|min:0|max:100000',
 
-            'rooms' => 'nullable|integer',
+            'rooms' => 'nullable|integer|min:0|max:100',
 
             'rent_duration' => 'nullable|string|max:100',
 
-            'notes' => 'nullable|string',
+            'notes' => 'nullable|string|max:2000',
         ]);
 
         $needRequest = NeedRequest::create($validated);

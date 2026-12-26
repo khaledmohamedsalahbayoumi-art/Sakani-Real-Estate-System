@@ -19,6 +19,7 @@ import FavoritesDrawer from "./components/FavoritesDrawer";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import ScrollToTop from "./components/ScrollToTop";
 import AppRoutes from "./routes/AppRoutes";
+import { t } from "./i18n";
 
 /* -------------------------------------------------------------------- */
 /*  المكون الرئيسي                                                       */
@@ -31,7 +32,6 @@ export default function App() {
   const [reservationOpen, setReservationOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
-  const isAdmin = !!sessionStorage.getItem("token");
 
   const refreshProperties = useCallback(async () => {
     try {
@@ -40,7 +40,7 @@ export default function App() {
         setProperties(data);
       }
     } catch (err) {
-      console.error("فشل تحميل العقارات من السيرفر:", err);
+      console.error(t("فشل تحميل العقارات من السيرفر:"), err);
     }
   }, []);
 
@@ -62,17 +62,6 @@ export default function App() {
   }, [refreshProperties]);
 
 
-  const addProperty = async () => {
-    await refreshProperties();
-  };
-
-  const updateProperty = async () => {
-    await refreshProperties();
-  };
-
-  const deleteProperty = async () => {
-    await refreshProperties();
-  };
 
   const toggleFav = useCallback((id) => {
     setFavorites((prev) => {
@@ -93,7 +82,7 @@ export default function App() {
     <div style={{ backgroundColor: COFFEE.creamSoft, minHeight: "100vh" }}>
       {/* شريط تحميل علوي عند تبديل الصفحات */}
       <div
-        className="fixed top-0 right-0 left-0 h-[3px] z-[200] transition-all duration-300 origin-right"
+        className="fixed top-0 start-0 end-0 h-[3px] z-[200] transition-all duration-300 rtl:origin-right ltr:origin-left"
         style={{
           backgroundColor: COFFEE.gold,
           transform: transitioning ? "scaleX(1)" : "scaleX(0)",
@@ -103,7 +92,6 @@ export default function App() {
       />
      
       <Navbar
-    isAdmin={isAdmin}
     favoritesCount={favorites.size}
     onOpenFavorites={() => setFavoritesOpen(true)}
 />
@@ -114,9 +102,6 @@ export default function App() {
     favorites={favorites}
     onToggleFav={toggleFav}
     onOpen={openProperty}
-    addProperty={addProperty}
-    updateProperty={updateProperty}
-    deleteProperty={deleteProperty}
 />
     )}
 </div>

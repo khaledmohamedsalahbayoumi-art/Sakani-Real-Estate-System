@@ -1,0 +1,159 @@
+import React, { useState } from "react";
+import { User, Mail, Lock, ImagePlus } from "lucide-react";
+import { COFFEE } from "../../constants/constants";
+import Swal from "sweetalert2";
+import { updateAdminCredentials } from "../../services/settingsService";
+import { t } from "../../i18n";
+function AdminSettings() {
+  const [name, setName] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem("admin");
+      return cached ? JSON.parse(cached).username || "" : "";
+    } catch {
+      return "";
+    }
+  });
+ 
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (password !== confirmPassword) {
+    Swal.fire({
+      icon: "error",
+      title: t("خطأ"),
+      text: t("كلمتا المرور غير متطابقتين."),
+    });
+    return;
+  }
+
+  try {
+    await updateAdminCredentials({
+      username: name,
+      password,
+      password_confirmation: confirmPassword,
+    });
+
+    try {
+      const cached = sessionStorage.getItem("admin");
+      const current = cached ? JSON.parse(cached) : {};
+      const updated = { ...current, username: name };
+      sessionStorage.setItem("admin", JSON.stringify(updated));
+      window.dispatchEvent(new CustomEvent("sakani:user-updated", { detail: updated }));
+    } catch {}
+
+    Swal.fire({
+      icon: "success",
+      title: t("تم الحفظ"),
+      text: t("تم تحديث اسم المستخدم وكلمة المرور بنجاح."),
+      confirmButtonColor: COFFEE.gold,
+    });
+
+    setPassword("");
+    setConfirmPassword("");
+  } catch (error) {
+    console.error(error);
+
+    Swal.fire({
+      icon: "error",
+      title: t("حدث خطأ"),
+      text:
+        error.response?.data?.message ||
+        t("تعذر تحديث البيانات."),
+    });
+  }
+};
+
+  return (
+    <div className="bg-white rounded-3xl shadow-sm border border-zinc-200 p-8 mb-8">
+
+      <h2
+        className="text-2xl font-bold mb-8"
+        style={{ color: COFFEE.dark }}
+      >
+        {t("بيانات الأدمن")}
+      </h2>
+
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-6"
+      >
+
+        <div>
+          <label className="flex items-center gap-2 mb-2 font-semibold">
+            <User size={18} />
+            {t("اسم الأدمن")}
+          </label>
+
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("اسم الأدمن")}
+            className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+          />
+        </div>
+
+
+       
+
+        <div className="grid md:grid-cols-2 gap-6">
+
+          <div>
+            <label className="flex items-center gap-2 mb-2 font-semibold">
+              <Lock size={18} />
+              {t("كلمة المرور الجديدة")}
+            </label>
+
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="********"
+              className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+            />
+          </div>
+
+          <div>
+            <label className="flex items-center gap-2 mb-2 font-semibold">
+              <Lock size={18} />
+              {t("تأكيد كلمة المرور")}
+            </label>
+
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) =>
+                setConfirmPassword(e.target.value)
+              }
+              placeholder="********"
+              className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+            />
+          </div>
+
+        </div>
+
+        <div className="flex justify-end">
+
+          <button
+            type="submit"
+            className="px-8 py-3 rounded-xl font-bold"
+            style={{
+              backgroundColor: COFFEE.gold,
+              color: COFFEE.onAccent,
+            }}
+          >
+            {t("حفظ بيانات الأدمن")}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+  );
+}
+
+export default AdminSettings;

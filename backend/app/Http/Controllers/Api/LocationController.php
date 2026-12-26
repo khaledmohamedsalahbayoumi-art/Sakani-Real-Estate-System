@@ -21,10 +21,12 @@ class LocationController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:locations,name',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $location = Location::create([
             'name' => $request->name,
+            'name_en' => $request->name_en,
         ]);
 
         return response()->json([
@@ -48,10 +50,12 @@ class LocationController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255|unique:locations,name,' . $id,
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $location->update([
             'name' => $request->name,
+            'name_en' => $request->name_en,
         ]);
 
         return response()->json([

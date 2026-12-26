@@ -8,6 +8,7 @@ class Amenity extends Model
 {
     protected $fillable = [
         'name',
+        'name_en',
         'icon'
     ];
     public function properties()

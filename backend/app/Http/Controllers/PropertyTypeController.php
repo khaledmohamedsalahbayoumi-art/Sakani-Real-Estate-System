@@ -20,11 +20,13 @@ class PropertyTypeController extends Controller
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $propertyType = PropertyType::create([
             'category_id' => $request->category_id,
             'name' => $request->name,
+            'name_en' => $request->name_en,
         ]);
 
         return response()->json([
@@ -47,11 +49,13 @@ class PropertyTypeController extends Controller
         $request->validate([
             'category_id' => 'required|exists:categories,id',
             'name' => 'required|string|max:255',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $propertyType->update([
             'category_id' => $request->category_id,
             'name' => $request->name,
+            'name_en' => $request->name_en,
         ]);
 
         return response()->json([

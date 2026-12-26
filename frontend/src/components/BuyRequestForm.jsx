@@ -15,6 +15,7 @@
 import Swal from "sweetalert2";
 
 import { createNeedRequest } from "../services/needRequestService";
+import { t } from "../i18n";
 
   /* الفيلد مكوّن ثابت برّه BuyRequestForm عشان مايتعملوش remount مع كل حرف */
   function Field({ icon: Icon, label, children }) {
@@ -77,8 +78,8 @@ const submit = async () => {
 
    await Swal.fire({
   icon: "success",
-  title: "تم إرسال الطلب",
-  text: "سيتم التواصل معك في أقرب وقت.",
+  title: t("تم إرسال الطلب"),
+  text: t("سيتم التواصل معك في أقرب وقت."),
   confirmButtonColor: COFFEE.gold,
 });
 
@@ -88,8 +89,8 @@ onClose();
     console.error(error);
    Swal.fire({
   icon: "error",
-  title: "حدث خطأ",
-  text: "تعذر إرسال الطلب، حاول مرة أخرى.",
+  title: t("حدث خطأ"),
+  text: t("تعذر إرسال الطلب، حاول مرة أخرى."),
   confirmButtonColor: COFFEE.gold,
 });
   }
@@ -98,8 +99,7 @@ onClose();
     return (
       <div
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fadeIn"
-        style={{ backgroundColor: "rgba(20,12,8,0.55)", backdropFilter: "blur(4px)" }}
-        dir="rtl"
+        style={{ backgroundColor: "rgba(23,25,28,0.55)", backdropFilter: "blur(4px)" }}
       >
         <div
           className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl animate-popIn"
@@ -114,16 +114,16 @@ onClose();
               onClick={onClose}
               className="w-10 h-10 rounded-full flex items-center justify-center border-2 hover:bg-white/10 hover:rotate-90 transition-all duration-300"
               style={{ borderColor: COFFEE.gold }}
-              aria-label="إغلاق"
+              aria-label={t("إغلاق")}
             >
               <X className="w-5 h-5" style={{ color: COFFEE.gold }} />
             </button>
             <div className="text-center flex-1">
               <h2 className="text-2xl sm:text-3xl font-extrabold" style={{ color: COFFEE.cream }}>
-                طلب شراء
+                {t("طلب شراء")}
               </h2>
               <p className="text-sm mt-1.5" style={{ color: `${COFFEE.cream}99` }}>
-                املأ البيانات وهنتواصل معاك في أقرب وقت
+                {t("املأ البيانات وهنتواصل معاك في أقرب وقت")}
               </p>
             </div>
             <div className="w-10" />
@@ -132,125 +132,122 @@ onClose();
           {/* الحقول */}
           <div className="px-8 sm:px-10 py-8 space-y-7">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <Field icon={MapPin} label="المنطقة">
+            <Field icon={MapPin} label={t("المنطقة")}>
   <input
     name="location"
     value={form.location}
     onChange={change}
     className={inputBase}
-    style={{ borderColor: "#EADFD0" }}
-    placeholder="مثال: الحي الأول"
+    style={{ borderColor: "#E4E4E7" }}
+    placeholder={t("مثال: الحي الأول")}
   />
 </Field>
 
-       <Field icon={Building2} label="نوع العقار">
+       <Field icon={Building2} label={t("نوع العقار")}>
   <input
     name="propertyType"
     value={form.propertyType}
     onChange={change}
     className={inputBase}
-    style={{ borderColor: "#EADFD0" }}
+    style={{ borderColor: "#E4E4E7" }}
     onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-    onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
-    placeholder="مثال: شقة، فيلا، محل..."
+    onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
+    placeholder={t("مثال: شقة، فيلا، محل...")}
   />
 </Field>
 
-              <Field icon={Ruler} label="المساحة">
+              <Field icon={Ruler} label={t("المساحة")}>
                 <input
                   name="area"
                   value={form.area}
                   onChange={change}
                   className={inputBase}
-                  style={{ borderColor: "#EADFD0" }}
+                  style={{ borderColor: "#E4E4E7" }}
                   onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                  onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
-                  placeholder="مثال: 180 متر"
+                  onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
+                  placeholder={t("مثال: 180 متر")}
                 />
               </Field>
 
-              <Field icon={BedDouble} label="عدد الغرف">
+              <Field icon={BedDouble} label={t("عدد الغرف")}>
                 <input
                   type="number"
                   name="rooms"
                   value={form.rooms}
                   onChange={change}
                   className={inputBase}
-                  style={{ borderColor: "#EADFD0" }}
+                  style={{ borderColor: "#E4E4E7" }}
                   onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                  onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                  onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
                 />
               </Field>
             </div>
 
-            <Field icon={Wallet} label="الميزانية">
+            <Field icon={Wallet} label={t("الميزانية")}>
               <input
                 name="budget"
                 value={form.budget}
                 onChange={change}
                 className={inputBase}
-                style={{ borderColor: "#EADFD0" }}
+                style={{ borderColor: "#E4E4E7" }}
                 onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
-                placeholder="مثال: 1500000"
+                onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
+                placeholder={t("مثال: 1500000")}
               />
             </Field>
 
-            <Field icon={MessageSquare} label="ملاحظات">
+            <Field icon={MessageSquare} label={t("ملاحظات")}>
               <textarea
                 rows="4"
                 name="notes"
                 value={form.notes}
                 onChange={change}
                 className={`${inputBase} resize-none`}
-                style={{ borderColor: "#EADFD0" }}
+                style={{ borderColor: "#E4E4E7" }}
                 onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
               />
             </Field>
 
-            <div className="h-px w-full" style={{ backgroundColor: "#EADFD0" }} />
+            <div className="h-px w-full" style={{ backgroundColor: "#E4E4E7" }} />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <Field icon={User} label="الاسم">
+              <Field icon={User} label={t("الاسم")}>
                 <input
                   name="name"
                   value={form.name}
                   onChange={change}
                   className={inputBase}
-                  style={{ borderColor: "#EADFD0" }}
+                  style={{ borderColor: "#E4E4E7" }}
                   onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                  onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                  onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
                 />
               </Field>
 
-              <Field icon={Phone} label="رقم الهاتف">
+              <Field icon={Phone} label={t("رقم الهاتف")}>
                 <input
                   name="phone"
                   value={form.phone}
                   onChange={change}
                   className={inputBase}
-                  style={{ borderColor: "#EADFD0" }}
+                  style={{ borderColor: "#E4E4E7" }}
                   onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                  onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                  onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
                 />
               </Field>
             </div>
 
             <button
               onClick={submit}
-              className="w-full rounded-xl py-5 font-bold text-xl flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:shadow-lg"
-              style={{
-                backgroundColor: sent ? "#3B8A5A" : COFFEE.gold,
-                color: COFFEE.darkest,
-              }}
+              className="btn btn--primary btn--block"
+              style={sent ? { backgroundColor: "#2E7D32", color: "#fff" } : undefined}
             >
               {sent ? (
-                "تم إرسال الطلب بنجاح ✓"
+                t("تم إرسال الطلب بنجاح ✓")
               ) : (
                 <>
                   <Send className="w-5 h-5" />
-                  إرسال الطلب
+                  {t("إرسال الطلب")}
                 </>
               )}
             </button>

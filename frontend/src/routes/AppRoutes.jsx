@@ -1,167 +1,40 @@
-import { Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Routes, Route } from "react-router-dom";
 
+// Home renders the LCP, so it ships in the main bundle; every other page is
+// split into its own chunk and loaded on first visit.
 import Home from "../pages/Home";
-import Need from "../pages/Need";
-import Sell from "../pages/Sell";
-import Buy from "../pages/Buy";
-import Rent from "../pages/Rent";
-import Contact from "../pages/Contact";
-import AdminLogin from "../pages/AdminLogin";
-import AdminDashboard from "../pages/dashboard/AdminDashboard";
-import Properties from "../pages/dashboard/Properties";
-import DashboardLayout from "../pages/dashboard/DashboardLayout";
-import Locations from "../pages/dashboard/Locations";
-import Categories from "../pages/dashboard/Categories";
-import CategoryDetails from "../pages/dashboard/CategoryDetails";
-import Reservations from "../pages/dashboard/Reservations";
-import Statistics from "../pages/dashboard/Statistics";
-import Settings from "../pages/dashboard/Settings";
-import ProtectedRoute from "../components/ProtectedRoute";
-import ContactMessages from "../pages/dashboard/ContactMessages";
-import NeedRequests from "../pages/dashboard/NeedRequests";
-import Users from "../pages/dashboard/Users";
-function AppRoutes({
-  properties,
-  favorites,
-  onToggleFav,
-  onOpen,
-  addProperty,
-  updateProperty,
-  deleteProperty,
-}) {
+
+const Need = lazy(() => import("../pages/Need"));
+const Sell = lazy(() => import("../pages/Sell"));
+const Buy = lazy(() => import("../pages/Buy"));
+const Rent = lazy(() => import("../pages/Rent"));
+const PropertyDetails = lazy(() => import("../pages/PropertyDetails"));
+const Contact = lazy(() => import("../pages/Contact"));
+
+/** Reserves the page height while a route chunk loads (no layout jump). */
+function PageFallback() {
+  return <div className="page" aria-busy="true" />;
+}
+
+/** Public site routes. The admin panel is a separate app (see /admin). */
+function AppRoutes({ properties, favorites, onToggleFav, onOpen }) {
+  const listProps = { properties, favorites, onToggleFav, onOpen };
+
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Home
-            properties={properties}
-            favorites={favorites}
-            onToggleFav={onToggleFav}
-            onOpen={onOpen}
-          />
-        }
-      />
-
-      <Route path="/need" element={<Need />} />
-
-      <Route
-        path="/sell"
-        element={
-          <Sell
-            properties={properties}
-            favorites={favorites}
-            onToggleFav={onToggleFav}
-            onOpen={onOpen}
-          />
-        }
-      />
-
-      <Route
-        path="/buy"
-        element={
-          <Buy
-            properties={properties}
-            favorites={favorites}
-            onToggleFav={onToggleFav}
-            onOpen={onOpen}
-          />
-        }
-      />
-
-      <Route
-        path="/rent"
-        element={
-          <Rent
-            properties={properties}
-            favorites={favorites}
-            onToggleFav={onToggleFav}
-            onOpen={onOpen}
-          />
-        }
-      />
-
-      <Route path="/contact" element={<Contact />} />
-
-      <Route path="/admin/login" element={<AdminLogin />} />
-
-      
-<Route
-  path="/dashboard"
-  element={
-    <ProtectedRoute>
-      <DashboardLayout />
-    </ProtectedRoute>
-  }
->
-
-  <Route
-    index
-    element={
-      <AdminDashboard
-        properties={properties}
-        addProperty={addProperty}
-        deleteProperty={deleteProperty}
-      />
-    }
-  />
-
-  <Route
-    path="properties"
-    element={
-      <Properties
-        properties={properties}
-        addProperty={addProperty}
-        updateProperty={updateProperty}
-        deleteProperty={deleteProperty}
-      />
-    }
-  />
-<Route
-  path="locations"
-  element={<Locations />}
-/>
-<Route
-    path="categories"
-    element={<Categories />}
-/>
-
-<Route
-    path="categories/:id"
-    element={<CategoryDetails />}
-/>
-<Route
-    path="reservations"
-    element={<Reservations />}
-/>
-<Route
-    path="statistics"
-    element={<Statistics />}
-/>
-<Route
-    path="settings"
-    element={<Settings />}
-/>
-<Route
-  path="need-requests"
-  element={<NeedRequests />}
-/>
-<Route
-  path="contact-messages"
-  element={<ContactMessages />}
-/>
-<Route
-  path="users"
-  element={<Users />}
-/>
-</Route>
-
-  
-    </Routes>
-    
+    <Suspense fallback={<PageFallback />}>
+      <Routes>
+        <Route path="/" element={<Home {...listProps} />} />
+        <Route path="/need" element={<Need />} />
+        <Route path="/sell" element={<Sell {...listProps} />} />
+        <Route path="/buy" element={<Buy {...listProps} />} />
+        <Route path="/rent" element={<Rent {...listProps} />} />
+        <Route path="/property/:id" element={<PropertyDetails favorites={favorites} onToggleFav={onToggleFav} />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
-
-
 }
 
 export default AppRoutes;

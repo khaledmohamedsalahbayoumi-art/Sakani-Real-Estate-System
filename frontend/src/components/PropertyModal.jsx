@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import {
   Heart,
@@ -17,6 +18,7 @@ import {
 import { COFFEE } from "../constants/constants";
 
 import { SAMPLE_IMG, fmtPrice } from "../utils/helpers";
+import { t, tl } from "../i18n";
 
 
 /* -------------------------------------------------------------------- */
@@ -41,43 +43,42 @@ function PropertyModal({
   const isAvailable = property.status === "available";
 
   const stats = [
-    { icon: BedDouble, label: "الغرف", value: property.rooms },
-    { icon: Bath, label: "الحمامات", value: property.bathrooms },
-    { icon: Layers, label: "الدور", value: property.floor },
-    { icon: Sun, label: "البلكونات", value: property.balconies },
+    { icon: BedDouble, label: t("الغرف"), value: property.rooms },
+    { icon: Bath, label: t("الحمامات"), value: property.bathrooms },
+    { icon: Layers, label: t("الدور"), value: property.floor },
+    { icon: Sun, label: t("البلكونات"), value: property.balconies },
   ];
 
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-modalBackdropIn"
-      style={{ backgroundColor: "rgba(20,12,8,0.72)", backdropFilter: "blur(4px)" }}
+      style={{ backgroundColor: "rgba(23,25,28,0.72)", backdropFilter: "blur(4px)" }}
       onClick={onClose}
     >
       <div
         className="animate-modalIn bg-white rounded-3xl overflow-hidden max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"
         onClick={(e) => e.stopPropagation()}
-        dir="rtl"
       >
         {/* الصورة */}
         <div className="relative h-64 sm:h-96 w-full overflow-hidden group shrink-0">
-          <img key={imgIndex} src={images[imgIndex]} alt={property.title} className="w-full h-full object-cover animate-fadePop" />
+          <img key={imgIndex} src={images[imgIndex]} alt={tl(property, "title")} className="w-full h-full object-cover animate-fadePop" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-          <button onClick={onClose} className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/85 flex items-center justify-center hover:rotate-90 transition-transform duration-300">
+          <button aria-label={t("إغلاق")} onClick={onClose} className="absolute top-3 end-3 w-9 h-9 rounded-full bg-white/85 flex items-center justify-center hover:rotate-90 transition-transform duration-300">
             <X className="w-5 h-5" style={{ color: COFFEE.dark }} />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); onToggleFav && onToggleFav(property.id); }}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/85 flex items-center justify-center hover:scale-110 transition-transform"
+            className="absolute top-3 start-3 w-9 h-9 rounded-full bg-white/85 flex items-center justify-center hover:scale-110 transition-transform"
           >
             <Heart className="w-4 h-4" fill={isFav ? "#e0435c" : "none"} style={{ color: isFav ? "#e0435c" : COFFEE.mid }} />
           </button>
           {images.length > 1 && (
             <>
-              <button onClick={prev} className="absolute top-1/2 -translate-y-1/2 right-3 w-9 h-9 rounded-full bg-white/80 flex items-center justify-center hover:scale-110 transition-transform">
-                <ChevronRight className="w-5 h-5" style={{ color: COFFEE.dark }} />
+              <button aria-label={t("الصورة السابقة")} onClick={prev} className="absolute top-1/2 -translate-y-1/2 start-3 w-9 h-9 rounded-full bg-white/80 flex items-center justify-center hover:scale-110 transition-transform">
+                <ChevronRight className="ltr:-scale-x-100 w-5 h-5" style={{ color: COFFEE.dark }} />
               </button>
-              <button onClick={next} className="absolute top-1/2 -translate-y-1/2 left-3 w-9 h-9 rounded-full bg-white/80 flex items-center justify-center hover:scale-110 transition-transform">
-                <ChevronLeft className="w-5 h-5" style={{ color: COFFEE.dark }} />
+              <button aria-label={t("الصورة التالية")} onClick={next} className="absolute top-1/2 -translate-y-1/2 end-3 w-9 h-9 rounded-full bg-white/80 flex items-center justify-center hover:scale-110 transition-transform">
+                <ChevronLeft className="ltr:-scale-x-100 w-5 h-5" style={{ color: COFFEE.dark }} />
               </button>
               <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
                 {images.map((_, i) => (
@@ -98,8 +99,8 @@ function PropertyModal({
 
           {/* العنوان + الموقع + الحالة */}
           <div className="flex items-start justify-between gap-3 mb-2 animate-heroFade">
-            <h2 className="text-2xl sm:text-3xl font-extrabold leading-snug" style={{ color: COFFEE.dark }}>
-              {property.title}
+            <h2 dir="auto" className="text-start text-2xl sm:text-3xl font-extrabold leading-snug" style={{ color: COFFEE.dark }}>
+              {tl(property, "title")}
             </h2>
 
             {property.status && (
@@ -111,43 +112,43 @@ function PropertyModal({
                     : { backgroundColor: "#FEE2E2", color: "#DC2626" }
                 }
               >
-                {isAvailable ? "متاح" : property.status}
+                {isAvailable ? t("متاح") : property.status}
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-stone-500 text-sm mb-6 animate-heroFade-1">
+          <div className="flex items-center gap-1.5 text-zinc-500 text-sm mb-6 animate-heroFade-1">
             <MapPin className="w-4 h-4 shrink-0" />
             <span>
-              {property.location?.name}
-              {property.area && ` · ${property.area} م²`}
+              {tl(property.location, "name")}
+              {property.area && ` · ${property.area} ${t("م²")}`}
             </span>
           </div>
 
           {/* الوصف */}
-          {property.description && (
-            <p className="text-stone-600 text-[15px] leading-8 mb-6 pb-6 border-b" style={{ borderColor: "#EADFD0" }}>
-              {property.description}
+          {tl(property, "description") && (
+            <p dir="auto" className="text-start text-zinc-600 text-[15px] leading-8 mb-6 pb-6 border-b" style={{ borderColor: "#E4E4E7" }}>
+              {tl(property, "description")}
             </p>
           )}
 
           {/* تاجات: نوع العقار / القسم / التشطيب */}
-          {(property.property_type?.name || property.category?.name || property.finishing) && (
+          {(tl(property.property_type, "name") || tl(property.category, "name") || property.finishing) && (
             <div className="flex flex-wrap gap-2 mb-6">
-              {property.property_type?.name && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-stone-100 text-stone-700">
+              {tl(property.property_type, "name") && (
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-zinc-100 text-zinc-700">
                   <Tag className="w-4 h-4" style={{ color: COFFEE.gold }} />
-                  {property.property_type.name}
+                  {tl(property.property_type, "name")}
                 </span>
               )}
-              {property.category?.name && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-stone-100 text-stone-700">
+              {tl(property.category, "name") && (
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-zinc-100 text-zinc-700">
                   <Tag className="w-4 h-4" style={{ color: COFFEE.gold }} />
-                  {property.category.name}
+                  {tl(property.category, "name")}
                 </span>
               )}
               {property.finishing && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-stone-100 text-stone-700">
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full bg-zinc-100 text-zinc-700">
                   <Sparkles className="w-4 h-4" style={{ color: COFFEE.gold }} />
                   {property.finishing}
                 </span>
@@ -160,13 +161,13 @@ function PropertyModal({
             {stats.map(({ icon: Icon, label, value }, i) => (
               <div
                 key={i}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl py-5 px-2 bg-stone-50 border border-stone-100 text-center"
+                className="flex flex-col items-center justify-center gap-2 rounded-2xl py-5 px-2 bg-zinc-50 border border-zinc-100 text-center"
               >
                 <Icon className="w-6 h-6" style={{ color: COFFEE.gold }} />
                 <p className="font-extrabold text-2xl leading-none" style={{ color: COFFEE.dark }}>
                   {value ?? "—"}
                 </p>
-                <p className="text-sm text-stone-400 font-medium">{label}</p>
+                <p className="text-sm text-zinc-500 font-medium">{label}</p>
               </div>
             ))}
           </div>
@@ -178,7 +179,7 @@ function PropertyModal({
                 className="text-lg font-bold mb-3"
                 style={{ color: COFFEE.dark }}
               >
-                المميزات
+                {t("المميزات")}
               </h3>
 
               <div className="flex flex-wrap gap-2">
@@ -191,7 +192,7 @@ function PropertyModal({
                       color: COFFEE.dark,
                     }}
                   >
-                    ✓ {amenity.name}
+                    ✓ {tl(amenity, "name")}
                   </span>
                 ))}
               </div>
@@ -200,12 +201,12 @@ function PropertyModal({
 
           {/* فيديو العقار */}
           {property.video_url && (
-            <div className="mb-7 pt-6 border-t" style={{ borderColor: "#EADFD0" }}>
+            <div className="mb-7 pt-6 border-t" style={{ borderColor: "#E4E4E7" }}>
               <h3
                 className="text-lg font-bold mb-3"
                 style={{ color: COFFEE.dark }}
               >
-                فيديو العقار
+                {t("فيديو العقار")}
               </h3>
 
               <video
@@ -213,32 +214,37 @@ function PropertyModal({
                 className="w-full rounded-2xl shadow-lg"
               >
                 <source src={property.video_url} type="video/mp4" />
-                المتصفح لا يدعم تشغيل الفيديو.
+                {t("المتصفح لا يدعم تشغيل الفيديو.")}
               </video>
             </div>
           )}
 
           {/* السعر + زر الحجز */}
-          <div className="flex items-center justify-between flex-wrap gap-4 pt-6 border-t animate-heroFade-3" style={{ borderColor: "#EADFD0" }}>
+          <div className="flex items-center justify-between flex-wrap gap-4 pt-6 border-t animate-heroFade-3" style={{ borderColor: "#E4E4E7" }}>
             <div>
-              <p className="text-sm text-stone-400 mb-1">
-                {property.category?.slug === "rent" ? "الإيجار الشهري" : "السعر"}
+              <p className="text-sm text-zinc-500 mb-1">
+                {property.category?.slug === "rent" ? t("الإيجار الشهري") : t("السعر")}
               </p>
-              <span className="font-extrabold text-3xl sm:text-4xl" style={{ color: COFFEE.gold }}>
+              <span className="font-extrabold text-3xl sm:text-4xl" style={{ color: "var(--gold-ink)" }}>
                 {fmtPrice(property.price)}
               </span>
             </div>
 
-            <button
-              onClick={onReserve}
-              className="btn-shimmer flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-base hover:scale-105 transition-transform"
-              style={{
-                backgroundColor: COFFEE.gold,
-                color: COFFEE.darkest,
-              }}
-            >
-              احجز الآن
-            </button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to={`/property/${property.id}`}
+                onClick={onClose}
+                className="btn btn--secondary"
+              >
+                {t("صفحة العقار الكاملة")}
+              </Link>
+              <button
+                onClick={onReserve}
+                className="btn btn--primary"
+              >
+                {t("احجز الآن")}
+              </button>
+            </div>
           </div>
         </div>
       </div>

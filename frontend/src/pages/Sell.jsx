@@ -1,6 +1,7 @@
 import React from "react";
 import { Tag } from "lucide-react";
 import ListingPage from "./ListingPage";
+import { t } from "../i18n";
 
 export default function Sell({
   properties = [],
@@ -17,8 +18,8 @@ export default function Sell({
 
   return (
     <ListingPage
-      title="شقق وعقارات للبيع"
-      subtitle="أفضل الوحدات والعقارات المتاحة للبيع حالياً في دمياط"
+      title={t("شقق وعقارات للبيع")}
+      subtitle={t("أفضل الوحدات والعقارات المتاحة للبيع حالياً في دمياط")}
       list={list}
       icon={Tag}
       favorites={favorites}

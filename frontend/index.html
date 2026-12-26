@@ -9,7 +9,12 @@
     <meta name="description" content="منصة سكني العقارية - بوابتك الأولى للبيع والشراء والإيجار في دمياط ودمياط الجديدة بأفضل الأسعار وأرقى التشطيبات." />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- One font family, three weights (400 / 700 / 800), loaded early -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap">
+    <!-- LCP image: the hero poster on the home page -->
+    <link rel="preload" as="image" fetchpriority="high" href="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=70&fm=webp">
+    <meta name="theme-color" content="#17191C">
   </head>
   <body>
     <div id="root"></div>

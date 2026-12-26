@@ -10,7 +10,8 @@ class PropertyType extends Model
 {
     protected $fillable = [
         'category_id',
-        'name'
+        'name',
+        'name_en'
     ];
 
     public function category()

@@ -26,13 +26,15 @@ use App\Http\Controllers\Api\UserController;
 */
 
 Route::post('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login-status', [AuthController::class, 'loginStatus']);
-Route::post('/contact-messages', [ContactMessageController::class, 'store']);
-Route::post('/reservations', [ReservationController::class, 'store']);
+Route::post('/login-status', [AuthController::class, 'loginStatus'])->middleware('throttle:30,1');
+Route::post('/contact-messages', [ContactMessageController::class, 'store'])->middleware('throttle:public-forms');
+Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:public-forms');
 Route::get('/properties', [PropertyController::class, 'index']);
 Route::get('/properties/{property}', [PropertyController::class, 'show']);
 Route::get('/properties/category/{category}', [PropertyController::class, 'byCategory']);
-Route::post('/need-requests', [NeedRequestController::class, 'store']);
+Route::post('/properties/{property}/view', [PropertyController::class, 'recordView'])
+    ->middleware('throttle:30,1');
+Route::post('/need-requests', [NeedRequestController::class, 'store'])->middleware('throttle:public-forms');
 
 // Public Read Endpoints
 Route::get('/locations', [LocationController::class, 'index']);

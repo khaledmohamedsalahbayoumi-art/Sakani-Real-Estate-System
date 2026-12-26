@@ -6,17 +6,18 @@ import {
   KeyRound,
   HelpCircle,
   Phone,
-  ShieldCheck,
   Heart,
   Building2,
 } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { COFFEE } from "../constants/constants";
+import { t } from "../i18n";
+import LanguageToggle from "./LanguageToggle";
 
 /* -------------------------------------------------------------------- */
 /*  مكون: بار التنقل                                                     */
 /* -------------------------------------------------------------------- */
-function Navbar({ isAdmin, favoritesCount = 0, onOpenFavorites }) {
+function Navbar({ favoritesCount = 0, onOpenFavorites }) {
   const [scrolled, setScrolled] = useState(false);
   const [pulseHeart, setPulseHeart] = useState(false);
   const navigate = useNavigate();
@@ -38,8 +39,8 @@ const page =
   useEffect(() => {
     if (favoritesCount > prevFav.current) {
       setPulseHeart(true);
-      const t = setTimeout(() => setPulseHeart(false), 500);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setPulseHeart(false), 500);
+      return () => clearTimeout(timer);
     }
     prevFav.current = favoritesCount;
   }, [favoritesCount]);
@@ -48,32 +49,32 @@ const page =
  {
   key: "home",
   path: "/",
-  label: "الرئيسية",
+  label: t("الرئيسية"),
   icon: HomeIcon,
 },
 {
   key: "need",
   path: "/need",
-  label: "محتاج اي؟",
+  label: t("محتاج اي؟"),
   icon: HelpCircle,
 },
 {
   key: "rent",
   path: "/rent",
-  label: "إيجار",
+  label: t("إيجار"),
   icon: KeyRound,
 },
 {
   key: "buy",
   path: "/buy",
-  label: "شراء",
+  label: t("شراء"),
   icon: ShoppingBag,
 },
 
 {
   key: "contact",
   path: "/contact",
-  label: "تواصل معنا",
+  label: t("تواصل معنا"),
   icon: Phone,
 },
 ];
@@ -131,7 +132,6 @@ const page =
       <div
         className="max-w-7xl mx-auto px-6 sm:px-10 flex items-center justify-between transition-all duration-300 gap-6"
         style={{ height: scrolled ? "68px" : "84px" }}
-        dir="rtl"
       >
         {/* اللوجو */}
         <button onClick={() => navigate("/")} className="flex items-center gap-3 shrink-0 group">
@@ -140,18 +140,18 @@ const page =
             style={{ backgroundColor: COFFEE.gold }}
           >
             <span className="absolute inset-0 rounded-full animate-haloPulse" />
-            <Building2 className="w-5 h-5 sm:w-[22px] sm:h-[22px] relative z-10" style={{ color: COFFEE.darkest }} />
+            <Building2 className="w-5 h-5 sm:w-[22px] sm:h-[22px] relative z-10" style={{ color: COFFEE.onAccent }} />
           </div>
           <span
             className="text-lg sm:text-2xl font-bold tracking-wide transition-all duration-300 group-hover:tracking-wider"
             style={{ color: COFFEE.cream }}
           >
-            سكني
+            {t("سكني")}
           </span>
         </button>
 
         {/* روابط سطح المكتب */}
-       <nav ref={navRef} className="hidden md:flex items-center gap-4 lg:gap-5 relative flex-1 justify-center">
+       <nav ref={navRef} className="hidden xl:flex items-center gap-4 2xl:gap-6 relative flex-1 justify-center">
           <div
             className="absolute rounded-full transition-all duration-500 ease-[cubic-bezier(.65,.05,.36,1)]"
             style={{
@@ -173,7 +173,7 @@ const page =
                 ref={(el) => (btnRefs.current[it.key] = el)}
                 onClick={() => navigate(it.path)}
                 className="relative z-10 flex items-center gap-2 px-6 lg:px-7 py-3 rounded-full text-base lg:text-lg font-semibold transition-all duration-300 hover:scale-105 group/item whitespace-nowrap"
-                style={{ color: active ? COFFEE.darkest : COFFEE.cream }}
+                style={{ color: active ? COFFEE.onAccent : COFFEE.cream }}
               >
                 <Icon
                  className={`w-5 h-5 transition-transform duration-300 ${active ? "scale-110" : "group-hover/item:-translate-y-0.5"}`}
@@ -190,46 +190,38 @@ const page =
           })}
         </nav>
 
-        {/* المفضلة + الأدمن */}
+        {/* اللغة + المفضلة */}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <LanguageToggle
+            className="h-10 sm:h-11 px-3 sm:px-4 rounded-full border-2 text-sm"
+            style={{ borderColor: COFFEE.goldLight, color: COFFEE.goldLight }}
+          />
           <button
             onClick={onOpenFavorites}
             className="relative flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 hover:scale-110 active:scale-95 transition-transform"
             style={{ borderColor: COFFEE.gold }}
-            title="المفضلة"
+            title={t("المفضلة")}
+            aria-label={t("المفضلة")}
           >
             <Heart
               className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 ${pulseHeart ? "scale-125" : ""}`}
-              style={{ color: COFFEE.gold, fill: favoritesCount > 0 ? COFFEE.gold : "transparent" }}
+              style={{ color: COFFEE.goldLight, fill: favoritesCount > 0 ? COFFEE.goldLight : "transparent" }}
             />
-            {pulseHeart && (
-              <span className="absolute inset-0 rounded-full animate-ping" style={{ border: `2px solid ${COFFEE.gold}` }} />
-            )}
             {favoritesCount > 0 && (
               <span
                 key={favoritesCount}
-                className="animate-fadePop absolute -top-1.5 -left-1.5 min-w-[19px] h-[19px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center"
-                style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}
+                className="animate-fadePop absolute -top-1.5 -end-1.5 min-w-[19px] h-[19px] px-1 rounded-full text-[10px] font-extrabold flex items-center justify-center"
+                style={{ backgroundColor: COFFEE.gold, color: COFFEE.onAccent }}
               >
                 {favoritesCount}
               </span>
             )}
           </button>
-          <button
-           onClick={() =>
-  navigate(isAdmin ? "/dashboard" : "/admin/login")
-}
-            className={`btn-shimmer flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold border-2 hover:scale-105 active:scale-95 transition-transform whitespace-nowrap ${isAdmin ? "" : "animate-pulseGlow"}`}
-            style={{ borderColor: COFFEE.gold, color: COFFEE.gold }}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span className="hidden sm:inline">{isAdmin ? "لوحة التحكم" : "دخول الادمن"}</span>
-          </button>
         </div>
       </div>
 
       {/* موبايل */}
-      <div className="md:hidden flex overflow-x-auto gap-2 px-4 pb-3 scrollbar-hide" dir="rtl">
+      <nav aria-label={t("القائمة الرئيسية")} className="xl:hidden flex overflow-x-auto snap-x snap-mandatory scroll-px-4 gap-2 px-4 pb-4 scrollbar-hide">
         {items.map((it) => {
           const Icon = it.icon;
           const active = page === it.key;
@@ -238,32 +230,22 @@ const page =
               key={it.key}
               ref={(el) => (mobileRefs.current[it.key] = el)}
               onClick={() => navigate(it.path)}
-              className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-all duration-300 ${active ? "scale-105" : "active:scale-95"}`}
+              aria-current={active ? "page" : undefined}
+              className="snap-start flex shrink-0 items-center gap-2 min-h-[40px] px-4 rounded-full text-sm font-bold whitespace-nowrap"
               style={{
                 backgroundColor: active ? COFFEE.gold : "transparent",
-                color: active ? COFFEE.darkest : COFFEE.cream,
+                color: active ? COFFEE.onAccent : COFFEE.cream,
                 border: `1px solid ${COFFEE.gold}`,
               }}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className="w-4 h-4" aria-hidden="true" />
               {it.label}
             </button>
           );
         })}
-      </div>
+      </nav>
 
       <style>{`
-        @keyframes shimmerLine {
-          0% { transform: translateX(-150%); }
-          100% { transform: translateX(350%); }
-        }
-        .animate-shimmerLine { animation: shimmerLine 3.5s ease-in-out infinite; }
-        @keyframes haloPulse {
-          0% { box-shadow: 0 0 0 0 ${COFFEE.gold}66; }
-          70% { box-shadow: 0 0 0 8px transparent; }
-          100% { box-shadow: 0 0 0 0 transparent; }
-        }
-        .animate-haloPulse { animation: haloPulse 2.4s ease-out infinite; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>

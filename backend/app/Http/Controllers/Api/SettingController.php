@@ -40,6 +40,9 @@ class SettingController extends Controller
 
         $validated = $request->validate([
             'site_name' => 'sometimes|required|string|max:255',
+            'site_name_en' => 'nullable|string|max:255',
+            'address_en' => 'nullable|string',
+            'about_en' => 'nullable|string',
             'phone' => 'sometimes|required|string|max:20',
             'email' => 'sometimes|required|email',
             'address' => 'nullable|string',

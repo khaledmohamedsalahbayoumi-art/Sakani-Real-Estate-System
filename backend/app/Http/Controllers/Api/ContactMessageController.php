@@ -18,9 +18,9 @@ class ContactMessageController extends Controller
         $request->validate([
             'name'    => 'required|string|max:255',
             'phone'   => 'required|string|max:20',
-            'email'   => 'nullable|email',
+            'email'   => 'nullable|email|max:255',
             'subject' => 'nullable|string|max:255',
-            'message' => 'required|string'
+            'message' => 'required|string|max:5000'
         ]);
 
         $contact = ContactMessage::create([

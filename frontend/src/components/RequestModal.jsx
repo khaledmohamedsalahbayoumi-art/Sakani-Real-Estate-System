@@ -1,4 +1,4 @@
-import React from "react";
+import { t } from "../i18n";
 
 function RequestModal({ open, onClose, children }) {
   if (!open) return null;
@@ -10,11 +10,15 @@ function RequestModal({ open, onClose, children }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8 relative"
+        role="dialog"
+        aria-modal="true"
+        className="bg-white rounded-[16px] shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8 relative"
       >
         <button
+          type="button"
+          aria-label={t("إغلاق")}
           onClick={onClose}
-          className="absolute top-4 left-4 w-10 h-10 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xl font-bold"
+          className="absolute top-4 end-4 w-10 h-10 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xl font-bold"
         >
           ×
         </button>

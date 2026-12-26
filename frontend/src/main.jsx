@@ -4,6 +4,10 @@ import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import App from "./app.jsx";
+import { applyDocumentLang, t } from "./i18n";
+
+applyDocumentLang();
+document.title = t(document.title);
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

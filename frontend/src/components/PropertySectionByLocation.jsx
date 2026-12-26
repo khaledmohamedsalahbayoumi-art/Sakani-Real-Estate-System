@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { MapPin, ChevronLeft, ArrowRight } from "lucide-react";
 import PropertyGrid from "./PropertyGrid";
 import { COFFEE } from "../constants/constants";
+import { t, tl } from "../i18n";
 
 function PropertySectionByLocation({
   properties,
@@ -12,7 +13,7 @@ function PropertySectionByLocation({
   const [selectedLocation, setSelectedLocation] = useState(null);
 
   const grouped = properties.reduce((acc, property) => {
-    const location = property.location?.name || "أماكن أخرى";
+    const location = tl(property.location, "name") || t("أماكن أخرى");
 
     if (!acc[location]) {
       acc[location] = [];
@@ -31,14 +32,13 @@ function PropertySectionByLocation({
           <button
             key={location}
             onClick={() => setSelectedLocation(location)}
-            className="text-right bg-white rounded-3xl border shadow-sm hover:shadow-lg transition p-8 flex flex-col items-start gap-4"
-            style={{ borderColor: "#eee" }}
+            className="card card--interactive text-start p-10 flex flex-col items-start gap-4"
           >
             <div
               className="w-14 h-14 rounded-full flex items-center justify-center"
               style={{ backgroundColor: COFFEE.gold }}
             >
-              <MapPin className="w-6 h-6" style={{ color: COFFEE.darkest }} />
+              <MapPin className="w-6 h-6" style={{ color: COFFEE.onAccent }} />
             </div>
 
             <div>
@@ -48,17 +48,17 @@ function PropertySectionByLocation({
               >
                 {location}
               </h3>
-              <p className="mt-2 text-gray-500">
-                {list.length} عقار متاح
+              <p className="mt-2" style={{ color: "var(--text-muted)" }}>
+                {list.length} {t("عقار متاح")}
               </p>
             </div>
 
             <span
               className="flex items-center gap-1 font-bold mt-2"
-              style={{ color: COFFEE.gold }}
+              style={{ color: "var(--gold-ink)" }}
             >
-              اذهب الآن
-              <ChevronLeft className="w-4 h-4" />
+              {t("اذهب الآن")}
+              <ChevronLeft className="ltr:-scale-x-100 w-4 h-4" />
             </span>
           </button>
         ))}
@@ -76,8 +76,8 @@ function PropertySectionByLocation({
         className="flex items-center gap-2 mb-8 font-bold"
         style={{ color: COFFEE.dark }}
       >
-        <ArrowRight className="w-5 h-5" />
-        رجوع لكل الأماكن
+        <ArrowRight className="ltr:-scale-x-100 w-5 h-5" />
+        {t("رجوع لكل الأماكن")}
       </button>
 
       <div className="flex items-center gap-3 mb-6">
@@ -85,7 +85,7 @@ function PropertySectionByLocation({
           className="w-10 h-10 rounded-full flex items-center justify-center"
           style={{ backgroundColor: COFFEE.gold }}
         >
-          <MapPin className="w-5 h-5" style={{ color: COFFEE.darkest }} />
+          <MapPin className="w-5 h-5" style={{ color: COFFEE.onAccent }} />
         </div>
 
         <h2 className="text-2xl font-extrabold" style={{ color: COFFEE.dark }}>

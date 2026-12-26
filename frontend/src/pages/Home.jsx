@@ -1,171 +1,139 @@
-import React, { useRef, useState } from "react";
-
+import { useNavigate } from "react-router-dom";
 import {
   Building2,
   Users,
   MapPin,
   Award,
-  Tag,
   ShoppingBag,
   KeyRound,
   HelpCircle,
   ChevronLeft,
-  Quote,
-  Star,
 } from "lucide-react";
 
 import Reveal from "../components/Reveal";
 import CountUp from "../components/CountUp";
 import PropertyCard from "../components/PropertyCard";
+import SectionHeader from "../components/SectionHeader";
+import { t } from "../i18n";
 
-import { COFFEE } from "../constants/constants";
-import { useNavigate } from "react-router-dom";
+/* Hero media. The poster is the LCP image and is preloaded in index.html. */
+const HERO_VIDEO = "https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-interior-living-room-41011-large.mp4";
+const HERO_POSTER = "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=70&fm=webp";
+
+const FEATURED_COUNT = 6;
+
+const STATS = [
+  { icon: Building2, value: 250, suffix: "+", label: t("عقار تم بيعه") },
+  { icon: Users, value: 1200, suffix: "+", label: t("عميل سعيد") },
+  { icon: MapPin, value: 2, suffix: "", label: t("مدينة نخدمها") },
+  { icon: Award, value: 8, suffix: "+", label: t("سنوات خبرة") },
+];
+
+const SERVICES = [
+  { key: "need", icon: HelpCircle, title: t("محتاج اي؟"), text: t("أخبرنا بالعقار الذي تبحث عنه وسنساعدك في الوصول إليه.") },
+  { key: "rent", icon: KeyRound, title: t("إيجار"), text: t("شقق مفروشة وغير مفروشة للإيجار في أفضل المناطق.") },
+  { key: "buy", icon: ShoppingBag, title: t("شراء"), text: t("ابحث عن العقار المناسب لك بأفضل الأسعار.") },
+];
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: الرئيسية                                                       */
+/*  Section rhythm: hero (image) → light → tint → dark → light → footer */
 /* -------------------------------------------------------------------- */
 function Home({ properties = [], favorites, onToggleFav, onOpen }) {
-  const heroRef = useRef(null);
-  const [heroTilt, setHeroTilt] = useState({ x: 0, y: 0 });
   const navigate = useNavigate();
-  const onHeroMove = (e) => {
-    const rect = heroRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setHeroTilt({ x: px * 16, y: py * 12 });
-  };
 
-  const featured = properties.filter((p) => p.featured).slice(0, 6);
-  const displayedFeatured = featured.length > 0 ? featured : properties.slice(0, 6);
-  const testimonials = [];
+  const featured = properties.filter((p) => p.featured).slice(0, FEATURED_COUNT);
+  const displayedFeatured = featured.length > 0 ? featured : properties.slice(0, FEATURED_COUNT);
 
-  const services = [
-  {
-    icon: HelpCircle,
-    title: "محتاج اي؟",
-    text: "أخبرنا بالعقار الذي تبحث عنه وسنساعدك في الوصول إليه.",
-    detail:
-      "اضغط هنا لتقديم طلبك، وسيتمكن الأدمن من مراجعته والتواصل معك لإيجاد العقار المناسب.",
-    key: "need",
-  },
-      {
-    icon: KeyRound,
-    title: "إيجار",
-    text: "شقق مفروشة وغير مفروشة للإيجار في أفضل المناطق.",
-    detail:
-      "اضغط هنا لمشاهدة جميع العقارات المتاحة داخل هذا القسم، وسيتم عرض البيانات التي يضيفها الأدمن مباشرة من قاعدة البيانات.",
-    key: "rent",
-  },
-
-  {
-    icon: ShoppingBag,
-    title: "شراء",
-    text: "ابحث عن العقار المناسب لك بأفضل الأسعار.",
-    detail:
-      "اضغط هنا لمشاهدة جميع العقارات المتاحة داخل هذا القسم، وسيتم عرض البيانات التي يضيفها الأدمن مباشرة من قاعدة البيانات.",
-    key: "buy",
-  },
-
-  
-  
- 
-];
   return (
     <div>
       {/* ------------------------------ Hero ------------------------------ */}
-      <div
-        ref={heroRef}
-        onMouseMove={onHeroMove}
-        onMouseLeave={() => setHeroTilt({ x: 0, y: 0 })}
-        className="relative w-full h-[46vh] sm:h-[58vh] overflow-hidden"
-      >
+      <section aria-labelledby="hero-title" className="relative h-[72vh] min-h-[480px] w-full overflow-hidden lg:h-[78vh]">
         <video
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 ease-out"
-          style={{ transform: `scale(1.08) translate(${heroTilt.x * 0.6}px, ${heroTilt.y * 0.6}px)` }}
-          src="https://assets.mixkit.co/videos/preview/mixkit-modern-apartment-interior-living-room-41011-large.mp4"
-          poster="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80"
+          className="absolute inset-0 h-full w-full object-cover"
+          src={HERO_VIDEO}
+          poster={HERO_POSTER}
+          width={1600}
+          height={900}
           autoPlay
           muted
           loop
           playsInline
+          preload="metadata"
+          aria-hidden="true"
         />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(180deg, rgba(43,27,18,0.45) 0%, rgba(43,27,18,0.82) 100%)` }} />
-        <div className="absolute -top-10 -right-10 w-56 h-56 rounded-full blur-3xl opacity-30 animate-blob pointer-events-none" style={{ backgroundColor: COFFEE.gold }} />
-        <div className="absolute bottom-0 -left-16 w-72 h-72 rounded-full blur-3xl opacity-20 animate-blob-2 pointer-events-none" style={{ backgroundColor: COFFEE.cream }} />
-
         <div
-          className="relative h-full flex flex-col items-center justify-center text-center px-4 transition-transform duration-200 ease-out"
-          style={{ transform: `translate(${heroTilt.x * 0.3}px, ${heroTilt.y * 0.3}px)` }}
-          dir="rtl"
-        >
-          <span className="animate-heroFade text-[11px] sm:text-xs tracking-[0.3em] font-bold mb-2" style={{ color: COFFEE.gold }}>سكني</span>
-          <h1 className="animate-heroFade-1 text-2xl sm:text-4xl font-extrabold mb-3 max-w-3xl leading-tight" style={{ color: COFFEE.creamSoft }}>
-            بيتك القادم يبدأ من هنا
+          className="absolute inset-0"
+          style={{ background: "linear-gradient(180deg, rgba(23, 25, 28,0.55) 0%, rgba(23, 25, 28,0.85) 100%)" }}
+        />
+
+        {/* the page's single hero motion */}
+        <div className="animate-heroFade relative flex h-full flex-col items-center justify-center px-4 text-center">
+          <span className="eyebrow" style={{ color: "var(--gold-bright)" }}>{t("سكني")}</span>
+          <h1
+            id="hero-title"
+            className="mb-4 max-w-3xl font-extrabold"
+            style={{ fontSize: "var(--fs-display)", lineHeight: 1.2, color: "var(--cream-soft)" }}
+          >
+            {t("بيتك القادم يبدأ من هنا")}
           </h1>
-          <p className="animate-heroFade-2 text-xs sm:text-base max-w-xl mb-5 leading-relaxed" style={{ color: COFFEE.cream }}>
-            نقدم لك أفضل فرص البيع والشراء والإيجار في دمياط ودمياط الجديدة، بثقة وخبرة تمتد لسنوات.
+          <p className="prose-ar mb-10 text-base sm:text-lg" style={{ color: "var(--cream)" }}>
+            {t("نقدم لك أفضل فرص البيع والشراء والإيجار في دمياط ودمياط الجديدة، بثقة وخبرة تمتد لسنوات.")}
           </p>
-          <div className="animate-heroFade-3 flex flex-wrap gap-2.5 justify-center mb-6">
-            <button onClick={() => navigate("/buy")} className="btn-shimmer px-5 py-2.5 rounded-full font-bold text-sm hover:scale-105 hover:shadow-xl transition-transform duration-300" style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}>تصفح شقق البيع</button>
-            <button onClick={() => navigate("/need")} className="btn-shimmer px-5 py-2.5 rounded-full font-bold text-sm border-2 hover:scale-105 hover:bg-white/10 transition-all duration-300" style={{ borderColor: COFFEE.cream, color: COFFEE.cream }}>محتاج مساعدة؟</button>
+          <div className="flex w-full max-w-sm flex-col gap-4 sm:w-auto sm:max-w-none sm:flex-row">
+            <button type="button" onClick={() => navigate("/buy")} className="btn btn--primary">
+              {t("تصفح شقق البيع")}
+            </button>
+            <button type="button" onClick={() => navigate("/need")} className="btn btn--outline">
+              {t("محتاج مساعدة؟")}
+            </button>
           </div>
-        </div>
-
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 animate-scrollHint pointer-events-none">
-          <span className="w-5 h-8 rounded-full border-2 flex justify-center pt-1.5" style={{ borderColor: COFFEE.cream }}>
-            <span className="w-1 h-1.5 rounded-full animate-scrollDot" style={{ backgroundColor: COFFEE.gold }} />
-          </span>
-        </div>
-      </div>
-
-      {/* ---------------------------- إحصائيات ----------------------------- */}
-      <section className="py-8 px-4 sm:px-6" style={{ backgroundColor: COFFEE.darkest }} dir="rtl">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
-          {[
-            { icon: Building2, value: 250, suffix: "+", label: "عقار تم بيعه" },
-            { icon: Users, value: 1200, suffix: "+", label: "عميل سعيد" },
-            { icon: MapPin, value: 2, suffix: "", label: "مدينة نخدمها" },
-            { icon: Award, value: 8, suffix: "+", label: "سنوات خبرة" },
-          ].map((s, i) => {
-            const Icon = s.icon;
-            return (
-              <Reveal key={i} delay={i * 110} className="flex flex-col items-center">
-                <div className="w-9 h-9 rounded-full flex items-center justify-center mb-2 animate-float" style={{ backgroundColor: "rgba(176,141,87,0.15)" }}>
-                  <Icon className="w-4 h-4" style={{ color: COFFEE.gold }} />
-                </div>
-                <p className="text-lg sm:text-2xl font-extrabold" style={{ color: COFFEE.creamSoft }}>
-                  <CountUp value={s.value} />{s.suffix}
-                </p>
-                <p className="text-[11px] sm:text-xs mt-1" style={{ color: COFFEE.cream }}>{s.label}</p>
-              </Reveal>
-            );
-          })}
         </div>
       </section>
 
-      {/* --------------------------- عقارات مميزة -------------------------- */}
-      {displayedFeatured.length > 0 && (
-        <section className="py-12 sm:py-16 px-4 sm:px-6 bg-[#FAF6F0]" dir="rtl">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
-              <div>
-                <span className="text-xs font-bold tracking-[0.2em] text-[#B08D57] block mb-1">
-                  عروض حصرية
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold" style={{ color: COFFEE.dark }}>
-                  أحدث وأفضل العقارات المميزة
-                </h2>
-              </div>
-              <button
-                onClick={() => navigate("/buy")}
-                className="inline-flex items-center gap-1.5 font-bold text-sm text-[#B08D57] hover:underline"
-              >
-                تصفح كل العقارات <ChevronLeft className="w-4 h-4" />
-              </button>
-            </div>
+      {/* ---------------------------- بالأرقام (light) ----------------------------- */}
+      <section className="section section--light" aria-labelledby="stats-title">
+        <Reveal className="container-x">
+          <SectionHeader id="stats-title" center eyebrow={t("بالأرقام")} title={t("أرقام بتتكلم عن نفسها")} />
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {STATS.map((s) => {
+              const Icon = s.icon;
+              return (
+                <li key={s.label} className="card flex flex-col items-center p-6 text-center">
+                  <span
+                    className="mb-4 flex h-10 w-10 items-center justify-center rounded-full"
+                    style={{ backgroundColor: "rgba(15,118,110,0.14)" }}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-5 w-5" style={{ color: "var(--gold-ink)" }} />
+                  </span>
+                  <p className="text-3xl font-extrabold" style={{ color: "var(--dark)" }}>
+                    <CountUp value={s.value} />{s.suffix}
+                  </p>
+                  <p className="mt-1 text-sm" style={{ color: "var(--text-muted)" }}>{s.label}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
+      </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* --------------------------- عقارات مميزة (tint) -------------------------- */}
+      {displayedFeatured.length > 0 && (
+        <section className="section section--tint" aria-labelledby="featured-title">
+          <Reveal className="container-x">
+            <SectionHeader
+              id="featured-title"
+              eyebrow={t("عروض حصرية")}
+              title={t("أحدث وأفضل العقارات المميزة")}
+              action={
+                <button type="button" onClick={() => navigate("/buy")} className="btn btn--link self-start sm:self-auto">
+                  {t("تصفح كل العقارات")}
+                  <ChevronLeft className="h-4 w-4 ltr:-scale-x-100" aria-hidden="true" />
+                </button>
+              }
+            />
+            <div className="snap-strip no-scrollbar -mx-4 px-4 pb-2 md:mx-0 md:px-0">
               {displayedFeatured.map((p) => (
                 <PropertyCard
                   key={p.id}
@@ -176,141 +144,56 @@ function Home({ properties = [], favorites, onToggleFav, onOpen }) {
                 />
               ))}
             </div>
-          </div>
+          </Reveal>
         </section>
       )}
 
-      {/* ----------------------------- من نحن ------------------------------ */}
-      <section className="py-10 sm:py-14 px-4 sm:px-6" style={{ backgroundColor: COFFEE.creamSoft }} dir="rtl">
-<div
-  className="w-full mt-8 mx-auto"
-  style={{ maxWidth: "1200px" }}
->
-  <Reveal>
-            <div
-              className="rounded-[22px] p-6 sm:p-10 shadow-xl border"
-              style={{ background: "#fff", borderColor: "#efe6d7" }}
-            >
-              <div className="flex flex-col items-center text-center">
+      {/* ----------------------------- من نحن (dark) ------------------------------ */}
+      <section className="section section--dark" aria-labelledby="about-title">
+        <Reveal className="container-x flex flex-col items-center text-center">
+          <SectionHeader id="about-title" center eyebrow={t("من نحن")} title={t("شريكك العقاري الموثوق في دمياط")} />
+          <p className="prose-ar text-base sm:text-lg">
+            {t("نحن شركة عقارية متخصصة في البيع والشراء والإيجار داخل دمياط")}{" "}
+            {t("ودمياط الجديدة، هدفنا هو توفير تجربة احترافية وآمنة لكل عميل،")}{" "}
+            {t("بداية من البحث عن العقار وحتى إتمام التعاقد، مع متابعة كاملة")}{" "}
+            {t("وشفافية في جميع المراحل.")}
+          </p>
+        </Reveal>
+      </section>
 
-                <div
-                  className="w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mb-4 animate-float"
-                  style={{ backgroundColor: COFFEE.gold }}
-                >
-                  <Building2 className="w-6 h-6 sm:w-8 sm:h-8" style={{ color: COFFEE.darkest }} />
-                </div>
-
-                <span className="text-[11px] sm:text-xs font-bold tracking-[0.3em]" style={{ color: COFFEE.gold }}>
-                  من نحن
-                </span>
-
-                <h2
-                  className="text-2xl sm:text-3xl md:text-4xl font-extrabold mt-3 mb-4 leading-tight"
-                  style={{ color: COFFEE.dark }}
-                >
-                  شريكك العقاري الموثوق في دمياط
-                </h2>
-
-                <p
-                  className="text-sm sm:text-base leading-relaxed max-w-2xl font-semibold"
-                  style={{ color: "#3f3f3f" }}
-                >
-                  نحن شركة عقارية متخصصة في البيع والشراء والإيجار داخل دمياط
-                  ودمياط الجديدة، هدفنا هو توفير تجربة احترافية وآمنة لكل عميل،
-                  بداية من البحث عن العقار وحتى إتمام التعاقد، مع متابعة كاملة
-                  وشفافية في جميع المراحل.
-                </p>
-
-              </div>
-            </div>
-          </Reveal>
-<div className="h-8"></div>
-
-          {/* --------------------------- خدماتنا -------------------------- */}
-<div
-  className="flex flex-col gap-6 mt-8"
-  style={{
-    alignItems: "center",
-    paddingBottom: "40px",
-  }}
->            {services.map((item, index) => {
+      {/* --------------------------- خدماتنا (light) -------------------------- */}
+      <section className="section section--light" aria-labelledby="services-title">
+        <Reveal className="container-x">
+          <SectionHeader id="services-title" center eyebrow={t("خدماتنا")} title={t("إزاي نقدر نساعدك؟")} />
+          <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {SERVICES.map((item) => {
               const Icon = item.icon;
-
               return (
-<Reveal
-  key={item.key}
-  delay={index * 150}
-  style={{
-    width: "100%",
-    display: "flex",
-    justifyContent: "center",
-  }}
->
-                  <div
-                   onClick={() => navigate(`/${item.key}`)}
-                    role="button"
-                    tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      navigate(`/${item.key}`);
-                    }
-                  }}
-                 className="group relative cursor-pointer overflow-hidden
-                      w-full
-                      max-w-[720px]
-                      rounded-[20px]
-                      bg-white
-                      px-6
-                      sm:px-8
-                      py-6
-                      shadow-md
-                      border
-                      text-center
-                      hover:-translate-y-2
-                      hover:shadow-[0_20px_45px_rgba(0,0,0,.12)]
-                      transition-all
-                      duration-500
-                      ease-out" >
-
-                                          {/* خلفية متدرجة عند الهوفر */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                      style={{ background: "linear-gradient(135deg, rgba(176,141,87,.07), transparent)" }}
-                    />
-
-                    <div className="relative flex flex-col items-center text-center">
-                      <div
-                        className="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center mb-3 group-hover:rotate-12 group-hover:scale-110 transition-all duration-300"
-                        style={{ backgroundColor: COFFEE.gold }}
-                      >
-                        <Icon className="w-6 h-6" style={{ color: COFFEE.darkest }} />
-                      </div>
-
-                      <h3 className="text-lg sm:text-2xl font-extrabold mb-1.5" style={{ color: COFFEE.dark }}>
-                        {item.title}
-                      </h3>
-
-                      <div className="mb-3 h-[3px] w-12 rounded-full" style={{ background: COFFEE.gold }} />
-
-                      <p className="text-sm sm:text-base leading-6 font-semibold" style={{ color: "#454545" }}>
-                        {item.text}
-                      </p>
-
-                      <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out w-full">
-                        <div className="overflow-hidden">
-                          <p className="text-xs sm:text-sm leading-6 mt-3 pt-3 font-semibold border-t" style={{ color: COFFEE.mid, borderColor: "#f0e8da" }}>
-                            {item.detail}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </Reveal>
+                <li key={item.key}>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/${item.key}`)}
+                    className="card card--interactive flex h-full w-full flex-col items-center p-6 text-center sm:p-10"
+                  >
+                    <span
+                      className="mb-4 flex h-16 w-16 items-center justify-center rounded-full"
+                      style={{ backgroundColor: "var(--gold)" }}
+                      aria-hidden="true"
+                    >
+                      <Icon className="h-6 w-6" style={{ color: "#fff" }} />
+                    </span>
+                    <h3 className="mb-2 font-extrabold" style={{ fontSize: "var(--fs-h3)", color: "var(--dark)" }}>
+                      {item.title}
+                    </h3>
+                    <p className="text-base" style={{ color: "var(--text-muted)", lineHeight: "var(--lh-body)" }}>
+                      {item.text}
+                    </p>
+                  </button>
+                </li>
               );
             })}
-          </div>
-
-        </div>
+          </ul>
+        </Reveal>
       </section>
     </div>
   );

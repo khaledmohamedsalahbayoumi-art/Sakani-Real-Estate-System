@@ -7,10 +7,12 @@ import {
 } from "lucide-react";
 
 import Reveal from "../components/Reveal";
+import SectionHeader from "../components/SectionHeader";
 
 import { COFFEE } from "../constants/constants";
 import { sendContactMessage } from "../services/contactService";
 import { getSiteSettings } from "../services/settingsService";
+import { t, tl } from "../i18n";
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: تواصل معنا                                                     */
@@ -24,7 +26,7 @@ function Contact() {
 
   const [settings, setSettings] = useState({
     phone: "01067725976",
-    address: "دمياط الجديدة، مصر",
+    address: t("دمياط الجديدة، مصر"),
     email: "sakani.eg23@gmail.com",
   });
 
@@ -38,7 +40,7 @@ function Contact() {
           }));
         }
       })
-      .catch((err) => console.error("فشل تحميل إعدادات التواصل:", err));
+      .catch((err) => console.error(t("فشل تحميل إعدادات التواصل:"), err));
 
     const handleSettingsUpdated = (e) => {
       if (e.detail) {
@@ -56,28 +58,23 @@ function Contact() {
   }, []);
 
   return (
-    <div
-      className="min-h-[70vh] w-full overflow-x-hidden py-16 px-4 sm:px-6 flex justify-center"
-      style={{ backgroundColor: COFFEE.creamSoft }}
-      dir="rtl"
-    >
+    <div className="page">
       <div className="w-full max-w-3xl mx-auto">
-        <h1
-          className="animate-heroFade text-2xl sm:text-4xl font-extrabold mb-3 text-center"
-          style={{ color: COFFEE.dark }}
-        >
-          تواصل معنا
-        </h1>
-        <p className="animate-heroFade-1 text-stone-500 text-center mb-10">
-          هنرد عليك في أقرب وقت، إحنا هنا عشان نساعدك
-        </p>
+        <div className="animate-heroFade">
+          <SectionHeader
+            as="h1"
+            center
+            eyebrow={t("تواصل")}
+            title={t("تواصل معنا")}
+            lead={t("هنرد عليك في أقرب وقت، إحنا هنا عشان نساعدك")}
+          />
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-          <Reveal
-            delay={0}
-            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[130px]"
+          <div
+            className="card flex flex-col items-center justify-center text-center p-6 min-h-[128px]"
           >
-            <Phone className="w-6 h-6 mb-3 animate-float" style={{ color: COFFEE.gold }} />
+            <Phone className="w-6 h-6 mb-4" aria-hidden="true" style={{ color: COFFEE.gold }} />
             <a
               href={`tel:${settings.phone}`}
               className="font-bold text-sm sm:text-base break-words hover:underline"
@@ -86,15 +83,14 @@ function Contact() {
             >
               {settings.phone || "01067725976"}
             </a>
-          </Reveal>
+          </div>
 
-          <Reveal
-            delay={120}
-            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[130px]"
+          <div
+            className="card flex flex-col items-center justify-center text-center p-6 min-h-[128px]"
           >
             <div className="flex flex-col gap-2.5 items-center w-full">
-              {settings.address ? (
-                settings.address
+              {tl(settings, "address") ? (
+                tl(settings, "address")
                   .split("\n")
                   .map((line) => line.trim())
                   .filter(Boolean)
@@ -110,19 +106,18 @@ function Contact() {
                 <div className="flex items-center gap-2 justify-center">
                   <MapPin className="w-5 h-5 shrink-0" style={{ color: COFFEE.gold }} />
                   <span className="font-bold text-xs sm:text-sm" style={{ color: COFFEE.dark }}>
-                    دمياط الجديدة، مصر
+                    {t("دمياط الجديدة، مصر")}
                   </span>
                 </div>
               )}
             </div>
-          </Reveal>
+          </div>
 
 
-          <Reveal
-            delay={240}
-            className="bg-white rounded-2xl p-6 shadow-sm hover:-translate-y-1 hover:shadow-lg transition-all flex flex-col items-center justify-center text-center min-h-[130px]"
+          <div
+            className="card flex flex-col items-center justify-center text-center p-6 min-h-[128px]"
           >
-            <Mail className="w-6 h-6 mb-3 animate-float-slow" style={{ color: COFFEE.gold }} />
+            <Mail className="w-6 h-6 mb-4" aria-hidden="true" style={{ color: COFFEE.gold }} />
             <a
               href={`mailto:${settings.email}`}
               className="font-bold text-xs sm:text-sm break-all hover:underline"
@@ -131,12 +126,12 @@ function Contact() {
             >
               {settings.email || "sakani.eg23@gmail.com"}
             </a>
-          </Reveal>
+          </div>
         </div>
 
 
         {sent ? (
-          <div className="animate-fadePop bg-white rounded-2xl p-10 text-center shadow-sm">
+          <div className="animate-fadePop card p-10 text-center">
             <svg viewBox="0 0 52 52" className="w-16 h-16 mx-auto mb-3">
               <circle cx="26" cy="26" r="25" fill="none" stroke={COFFEE.gold} strokeWidth="2" />
               <path
@@ -150,58 +145,58 @@ function Contact() {
               />
             </svg>
             <p className="font-bold text-lg" style={{ color: COFFEE.dark }}>
-              تم إرسال رسالتك بنجاح
+              {t("تم إرسال رسالتك بنجاح")}
             </p>
-            <p className="text-stone-500 text-sm mt-2">هيتواصل معاك فريقنا في أقرب وقت</p>
+            <p className="text-zinc-500 text-sm mt-2">{t("هيتواصل معاك فريقنا في أقرب وقت")}</p>
           </div>
         ) : (
           <Reveal
             as="div"
-            className="bg-white rounded-2xl p-6 sm:p-10 shadow-sm grid grid-cols-1 sm:grid-cols-2 gap-6"
+            className="card p-6 sm:p-10 grid grid-cols-1 sm:grid-cols-2 gap-6"
           >
             <div className="sm:col-span-1">
               <label className="block text-base font-bold mb-2.5" style={{ color: COFFEE.dark }}>
-                الاسم بالكامل
+                {t("الاسم بالكامل")}
               </label>
               <input
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="اكتب اسمك بالكامل"
+                placeholder={t("اكتب اسمك بالكامل")}
                 className="w-full box-border rounded-xl border-2 px-5 py-4 text-base focus:ring-2 outline-none transition-all"
-                style={{ borderColor: "#EADFD0" }}
+                style={{ borderColor: "#E4E4E7" }}
                 onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
               />
             </div>
 
             <div className="sm:col-span-1">
               <label className="block text-base font-bold mb-2.5" style={{ color: COFFEE.dark }}>
-                رقم الهاتف
+                {t("رقم الهاتف")}
               </label>
               <input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="01xxxxxxxxx"
                 className="w-full box-border rounded-xl border-2 px-5 py-4 text-base focus:ring-2 outline-none transition-all"
-                style={{ borderColor: "#EADFD0" }}
+                style={{ borderColor: "#E4E4E7" }}
                 onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
               />
             </div>
 
             <div className="sm:col-span-2">
               <label className="block text-base font-bold mb-2.5" style={{ color: COFFEE.dark }}>
-                رسالتك
+                {t("رسالتك")}
               </label>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="اكتب رسالتك هنا"
+                placeholder={t("اكتب رسالتك هنا")}
                 rows={6}
                 className="w-full box-border rounded-xl border-2 px-5 py-4 text-base focus:ring-2 outline-none transition-all resize-none"
-                style={{ borderColor: "#EADFD0" }}
+                style={{ borderColor: "#E4E4E7" }}
                 onFocus={(e) => (e.target.style.borderColor = COFFEE.gold)}
-                onBlur={(e) => (e.target.style.borderColor = "#EADFD0")}
+                onBlur={(e) => (e.target.style.borderColor = "#E4E4E7")}
               />
             </div>
 
@@ -216,7 +211,7 @@ function Contact() {
               onClick={async () => {
 
   if (!name.trim() || !phone.trim() || !message.trim()) {
-    setFormError("من فضلك املأ كل الحقول");
+    setFormError(t("من فضلك املأ كل الحقول"));
     return;
   }
 
@@ -243,15 +238,15 @@ function Contact() {
 
     console.log(error);
 
-    setFormError("حدث خطأ أثناء إرسال الرسالة");
+    setFormError(t("حدث خطأ أثناء إرسال الرسالة"));
 
   }
 
 }}
               className="btn-shimmer sm:col-span-2 py-4 rounded-xl font-bold text-lg transition-all duration-300 hover:scale-[1.02] active:scale-95"
-              style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}
+              style={{ backgroundColor: COFFEE.gold, color: COFFEE.onAccent }}
             >
-              إرسال الرسالة
+              {t("إرسال الرسالة")}
             </button>
           </Reveal>
         )}

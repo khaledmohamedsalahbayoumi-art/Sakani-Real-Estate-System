@@ -8,38 +8,60 @@ use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
-    public function index()
+    private const RELATIONS = ['category', 'propertyType', 'location', 'images', 'amenities'];
+    private const MAX_PER_PAGE = 48;
+
+    /**
+     * Without page/per_page this returns every property (the admin dashboard
+     * and the home page rely on that). With either, it returns a paginator.
+     */
+    public function index(Request $request)
     {
+        $filters = $request->validate([
+            'category' => 'nullable|string|max:50',
+            'location_id' => 'nullable|integer',
+            'property_type_id' => 'nullable|integer',
+            'min_price' => 'nullable|numeric|min:0',
+            'max_price' => 'nullable|numeric|min:0',
+            'min_area' => 'nullable|integer|min:0',
+            'max_area' => 'nullable|integer|min:0',
+            'rooms' => 'nullable|integer|min:0',
+            'bathrooms' => 'nullable|integer|min:0',
+            'finishing' => 'nullable|in:super_lux,lux,semi_finished,red_brick',
+            'furnishing' => 'nullable|in:furnished,unfurnished',
+            'status' => 'nullable|in:available,reserved,sold,rented',
+            'featured' => 'nullable|boolean',
+            'exclude' => 'nullable|integer',
+            'q' => 'nullable|string|max:100',
+            'sort' => 'nullable|in:' . implode(',', array_keys(Property::SORTS)),
+            'per_page' => 'nullable|integer|min:1|max:' . self::MAX_PER_PAGE,
+            'page' => 'nullable|integer|min:1',
+        ]);
+
+        $query = Property::with(self::RELATIONS)->filter($filters);
+
+        if (!$request->hasAny(['page', 'per_page'])) {
+            return response()->json($query->get());
+        }
+
         return response()->json(
-            Property::with('category', 'propertyType', 'location', 'images', 'amenities')
-                ->latest()
-                ->get()
+            $query->paginate($filters['per_page'] ?? 12)->withQueryString()
         );
     }
 
     public function byCategory($category)
     {
-        $categories = in_array($category, ['buy', 'sell']) ? ['buy', 'sell', 'شراء', 'بيع'] : [$category];
-        if ($category === 'rent') {
-            $categories[] = 'إيجار';
-        }
+        return response()->json(
+            Property::with(self::RELATIONS)->inCategory($category)->latest()->get()
+        );
+    }
 
-        $properties = Property::with('category', 'propertyType', 'location', 'images', 'amenities')
-            ->where(function ($query) use ($categories, $category) {
-                if (is_numeric($category)) {
-                    $query->where('category_id', $category);
-                } else {
-                    $query->whereHas('category', function ($sub) use ($categories, $category) {
-                        $sub->whereIn('slug', $categories)
-                            ->orWhereIn('name', $categories)
-                            ->orWhere('id', $category);
-                    });
-                }
-            })
-            ->latest()
-            ->get();
+    /** Public: count one visit to a property's page. */
+    public function recordView(Property $property)
+    {
+        $property->increment('views');
 
-        return response()->json($properties);
+        return response()->json(['views' => $property->views]);
     }
 
 
@@ -48,6 +70,8 @@ class PropertyController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
+            'title_en' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string',
             'price' => 'required|numeric',
             'property_type_id' => 'required|exists:property_types,id',
             'category_id' => 'required|exists:categories,id',
@@ -68,6 +92,8 @@ class PropertyController extends Controller
         $property = Property::create([
             'title' => $request->title,
             'description' => $request->description,
+            'title_en' => $request->title_en,
+            'description_en' => $request->description_en,
             'price' => $request->price,
             'property_type_id' => $request->property_type_id,
             'category_id' => $request->category_id,
@@ -108,6 +134,8 @@ class PropertyController extends Controller
         $validated = $request->validate([
             'title' => 'sometimes|required|string|max:255',
             'description' => 'sometimes|required|string',
+            'title_en' => 'nullable|string|max:255',
+            'description_en' => 'nullable|string',
             'price' => 'sometimes|required|numeric',
             'property_type_id' => 'sometimes|required|exists:property_types,id',
             'category_id' => 'sometimes|required|exists:categories,id',

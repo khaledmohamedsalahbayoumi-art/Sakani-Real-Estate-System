@@ -3,6 +3,7 @@ import { X, User, Phone, MapPin, CheckCircle2, Home, MessageSquare } from "lucid
 import { COFFEE } from "../constants/constants";
 import { SAMPLE_IMG, fmtPrice } from "../utils/helpers";
 import { createReservation } from "../services/reservationService";
+import { t, tl } from "../i18n";
 
 function ReservationModal({ open, property, onClose }) {
   const [form, setForm] = useState({ name: "", phone: "", message: "" });
@@ -54,7 +55,6 @@ function ReservationModal({ open, property, onClose }) {
     >
       <div
         className="bg-white rounded-3xl w-full max-w-md shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
-        dir="rtl"
         onClick={(e) => e.stopPropagation()}
       >
         {success ? (
@@ -68,20 +68,19 @@ function ReservationModal({ open, property, onClose }) {
             </div>
 
             <h3 className="text-xl font-extrabold" style={{ color: COFFEE.dark }}>
-              تم إرسال طلبك بنجاح
+              {t("تم إرسال طلبك بنجاح")}
             </h3>
 
-            <p className="text-stone-500 leading-6">
-              هيتواصل معاك فريقنا في أقرب وقت لتأكيد حجز
-              <span className="font-bold"> {property.title}</span>
+            <p className="text-zinc-500 leading-6">
+              {t("هيتواصل معاك فريقنا في أقرب وقت لتأكيد حجز")}
+              <span className="font-bold"> {tl(property, "title")}</span>
             </p>
 
             <button
               onClick={handleClose}
-              className="mt-2 w-full py-3.5 rounded-xl font-bold"
-              style={{ backgroundColor: COFFEE.gold, color: COFFEE.darkest }}
+              className="btn btn--primary btn--block mt-2"
             >
-              تمام
+              {t("تمام")}
             </button>
           </div>
         ) : (
@@ -90,31 +89,31 @@ function ReservationModal({ open, property, onClose }) {
             <div className="relative w-full shrink-0 max-h-56 flex items-center justify-center overflow-hidden" style={{ backgroundColor: COFFEE.darkest }}>
               <img
                 src={image}
-                alt={property.title}
+                alt={tl(property, "title")}
                 className="w-full h-full max-h-56 object-contain"
               />
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
                   background:
-                    "linear-gradient(to top, rgba(20,12,8,0.85) 0%, rgba(20,12,8,0.15) 40%, rgba(20,12,8,0) 65%)",
+                    "linear-gradient(to top, rgba(23,25,28,0.85) 0%, rgba(23,25,28,0.15) 40%, rgba(23,25,28,0) 65%)",
                 }}
               />
 
-              <button
+              <button aria-label={t("إغلاق")}
                 onClick={handleClose}
-                className="absolute top-3 left-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center hover:rotate-90 transition-transform duration-300"
+                className="absolute top-3 end-3 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center hover:rotate-90 transition-transform duration-300"
               >
                 <X className="w-5 h-5" style={{ color: COFFEE.dark }} />
               </button>
 
-              <div className="absolute bottom-3 right-5 left-5 text-white">
+              <div className="absolute bottom-3 start-5 end-5 text-white">
                 <p className="font-extrabold text-lg leading-snug truncate">
-                  {property.title}
+                  {tl(property, "title")}
                 </p>
                 <div className="flex items-center gap-1.5 text-xs text-white/85 mt-1">
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{property.location?.name}</span>
+                  <span className="truncate">{tl(property.location, "name")}</span>
                 </div>
               </div>
             </div>
@@ -122,19 +121,19 @@ function ReservationModal({ open, property, onClose }) {
             {/* -------- ملخص السعر -------- */}
             <div
               className="flex items-center justify-between px-6 py-3 border-b"
-              style={{ borderColor: "#EADFD0", backgroundColor: "#FAF6EF" }}
+              style={{ borderColor: "#E4E4E7", backgroundColor: "#F7F8FA" }}
             >
               <div className="flex items-center gap-2">
                 <Home className="w-4 h-4 shrink-0" style={{ color: COFFEE.gold }} />
-                <span className="text-sm text-stone-500">
-                  {property.category?.slug === "rent" ? "إيجار شهري" : "سعر العقار"}
+                <span className="text-sm text-zinc-500">
+                  {property.category?.slug === "rent" ? t("إيجار شهري") : t("سعر العقار")}
                 </span>
               </div>
               <span
                 className="font-extrabold text-lg whitespace-nowrap"
                 style={{ color: COFFEE.gold }}
               >
-                {fmtPrice(property.price)} ج.م
+                {fmtPrice(property.price)} {t("ج.م")}
               </span>
             </div>
 
@@ -144,42 +143,42 @@ function ReservationModal({ open, property, onClose }) {
                 className="text-lg font-extrabold mb-1"
                 style={{ color: COFFEE.dark }}
               >
-                احجز العقار
+                {t("احجز العقار")}
               </h2>
-              <p className="text-stone-400 text-sm mb-4">
-                اكتب بياناتك وهنتواصل معاك في أسرع وقت
+              <p className="text-zinc-500 text-sm mb-4">
+                {t("اكتب بياناتك وهنتواصل معاك في أسرع وقت")}
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-3">
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-500 mb-1.5 px-1">
-                    الاسم بالكامل
+                  <label className="block text-xs font-bold text-zinc-500 mb-1.5 px-1">
+                    {t("الاسم بالكامل")}
                   </label>
                   <div className="relative">
                     <User
-                      className="absolute top-1/2 -translate-y-1/2 right-4 w-5 h-5 text-stone-400 pointer-events-none"
+                      className="absolute top-1/2 -translate-y-1/2 start-4 w-5 h-5 text-zinc-500 pointer-events-none"
                     />
                     <input
                       type="text"
                       name="name"
-                      placeholder="مثال: أحمد محمد"
+                      placeholder={t("مثال: أحمد محمد")}
                       value={form.name}
                       onChange={handleChange}
-                      className="w-full border rounded-xl py-3 pr-12 pl-4 text-[15px] outline-none transition focus:ring-2"
-                      style={{ borderColor: "#E5DED2" }}
+                      className="w-full border rounded-xl py-3 ps-12 pe-4 text-[15px] outline-none transition focus:ring-2"
+                      style={{ borderColor: "#E4E4E7" }}
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-500 mb-1.5 px-1">
-                    رقم الهاتف
+                  <label className="block text-xs font-bold text-zinc-500 mb-1.5 px-1">
+                    {t("رقم الهاتف")}
                   </label>
                   <div className="relative">
                     <Phone
-                      className="absolute top-1/2 -translate-y-1/2 right-4 w-5 h-5 text-stone-400 pointer-events-none"
+                      className="absolute top-1/2 -translate-y-1/2 start-4 w-5 h-5 text-zinc-500 pointer-events-none"
                     />
                     <input
                       type="tel"
@@ -187,30 +186,29 @@ function ReservationModal({ open, property, onClose }) {
                       placeholder="01xxxxxxxxx"
                       value={form.phone}
                       onChange={handleChange}
-                      dir="ltr"
-                      className="w-full border rounded-xl py-3 pr-12 pl-4 text-[15px] text-right outline-none transition focus:ring-2"
-                      style={{ borderColor: "#E5DED2" }}
+                      className="w-full border rounded-xl py-3 ps-12 pe-4 text-[15px] text-start outline-none transition focus:ring-2"
+                      style={{ borderColor: "#E4E4E7", unicodeBidi: "plaintext" }}
                       required
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-stone-500 mb-1.5 px-1">
-                    ملاحظات أو استفسار <span className="font-normal text-stone-400">(اختياري)</span>
+                  <label className="block text-xs font-bold text-zinc-500 mb-1.5 px-1">
+                    {t("ملاحظات أو استفسار")} <span className="font-normal text-zinc-500">{t("(اختياري)")}</span>
                   </label>
                   <div className="relative">
                     <MessageSquare
-                      className="absolute top-4 right-4 w-5 h-5 text-stone-400 pointer-events-none"
+                      className="absolute top-4 start-4 w-5 h-5 text-zinc-500 pointer-events-none"
                     />
                     <textarea
                       name="message"
-                      placeholder="اكتب أي تفاصيل حابب تقولها لينا..."
+                      placeholder={t("اكتب أي تفاصيل حابب تقولها لينا...")}
                       value={form.message}
                       onChange={handleChange}
                       rows={2}
-                      className="w-full border rounded-xl py-3 pr-12 pl-4 text-[15px] outline-none transition focus:ring-2 resize-none"
-                      style={{ borderColor: "#E5DED2" }}
+                      className="w-full border rounded-xl py-3 ps-12 pe-4 text-[15px] outline-none transition focus:ring-2 resize-none"
+                      style={{ borderColor: "#E4E4E7" }}
                     />
                   </div>
                 </div>
@@ -218,13 +216,9 @@ function ReservationModal({ open, property, onClose }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3.5 rounded-xl font-bold text-base transition hover:scale-[1.01] disabled:opacity-60 disabled:hover:scale-100 mt-2"
-                  style={{
-                    backgroundColor: COFFEE.gold,
-                    color: COFFEE.darkest,
-                  }}
+                  className="btn btn--primary btn--block mt-2"
                 >
-                  {loading ? "جاري الإرسال..." : "إرسال طلب الحجز"}
+                  {loading ? t("جاري الإرسال...") : t("إرسال طلب الحجز")}
                 </button>
               </form>
             </div>

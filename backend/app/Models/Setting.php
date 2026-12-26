@@ -8,6 +8,9 @@ class Setting extends Model
 {
     protected $fillable = [
         'site_name',
+        'site_name_en',
+        'address_en',
+        'about_en',
         'phone',
         'email',
         'address',

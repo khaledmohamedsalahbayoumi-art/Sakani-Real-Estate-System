@@ -17,11 +17,13 @@ class AmenityController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:amenities,name',
-            'icon' => 'nullable|string'
+            'icon' => 'nullable|string',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $amenity = Amenity::create([
             'name' => $request->name,
+            'name_en' => $request->name_en,
             'icon' => $request->icon
         ]);
 
@@ -42,11 +44,13 @@ class AmenityController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255|unique:amenities,name,' . $id,
-            'icon' => 'nullable|string'
+            'icon' => 'nullable|string',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $amenity->update([
             'name' => $request->name,
+            'name_en' => $request->name_en,
             'icon' => $request->icon
         ]);
 

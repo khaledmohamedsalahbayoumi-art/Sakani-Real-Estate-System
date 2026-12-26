@@ -50,7 +50,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Admin tokens expire after 8 hours by default (minutes).
+    'expiration' => env('SANCTUM_EXPIRATION', 480),
 
     /*
     |--------------------------------------------------------------------------

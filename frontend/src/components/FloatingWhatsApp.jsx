@@ -2,6 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import { getSiteSettings } from "../services/settingsService";
+import { toWhatsAppNumber } from "../utils/helpers";
+import { t } from "../i18n";
 
 /* -------------------------------------------------------------------- */
 /*  مكون: زر واتساب عائم                                                 */
@@ -14,7 +16,7 @@ function FloatingWhatsApp() {
       getSiteSettings()
         .then((data) => {
           if (data?.whatsapp) {
-            const cleanNum = data.whatsapp.replace(/[^0-9]/g, "");
+            const cleanNum = toWhatsAppNumber(data.whatsapp);
             if (cleanNum) setWhatsapp(cleanNum);
           }
         })
@@ -25,7 +27,7 @@ function FloatingWhatsApp() {
 
     const handleSettingsUpdated = (e) => {
       if (e.detail?.whatsapp) {
-        const cleanNum = e.detail.whatsapp.replace(/[^0-9]/g, "");
+        const cleanNum = toWhatsAppNumber(e.detail.whatsapp);
         if (cleanNum) setWhatsapp(cleanNum);
       }
     };
@@ -52,9 +54,9 @@ function FloatingWhatsApp() {
       onClick={handleClick}
       target="_blank"
       rel="noreferrer"
-      className="fixed bottom-6 left-6 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl animate-whatsapp hover:scale-110 transition-transform"
+      className="fixed bottom-6 end-6 z-40 w-14 h-14 rounded-full flex items-center justify-center shadow-2xl animate-whatsapp hover:scale-110 transition-transform"
       style={{ backgroundColor: "#25D366" }}
-      title="تواصل عبر واتساب"
+      title={t("تواصل عبر واتساب")}
     >
       <span className="absolute inset-0 rounded-full animate-pulseRing" style={{ backgroundColor: "#25D366" }} />
       <MessageCircle className="w-7 h-7 text-white relative z-10" />

@@ -23,10 +23,11 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'slug' => 'nullable|string|max:255|unique:categories,slug',
-            'icon' => 'nullable|string'
+            'icon' => 'nullable|string',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
-        $slug = $request->filled('slug')
+        $slug =$request->filled('slug')
             ? Str::slug($request->slug)
             : Str::slug($request->name);
 
@@ -36,6 +37,7 @@ class CategoryController extends Controller
 
         $category = Category::create([
             'name' => $request->name,
+            'name_en' => $request->name_en,
             'slug' => $slug,
             'icon' => $request->icon
         ]);
@@ -80,11 +82,13 @@ class CategoryController extends Controller
         $request->validate([
             'name' => 'required|string|max:255|unique:categories,name,' . $id,
             'slug' => 'nullable|string|max:255|unique:categories,slug,' . $id,
-            'icon' => 'nullable|string'
+            'icon' => 'nullable|string',
+            'name_en' => 'nullable|string|max:255',
         ]);
 
         $data = [
             'name' => $request->name,
+            'name_en' => $request->name_en,
             'icon' => $request->icon
         ];
 

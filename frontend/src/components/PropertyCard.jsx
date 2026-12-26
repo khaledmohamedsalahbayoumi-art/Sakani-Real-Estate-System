@@ -1,18 +1,23 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Heart, Bed, Bath, Maximize, MapPin, PlayCircle } from "lucide-react";
-import { COFFEE } from "../constants/constants";
+import { locale, t, tl } from "../i18n";
 
 const STATUS_LABELS = {
-  available: { text: "متاح", color: "#2E7D32" },
-  reserved: { text: "محجوز", color: "#B08D57" },
-  sold: { text: "تم البيع", color: "#8B1E1E" },
-  rented: { text: "تم التأجير", color: "#8B1E1E" },
+  available: { text: t("متاح"), color: "#2E7D32" },
+  reserved: { text: t("محجوز"), color: "#0F766E" },
+  sold: { text: t("تم البيع"), color: "#8B1E1E" },
+  rented: { text: t("تم التأجير"), color: "#8B1E1E" },
 };
 
+/* Intrinsic size of card images (4:3) so the browser reserves the space. */
+const IMG_W = 640;
+const IMG_H = 480;
+
 function fmtPrice(price) {
-  return new Intl.NumberFormat("ar-EG").format(price);
+  return new Intl.NumberFormat(locale).format(price);
 }
 
+/** The single property card used everywhere on the site. */
 function PropertyCard({ p, isFav, onToggleFav, onOpen }) {
   const [imgError, setImgError] = useState(false);
 
@@ -22,83 +27,100 @@ function PropertyCard({ p, isFav, onToggleFav, onOpen }) {
       : null;
 
   const status = STATUS_LABELS[p.status] || STATUS_LABELS.available;
+  const title = tl(p, "title");
+  const open = () => onOpen && onOpen(p);
 
   return (
-    <div
-      onClick={() => onOpen && onOpen(p)}
-      className="group relative bg-white rounded-2xl overflow-hidden border cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-      style={{ borderColor: "#eee" }}
-      dir="rtl"
+    <article
+      role="button"
+      tabIndex={0}
+      aria-label={title}
+      onClick={open}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open();
+        }
+      }}
+      className="card card--interactive group relative overflow-hidden"
     >
-      <div className="relative h-48 w-full overflow-hidden bg-stone-100">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-100">
         {mainImage ? (
           <img
             src={mainImage}
-            alt={p.title}
+            alt={title}
+            width={IMG_W}
+            height={IMG_H}
+            loading="lazy"
+            decoding="async"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-stone-300 text-sm">لا توجد صورة</div>
+          <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">{t("لا توجد صورة")}</div>
         )}
 
         {p.video_url && (
-          <div
-            className="absolute bottom-2 left-2 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold text-white"
-            style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
-          >
-            <PlayCircle className="w-3.5 h-3.5" />
-            فيديو
+          <div className="absolute bottom-2 end-2 flex items-center gap-1 rounded-full bg-black/60 px-2 py-1 text-xs font-bold text-white">
+            <PlayCircle className="h-4 w-4" aria-hidden="true" />
+            {t("فيديو")}
           </div>
         )}
 
         <div
-          className="absolute top-2 right-2 px-2.5 py-1 rounded-full text-xs font-bold text-white"
+          className="absolute top-2 start-2 rounded-full px-2 py-1 text-xs font-bold text-white"
           style={{ backgroundColor: status.color }}
         >
           {status.text}
         </div>
 
         <button
+          type="button"
+          aria-label={isFav ? t("إزالة من المفضلة") : t("إضافة للمفضلة")}
+          aria-pressed={!!isFav}
           onClick={(e) => {
             e.stopPropagation();
             onToggleFav && onToggleFav(p.id);
           }}
-          className="absolute top-2 left-2 w-8 h-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm hover:scale-110 transition-transform"
+          onKeyDown={(e) => e.stopPropagation()}
+          className="absolute top-2 end-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-sm"
         >
-          <Heart className="w-4 h-4" fill={isFav ? COFFEE.gold : "none"} style={{ color: COFFEE.gold }} />
+          <Heart className="h-4 w-4" aria-hidden="true" fill={isFav ? "var(--gold)" : "none"} style={{ color: "var(--gold-ink)" }} />
         </button>
       </div>
 
       <div className="p-4">
-        <h3 className="font-extrabold text-base mb-1 truncate" style={{ color: COFFEE.dark }}>{p.title}</h3>
+        <h3 dir="auto" className="mb-1 truncate text-start text-base font-extrabold" style={{ color: "var(--dark)" }}>{title}</h3>
 
-        <div className="flex items-center gap-1 text-xs text-stone-400 mb-3">
-          <MapPin className="w-3.5 h-3.5" />
-          <span className="truncate">{p.location?.name || "غير محدد"}</span>
+        <div className="mb-4 flex items-center gap-1 text-sm" style={{ color: "var(--text-muted)" }}>
+          <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="truncate">{tl(p.location, "name") || t("غير محدد")}</span>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-stone-500 mb-3 border-t border-b py-2" style={{ borderColor: "#f2f2f2" }}>
-          <div className="flex items-center gap-1">
-            <Bed className="w-3.5 h-3.5" style={{ color: COFFEE.gold }} />
+        <div
+          className="mb-4 flex items-center justify-between border-y py-2 text-sm"
+          style={{ borderColor: "var(--line)", color: "var(--text-muted)" }}
+        >
+          <span className="flex items-center gap-1" aria-label={t("الغرف")}>
+            <Bed className="h-4 w-4" aria-hidden="true" style={{ color: "var(--gold-ink)" }} />
             {p.rooms}
-          </div>
-          <div className="flex items-center gap-1">
-            <Bath className="w-3.5 h-3.5" style={{ color: COFFEE.gold }} />
+          </span>
+          <span className="flex items-center gap-1" aria-label={t("الحمامات")}>
+            <Bath className="h-4 w-4" aria-hidden="true" style={{ color: "var(--gold-ink)" }} />
             {p.bathrooms}
-          </div>
-          <div className="flex items-center gap-1">
-            <Maximize className="w-3.5 h-3.5" style={{ color: COFFEE.gold }} />
-            {p.area} م²
-          </div>
+          </span>
+          <span className="flex items-center gap-1" aria-label={t("المساحة")}>
+            <Maximize className="h-4 w-4" aria-hidden="true" style={{ color: "var(--gold-ink)" }} />
+            {p.area} {t("م²")}
+          </span>
         </div>
 
         <div className="flex items-center justify-between">
-          <span className="font-extrabold text-lg" style={{ color: COFFEE.mid }}>{fmtPrice(p.price)} ج.م</span>
-          {p.rent_duration && <span className="text-xs text-stone-400">/{p.rent_duration}</span>}
+          <span className="text-lg font-extrabold" style={{ color: "var(--mid)" }}>{fmtPrice(p.price)} {t("ج.م")}</span>
+          {p.rent_duration && <span className="text-sm" style={{ color: "var(--text-muted)" }}>/{t(p.rent_duration)}</span>}
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 
