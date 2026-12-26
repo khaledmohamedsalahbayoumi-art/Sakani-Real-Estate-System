@@ -1,0 +1,1076 @@
+[
+  {
+    "id": "navbar",
+    "title": "القائمة العلوية",
+    "items": [
+      {
+        "key": "الرئيسية",
+        "en": "Home",
+        "alsoIn": [
+          "footer"
+        ]
+      },
+      {
+        "key": "محتاج اي؟",
+        "en": "What do you need?",
+        "alsoIn": [
+          "home",
+          "footer"
+        ]
+      },
+      {
+        "key": "إيجار",
+        "en": "Rent",
+        "alsoIn": [
+          "home",
+          "listings",
+          "details",
+          "footer"
+        ]
+      },
+      {
+        "key": "شراء",
+        "en": "Buy",
+        "alsoIn": [
+          "home",
+          "listings",
+          "details",
+          "footer"
+        ]
+      },
+      {
+        "key": "تواصل معنا",
+        "en": "Contact us",
+        "alsoIn": [
+          "contact",
+          "footer"
+        ]
+      },
+      {
+        "key": "سكني",
+        "en": "Sakani",
+        "alsoIn": [
+          "home",
+          "footer",
+          "general"
+        ]
+      },
+      {
+        "key": "المفضلة",
+        "en": "Favorites"
+      },
+      {
+        "key": "القائمة الرئيسية",
+        "en": "Main menu"
+      },
+      {
+        "key": "تغيير اللغة",
+        "en": "Change language"
+      }
+    ]
+  },
+  {
+    "id": "home",
+    "title": "الصفحة الرئيسية",
+    "items": [
+      {
+        "key": "عقار تم بيعه",
+        "en": "Properties sold"
+      },
+      {
+        "key": "عميل سعيد",
+        "en": "Happy clients"
+      },
+      {
+        "key": "مدينة نخدمها",
+        "en": "Cities served"
+      },
+      {
+        "key": "سنوات خبرة",
+        "en": "Years of experience"
+      },
+      {
+        "key": "أخبرنا بالعقار الذي تبحث عنه وسنساعدك في الوصول إليه.",
+        "en": "Tell us what property you're looking for and we'll help you find it."
+      },
+      {
+        "key": "شقق مفروشة وغير مفروشة للإيجار في أفضل المناطق.",
+        "en": "Furnished and unfurnished apartments for rent in the best areas."
+      },
+      {
+        "key": "ابحث عن العقار المناسب لك بأفضل الأسعار.",
+        "en": "Find the right property for you at the best prices."
+      },
+      {
+        "key": "بيتك القادم يبدأ من هنا",
+        "en": "Your next home starts here"
+      },
+      {
+        "key": "نقدم لك أفضل فرص البيع والشراء والإيجار في دمياط ودمياط الجديدة، بثقة وخبرة تمتد لسنوات.",
+        "en": "We bring you the best opportunities to buy, sell and rent in Damietta and New Damietta, with years of trusted experience."
+      },
+      {
+        "key": "تصفح شقق البيع",
+        "en": "Browse apartments for sale"
+      },
+      {
+        "key": "محتاج مساعدة؟",
+        "en": "Need help?"
+      },
+      {
+        "key": "بالأرقام",
+        "en": "By the numbers"
+      },
+      {
+        "key": "أرقام بتتكلم عن نفسها",
+        "en": "Numbers that speak for themselves"
+      },
+      {
+        "key": "عروض حصرية",
+        "en": "Exclusive offers"
+      },
+      {
+        "key": "أحدث وأفضل العقارات المميزة",
+        "en": "Latest and best featured properties"
+      },
+      {
+        "key": "تصفح كل العقارات",
+        "en": "Browse all properties"
+      },
+      {
+        "key": "من نحن",
+        "en": "About us"
+      },
+      {
+        "key": "شريكك العقاري الموثوق في دمياط",
+        "en": "Your trusted real estate partner in Damietta"
+      },
+      {
+        "key": "نحن شركة عقارية متخصصة في البيع والشراء والإيجار داخل دمياط",
+        "en": "We are a real estate company specializing in sales, purchases and rentals in Damietta"
+      },
+      {
+        "key": "ودمياط الجديدة، هدفنا هو توفير تجربة احترافية وآمنة لكل عميل،",
+        "en": "and New Damietta. Our goal is a professional, safe experience for every client,"
+      },
+      {
+        "key": "بداية من البحث عن العقار وحتى إتمام التعاقد، مع متابعة كاملة",
+        "en": "from searching for a property to signing the contract, with full follow-up"
+      },
+      {
+        "key": "وشفافية في جميع المراحل.",
+        "en": "with transparency at every stage."
+      },
+      {
+        "key": "خدماتنا",
+        "en": "Our services",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
+        "key": "إزاي نقدر نساعدك؟",
+        "en": "How can we help?"
+      },
+      {
+        "key": "أماكن أخرى",
+        "en": "Other areas"
+      },
+      {
+        "key": "عقار متاح",
+        "en": "Available properties"
+      },
+      {
+        "key": "اذهب الآن",
+        "en": "Go now",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
+        "key": "رجوع لكل الأماكن",
+        "en": "Back to all areas"
+      }
+    ]
+  },
+  {
+    "id": "listings",
+    "title": "صفحات الإيجار والبيع والبحث",
+    "items": [
+      {
+        "key": "شقق للإيجار",
+        "en": "Apartments for rent"
+      },
+      {
+        "key": "شقق للإيجار في دمياط ودمياط الجديدة ورأس البر بأسعار تناسبك",
+        "en": "Apartments for rent in Damietta, New Damietta and Ras El Bar at prices that suit you"
+      },
+      {
+        "key": "شقق للشراء",
+        "en": "Apartments for sale"
+      },
+      {
+        "key": "ابحث وفلتر بالسعر والمنطقة والمساحة لحد ما تلاقي اللي يناسبك",
+        "en": "Search and filter by price, area and size until you find the right fit"
+      },
+      {
+        "key": "شقق وعقارات للبيع",
+        "en": "Apartments & properties for sale"
+      },
+      {
+        "key": "أفضل الوحدات والعقارات المتاحة للبيع حالياً في دمياط",
+        "en": "The best units and properties for sale in Damietta right now"
+      },
+      {
+        "key": "بيع",
+        "en": "Sell"
+      },
+      {
+        "key": "لا توجد طلبات حالياً",
+        "en": "No requests right now"
+      },
+      {
+        "key": "سيقوم الأدمن بإضافة البيانات وستظهر هنا تلقائياً.",
+        "en": "Listings added by the team will show up here automatically."
+      },
+      {
+        "key": "جاري البحث...",
+        "en": "Searching..."
+      },
+      {
+        "key": "عقار",
+        "en": "properties"
+      },
+      {
+        "key": "حصلت مشكلة في تحميل العقارات.",
+        "en": "Something went wrong loading properties."
+      },
+      {
+        "key": "حاول تاني",
+        "en": "Try again"
+      },
+      {
+        "key": "مفيش عقارات مطابقة للبحث ده",
+        "en": "No properties match this search"
+      },
+      {
+        "key": "لا توجد عقارات",
+        "en": "No properties"
+      },
+      {
+        "key": "للإيجار",
+        "en": "for rent"
+      },
+      {
+        "key": "للشراء",
+        "en": "for sale"
+      },
+      {
+        "key": "حالياً",
+        "en": "right now"
+      },
+      {
+        "key": "جرّب توسّع نطاق السعر أو تختار منطقة تانية.",
+        "en": "Try widening the price range or choosing another area."
+      },
+      {
+        "key": "سيتم عرض العقارات هنا بمجرد إضافتها.",
+        "en": "Properties will appear here as soon as they're added."
+      },
+      {
+        "key": "مسح الفلاتر",
+        "en": "Clear filters"
+      },
+      {
+        "key": "ابحث باسم العقار أو الوصف...",
+        "en": "Search by title or description..."
+      },
+      {
+        "key": "الترتيب",
+        "en": "Sort by"
+      },
+      {
+        "key": "فلاتر",
+        "en": "Filters"
+      },
+      {
+        "key": "كل المناطق",
+        "en": "All areas"
+      },
+      {
+        "key": "نوع العقار",
+        "en": "Property type",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
+        "key": "الكل",
+        "en": "All"
+      },
+      {
+        "key": "أقل إيجار",
+        "en": "Min rent"
+      },
+      {
+        "key": "أقل سعر",
+        "en": "Min price"
+      },
+      {
+        "key": "من",
+        "en": "From"
+      },
+      {
+        "key": "أعلى إيجار",
+        "en": "Max rent"
+      },
+      {
+        "key": "أعلى سعر",
+        "en": "Max price"
+      },
+      {
+        "key": "إلى",
+        "en": "To"
+      },
+      {
+        "key": "أقل مساحة (م²)",
+        "en": "Min area (m²)"
+      },
+      {
+        "key": "مثلاً 120",
+        "en": "e.g. 120"
+      },
+      {
+        "key": "عدد الغرف",
+        "en": "Number of rooms",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
+        "key": "أي عدد",
+        "en": "Any"
+      },
+      {
+        "key": "غرف",
+        "en": "rooms"
+      },
+      {
+        "key": "التشطيب",
+        "en": "Finishing",
+        "alsoIn": [
+          "details"
+        ]
+      },
+      {
+        "key": "الفرش",
+        "en": "Furnishing",
+        "alsoIn": [
+          "details"
+        ]
+      },
+      {
+        "key": "الصفحات",
+        "en": "Pages"
+      },
+      {
+        "key": "الصفحة السابقة",
+        "en": "Previous page"
+      },
+      {
+        "key": "الصفحة التالية",
+        "en": "Next page"
+      },
+      {
+        "key": "لا توجد نتائج متاحة حاليًا",
+        "en": "No results available right now"
+      }
+    ]
+  },
+  {
+    "id": "card",
+    "title": "كارت العقار والمفضلة",
+    "items": [
+      {
+        "key": "متاح",
+        "en": "Available",
+        "alsoIn": [
+          "details",
+          "general"
+        ]
+      },
+      {
+        "key": "محجوز",
+        "en": "Reserved",
+        "alsoIn": [
+          "general"
+        ]
+      },
+      {
+        "key": "تم البيع",
+        "en": "Sold",
+        "alsoIn": [
+          "general"
+        ]
+      },
+      {
+        "key": "تم التأجير",
+        "en": "Rented",
+        "alsoIn": [
+          "general"
+        ]
+      },
+      {
+        "key": "لا توجد صورة",
+        "en": "No image"
+      },
+      {
+        "key": "فيديو",
+        "en": "Video"
+      },
+      {
+        "key": "إزالة من المفضلة",
+        "en": "Remove from favorites"
+      },
+      {
+        "key": "إضافة للمفضلة",
+        "en": "Add to favorites"
+      },
+      {
+        "key": "غير محدد",
+        "en": "Not specified"
+      },
+      {
+        "key": "الغرف",
+        "en": "Rooms",
+        "alsoIn": [
+          "details"
+        ]
+      },
+      {
+        "key": "الحمامات",
+        "en": "Bathrooms",
+        "alsoIn": [
+          "details"
+        ]
+      },
+      {
+        "key": "المساحة",
+        "en": "Area",
+        "alsoIn": [
+          "details",
+          "need"
+        ]
+      },
+      {
+        "key": "م²",
+        "en": "m²",
+        "alsoIn": [
+          "details"
+        ]
+      },
+      {
+        "key": "ج.م",
+        "en": "EGP",
+        "alsoIn": [
+          "reservation"
+        ]
+      },
+      {
+        "key": "المفضلة (",
+        "en": "Favorites ("
+      },
+      {
+        "key": "إغلاق",
+        "en": "Close",
+        "alsoIn": [
+          "details",
+          "reservation",
+          "need"
+        ]
+      },
+      {
+        "key": "لسه مفيش حاجة مضافة للمفضلة، اضغط على القلب في أي عقار عشان تضيفه هنا.",
+        "en": "Nothing in your favorites yet — tap the heart on any property to add it here."
+      },
+      {
+        "key": "دمياط",
+        "en": "Damietta"
+      }
+    ]
+  },
+  {
+    "id": "details",
+    "title": "صفحة تفاصيل العقار",
+    "items": [
+      {
+        "key": "العقار ده مش موجود",
+        "en": "This property doesn't exist"
+      },
+      {
+        "key": "حصلت مشكلة في تحميل العقار",
+        "en": "Something went wrong loading this property"
+      },
+      {
+        "key": "ممكن يكون اتباع أو اتشال من الموقع.",
+        "en": "It may have been sold or removed from the site."
+      },
+      {
+        "key": "جرّب تعمل تحديث للصفحة.",
+        "en": "Try refreshing the page."
+      },
+      {
+        "key": "تصفح العقارات",
+        "en": "Browse properties"
+      },
+      {
+        "key": "السلام عليكم، مهتم بالعقار ده:",
+        "en": "Hello, I'm interested in this property:"
+      },
+      {
+        "key": "تم نسخ لينك العقار",
+        "en": "Property link copied"
+      },
+      {
+        "key": "مقدرناش ننسخ اللينك",
+        "en": "Couldn't copy the link"
+      },
+      {
+        "key": "مسار التنقل",
+        "en": "Breadcrumb"
+      },
+      {
+        "key": "رجوع",
+        "en": "Back"
+      },
+      {
+        "key": "مشاهدة",
+        "en": "views"
+      },
+      {
+        "key": "الدور",
+        "en": "Floor"
+      },
+      {
+        "key": "البلكونات",
+        "en": "Balconies"
+      },
+      {
+        "key": "مدة الإيجار",
+        "en": "Rental period",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
+        "key": "عن العقار",
+        "en": "About this property"
+      },
+      {
+        "key": "المميزات",
+        "en": "Features"
+      },
+      {
+        "key": "الموقع على الخريطة",
+        "en": "Location on the map"
+      },
+      {
+        "key": "فيديو العقار",
+        "en": "Property video"
+      },
+      {
+        "key": "المتصفح لا يدعم تشغيل الفيديو.",
+        "en": "Your browser doesn't support video playback."
+      },
+      {
+        "key": "الإيجار",
+        "en": "Rent"
+      },
+      {
+        "key": "السعر",
+        "en": "Price"
+      },
+      {
+        "key": "ج.م للمتر",
+        "en": "EGP per m²"
+      },
+      {
+        "key": "احجز معاينة",
+        "en": "Book a viewing"
+      },
+      {
+        "key": "اسأل على واتساب",
+        "en": "Ask on WhatsApp"
+      },
+      {
+        "key": "في المفضلة",
+        "en": "In favorites"
+      },
+      {
+        "key": "حفظ",
+        "en": "Save"
+      },
+      {
+        "key": "مشاركة",
+        "en": "Share"
+      },
+      {
+        "key": "ممكن يعجبك كمان",
+        "en": "You may also like"
+      },
+      {
+        "key": "عقارات مشابهة",
+        "en": "Similar properties"
+      },
+      {
+        "key": "لا توجد صور لهذا العقار",
+        "en": "No images for this property"
+      },
+      {
+        "key": "صورة",
+        "en": "Image"
+      },
+      {
+        "key": "الصورة السابقة",
+        "en": "Previous image"
+      },
+      {
+        "key": "الصورة التالية",
+        "en": "Next image"
+      },
+      {
+        "key": "عرض الصورة",
+        "en": "View image"
+      },
+      {
+        "key": "مكان العقار على الخريطة",
+        "en": "Property location on the map"
+      },
+      {
+        "key": "المكان بالظبط",
+        "en": "Exact location"
+      },
+      {
+        "key": "المنطقة التقريبية",
+        "en": "Approximate area"
+      },
+      {
+        "key": "افتح في خرائط جوجل",
+        "en": "Open in Google Maps"
+      },
+      {
+        "key": "الإيجار الشهري",
+        "en": "Monthly rent"
+      },
+      {
+        "key": "صفحة العقار الكاملة",
+        "en": "Full property page"
+      },
+      {
+        "key": "احجز الآن",
+        "en": "Book now"
+      }
+    ]
+  },
+  {
+    "id": "reservation",
+    "title": "نافذة الحجز",
+    "items": [
+      {
+        "key": "تم إرسال طلبك بنجاح",
+        "en": "Your request was sent successfully"
+      },
+      {
+        "key": "هيتواصل معاك فريقنا في أقرب وقت لتأكيد حجز",
+        "en": "Our team will contact you soon to confirm your booking for"
+      },
+      {
+        "key": "تمام",
+        "en": "OK"
+      },
+      {
+        "key": "إيجار شهري",
+        "en": "Monthly rent"
+      },
+      {
+        "key": "سعر العقار",
+        "en": "Property price"
+      },
+      {
+        "key": "احجز العقار",
+        "en": "Book this property"
+      },
+      {
+        "key": "اكتب بياناتك وهنتواصل معاك في أسرع وقت",
+        "en": "Enter your details and we'll contact you as soon as possible"
+      },
+      {
+        "key": "الاسم بالكامل",
+        "en": "Full name",
+        "alsoIn": [
+          "contact"
+        ]
+      },
+      {
+        "key": "مثال: أحمد محمد",
+        "en": "e.g. Ahmed Mohamed"
+      },
+      {
+        "key": "رقم الهاتف",
+        "en": "Phone number",
+        "alsoIn": [
+          "need",
+          "contact"
+        ]
+      },
+      {
+        "key": "ملاحظات أو استفسار",
+        "en": "Notes or questions"
+      },
+      {
+        "key": "(اختياري)",
+        "en": "(optional)"
+      },
+      {
+        "key": "اكتب أي تفاصيل حابب تقولها لينا...",
+        "en": "Any details you'd like to share with us..."
+      },
+      {
+        "key": "جاري الإرسال...",
+        "en": "Sending...",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
+        "key": "إرسال طلب الحجز",
+        "en": "Send booking request"
+      }
+    ]
+  },
+  {
+    "id": "need",
+    "title": "اطلب عقار",
+    "items": [
+      {
+        "key": "محتاج إيه؟",
+        "en": "What do you need?"
+      },
+      {
+        "key": "اختار الخدمة اللي تناسبك وهنوجهك للصفحة الصح على طول",
+        "en": "Pick the service that fits you and we will take you straight to the right page"
+      },
+      {
+        "key": "عايز تشتري عقار",
+        "en": "I want to buy a property"
+      },
+      {
+        "key": "قدّم طلب شراء بالمواصفات اللي محتاجها وسنتواصل معك بأفضل الفرص",
+        "en": "Submit a purchase request with the specs you need and we'll reach out with the best options"
+      },
+      {
+        "key": "عايز تأجر عقار",
+        "en": "I want to rent a property"
+      },
+      {
+        "key": "قدّم طلب إيجار بالمواصفات والميزانية اللي تناسبك في دمياط",
+        "en": "Submit a rental request with the specs and budget that suit you in Damietta"
+      },
+      {
+        "key": "عايز تعرض عقارك",
+        "en": "I want to list my property"
+      },
+      {
+        "key": "تواصل معنا لعرض شقتك أو عقارك وتسويقه لأكبر قاعدة مشترين",
+        "en": "Contact us to list your apartment or property and market it to our wide buyer base"
+      },
+      {
+        "key": "محتاج مساعدة؟ قولنا محتاج إيه بالظبط",
+        "en": "Need help? Tell us exactly what you need"
+      },
+      {
+        "key": "اختر الخدمة اللي تناسبك وهنوجهك للصفحة الصح على طول",
+        "en": "Pick the service that suits you and we'll take you straight to the right page"
+      },
+      {
+        "key": "تم إرسال الطلب",
+        "en": "Request sent"
+      },
+      {
+        "key": "سيتم التواصل معك في أقرب وقت.",
+        "en": "We'll contact you soon."
+      },
+      {
+        "key": "حدث خطأ",
+        "en": "Something went wrong"
+      },
+      {
+        "key": "تعذر إرسال الطلب.",
+        "en": "Couldn't send the request."
+      },
+      {
+        "key": "طلب إيجار",
+        "en": "Rental request"
+      },
+      {
+        "key": "املأ البيانات وهنتواصل معاك في أقرب وقت",
+        "en": "Fill in your details and we'll get back to you soon"
+      },
+      {
+        "key": "المنطقة",
+        "en": "Area"
+      },
+      {
+        "key": "مثال: الحي الأول",
+        "en": "e.g. First District"
+      },
+      {
+        "key": "نوع التشطيب",
+        "en": "Finishing type"
+      },
+      {
+        "key": "اختر",
+        "en": "Select"
+      },
+      {
+        "key": "مفروش",
+        "en": "Furnished",
+        "alsoIn": [
+          "general"
+        ]
+      },
+      {
+        "key": "على البلاط",
+        "en": "Unfinished floor",
+        "alsoIn": [
+          "general"
+        ]
+      },
+      {
+        "key": "مثال: 3",
+        "en": "e.g. 3"
+      },
+      {
+        "key": "مثال: سنة",
+        "en": "e.g. 1 year"
+      },
+      {
+        "key": "الميزانية",
+        "en": "Budget"
+      },
+      {
+        "key": "مثال: 7000",
+        "en": "e.g. 7000"
+      },
+      {
+        "key": "ملاحظات",
+        "en": "Notes"
+      },
+      {
+        "key": "الاسم",
+        "en": "Name"
+      },
+      {
+        "key": "إرسال الطلب",
+        "en": "Send request"
+      },
+      {
+        "key": "تعذر إرسال الطلب، حاول مرة أخرى.",
+        "en": "Couldn't send the request, please try again."
+      },
+      {
+        "key": "طلب شراء",
+        "en": "Purchase request"
+      },
+      {
+        "key": "مثال: شقة، فيلا، محل...",
+        "en": "e.g. apartment, villa, shop..."
+      },
+      {
+        "key": "مثال: 180 متر",
+        "en": "e.g. 180 m²"
+      },
+      {
+        "key": "مثال: 1500000",
+        "en": "e.g. 1500000"
+      }
+    ]
+  },
+  {
+    "id": "contact",
+    "title": "تواصل معنا",
+    "items": [
+      {
+        "key": "كلمنا أو ابعتلنا رسالة وهنرد عليك في أقرب وقت.",
+        "en": "Call us or send a message and we will get back to you soon."
+      },
+      {
+        "key": "دمياط الجديدة، مصر",
+        "en": "New Damietta, Egypt",
+        "alsoIn": [
+          "footer"
+        ]
+      },
+      {
+        "key": "تواصل",
+        "en": "Contact"
+      },
+      {
+        "key": "هنرد عليك في أقرب وقت، إحنا هنا عشان نساعدك",
+        "en": "We'll reply as soon as possible — we're here to help"
+      },
+      {
+        "key": "تم إرسال رسالتك بنجاح",
+        "en": "Your message was sent successfully"
+      },
+      {
+        "key": "هيتواصل معاك فريقنا في أقرب وقت",
+        "en": "Our team will contact you soon"
+      },
+      {
+        "key": "اكتب اسمك بالكامل",
+        "en": "Enter your full name"
+      },
+      {
+        "key": "رسالتك",
+        "en": "Your message"
+      },
+      {
+        "key": "اكتب رسالتك هنا",
+        "en": "Write your message here"
+      },
+      {
+        "key": "من فضلك املأ كل الحقول",
+        "en": "Please fill in all fields"
+      },
+      {
+        "key": "حدث خطأ أثناء إرسال الرسالة",
+        "en": "Something went wrong sending your message"
+      },
+      {
+        "key": "إرسال الرسالة",
+        "en": "Send message"
+      }
+    ]
+  },
+  {
+    "id": "footer",
+    "title": "الفوتر",
+    "items": [
+      {
+        "key": "شريكك العقاري الموثوق في دمياط ودمياط الجديدة، نقدم خدمات البيع والشراء والإيجار بثقة وخبرة تمتد لسنوات.",
+        "en": "Your trusted real estate partner in Damietta and New Damietta, offering sales, purchases and rentals backed by years of experience."
+      },
+      {
+        "key": "واتساب",
+        "en": "WhatsApp"
+      },
+      {
+        "key": "إنستجرام",
+        "en": "Instagram"
+      },
+      {
+        "key": "فيسبوك",
+        "en": "Facebook"
+      },
+      {
+        "key": "تليجرام",
+        "en": "Telegram"
+      },
+      {
+        "key": "روابط سريعة",
+        "en": "Quick links"
+      },
+      {
+        "key": "تابعنا",
+        "en": "Follow us"
+      },
+      {
+        "key": "جميع الحقوق محفوظة.",
+        "en": "All rights reserved."
+      },
+      {
+        "key": "صنع بكل حب في دمياط",
+        "en": "Made with love in Damietta"
+      }
+    ]
+  },
+  {
+    "id": "general",
+    "title": "عام (اختيارات العقار ورسائل متفرقة)",
+    "items": [
+      {
+        "key": "تواصل عبر واتساب",
+        "en": "Contact via WhatsApp"
+      },
+      {
+        "key": "العودة لأعلى",
+        "en": "Back to top"
+      },
+      {
+        "key": "شهري",
+        "en": "Monthly"
+      },
+      {
+        "key": "3 شهور",
+        "en": "3 months"
+      },
+      {
+        "key": "6 شهور",
+        "en": "6 months"
+      },
+      {
+        "key": "سنوي",
+        "en": "Yearly"
+      },
+      {
+        "key": "مفروشة",
+        "en": "Furnished"
+      },
+      {
+        "key": "سوبر لوكس",
+        "en": "Super lux"
+      },
+      {
+        "key": "لوكس",
+        "en": "Lux"
+      },
+      {
+        "key": "نصف تشطيب",
+        "en": "Semi-finished"
+      },
+      {
+        "key": "طوب أحمر",
+        "en": "Red brick (unfinished)"
+      },
+      {
+        "key": "غير مفروش",
+        "en": "Unfurnished"
+      },
+      {
+        "key": "الأحدث",
+        "en": "Newest"
+      },
+      {
+        "key": "السعر: من الأقل",
+        "en": "Price: low to high"
+      },
+      {
+        "key": "السعر: من الأعلى",
+        "en": "Price: high to low"
+      },
+      {
+        "key": "المساحة الأكبر",
+        "en": "Largest area"
+      },
+      {
+        "key": "الأكثر مشاهدة",
+        "en": "Most viewed"
+      },
+      {
+        "key": " ج.م",
+        "en": " EGP"
+      }
+    ]
+  }
+]

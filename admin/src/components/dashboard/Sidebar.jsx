@@ -13,6 +13,7 @@ import {
   Users,
   LogOut,
   ExternalLink,
+  Type,
 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import { t } from "../../i18n";
@@ -66,6 +67,11 @@ const menuItems = [
     title: t("إدارة المستخدمين"),
     icon: Users,
     path: "/dashboard/users",
+  },
+  {
+    title: t("نصوص الموقع"),
+    icon: Type,
+    path: "/dashboard/site-texts",
   },
   {
     title: t("الإعدادات"),

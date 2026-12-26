@@ -3,13 +3,21 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
-import App from "./app.jsx";
 import { applyDocumentLang, t } from "./i18n";
+import { loadSiteTexts } from "./i18n/siteTexts";
 
 applyDocumentLang();
-document.title = t(document.title);
 
-ReactDOM.createRoot(document.getElementById("root")).render(
+// The app is imported only after the admin's edited texts are in, so texts
+// built when modules load (option lists, constants) use them too.
+loadSiteTexts()
+  .then(() => import("./app.jsx"))
+  .then(({ default: App }) => render(App));
+
+function render(App) {
+  document.title = t(document.title);
+
+  ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
 
@@ -46,3 +54,4 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+}

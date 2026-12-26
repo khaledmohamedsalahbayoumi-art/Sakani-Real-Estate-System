@@ -44,6 +44,18 @@ export function setLang(next) {
   window.location.reload();
 }
 
+/**
+ * Wording the admin changed from the dashboard ("نصوص الموقع"), keyed by the
+ * Arabic source text: { [arabic]: { ar?: string, en?: string } }.
+ * Filled by loadSiteTexts() before the app module (and its constants) loads.
+ */
+let overrides = {};
+
+/** @param {Record<string, {ar?: string|null, en?: string|null}>} map */
+export function setSiteTexts(map) {
+  overrides = map && typeof map === "object" ? map : {};
+}
+
 const missing = new Set();
 const ARABIC = /[\u0600-\u06FF]/;
 
@@ -55,7 +67,9 @@ const ARABIC = /[\u0600-\u06FF]/;
  */
 export function t(text, vars) {
   let out = text;
-  if (isEn) {
+  const custom = overrides[text]?.[lang];
+  if (custom) out = custom;
+  else if (isEn) {
     if (Object.hasOwn(en, text)) out = en[text];
     else if (import.meta.env.DEV && ARABIC.test(text) && !missing.has(text)) {
       missing.add(text);

@@ -18,6 +18,7 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\Api\CloudinaryController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\Api\SiteTextController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,6 +27,7 @@ use App\Http\Controllers\Api\UserController;
 */
 
 Route::post('/login', [AuthController::class, 'login'])->name('login');
+Route::get('/site-texts', [SiteTextController::class, 'index']);
 Route::post('/login-status', [AuthController::class, 'loginStatus'])->middleware('throttle:30,1');
 Route::post('/contact-messages', [ContactMessageController::class, 'store'])->middleware('throttle:public-forms');
 Route::post('/reservations', [ReservationController::class, 'store'])->middleware('throttle:public-forms');
@@ -76,4 +78,5 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::get('/statistics', [StatisticsController::class, 'index']);
     Route::post('/cloudinary/signature', [CloudinaryController::class, 'signature']);
     Route::put('/admin/credentials', [AuthController::class, 'updateCredentials']);
+    Route::put('/site-texts', [SiteTextController::class, 'update']);
 });

@@ -15,6 +15,7 @@ import Settings from "./pages/Settings";
 import ContactMessages from "./pages/ContactMessages";
 import NeedRequests from "./pages/NeedRequests";
 import Users from "./pages/Users";
+import SiteTexts from "./pages/SiteTexts";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 /** Admin panel: its own app, talking to the same Laravel API as the public site. */
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="categories/:id" element={<CategoryDetails />} />
         <Route path="reservations" element={<Reservations />} />
         <Route path="statistics" element={<Statistics />} />
+        <Route path="site-texts" element={<SiteTexts />} />
         <Route path="settings" element={<Settings />} />
         <Route path="need-requests" element={<NeedRequests />} />
         <Route path="contact-messages" element={<ContactMessages />} />
