@@ -1,4 +1,3 @@
-import React from "react";
 import { Eye, Trash2 } from "lucide-react";
 import { COFFEE } from "../../../constants/constants";
 import { locale, t } from "../../../i18n";

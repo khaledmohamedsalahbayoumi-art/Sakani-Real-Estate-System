@@ -1,4 +1,3 @@
-import React from "react";
 import {
   X,
   User,
@@ -54,7 +53,7 @@ function NeedRequestDetails({
             {t("تفاصيل طلب العميل")}
           </h2>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="text-white hover:rotate-90 transition"
           >

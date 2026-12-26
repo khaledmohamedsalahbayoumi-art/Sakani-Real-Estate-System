@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Building2,
   Phone,
@@ -102,8 +102,8 @@ function Footer() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-6 items-start">
           {/* العلامة والوصف */}
-          <div className="sm:col-span-2 lg:col-span-2 sm:ps-3">
-            <div className="flex items-center gap-2 mb-2.5 sm:mb-3">
+          <div className="sm:col-span-2 lg:col-span-2 sm:ps-4">
+            <div className="flex items-center gap-2 mb-2 sm:mb-4">
               <div
                 className="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0"
                 style={{ backgroundColor: COFFEE.gold }}
@@ -123,12 +123,12 @@ function Footer() {
           {/* روابط سريعة */}
           <div>
             <h3
-              className="text-xs sm:text-sm font-bold mb-2 sm:mb-3.5 tracking-[0.12em]"
+              className="text-xs sm:text-sm font-bold mb-2 sm:mb-4 tracking-[0.12em]"
               style={{ color: COFFEE.goldLight }}
             >
               {t("روابط سريعة")}
             </h3>
-            <ul className="space-y-1.5 sm:space-y-2">
+            <ul className="space-y-2 sm:space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.path}>
                   <button
@@ -148,12 +148,12 @@ function Footer() {
           {/* بيانات التواصل */}
           <div>
             <h3
-              className="text-xs sm:text-sm font-bold mb-2 sm:mb-3.5 tracking-[0.12em]"
+              className="text-xs sm:text-sm font-bold mb-2 sm:mb-4 tracking-[0.12em]"
               style={{ color: COFFEE.goldLight }}
             >
               {t("تواصل معنا")}
             </h3>
-            <ul className="space-y-2.5 sm:space-y-3">
+            <ul className="space-y-2 sm:space-y-4">
               {settings.phone && (
                 <li className="flex items-center gap-2">
                   <Phone className="w-4 h-4 shrink-0" style={{ color: COFFEE.goldLight }} />
@@ -208,12 +208,12 @@ function Footer() {
           {/* السوشيال ميديا */}
           <div>
             <h3
-              className="text-xs sm:text-sm font-bold mb-2 sm:mb-3.5 tracking-[0.12em]"
+              className="text-xs sm:text-sm font-bold mb-2 sm:mb-4 tracking-[0.12em]"
               style={{ color: COFFEE.goldLight }}
             >
               {t("تابعنا")}
             </h3>
-            <div className="flex flex-nowrap gap-1.5">
+            <div className="flex flex-nowrap gap-2">
               {socialLinks.map((s, i) => {
                 const Icon = s.icon;
                 return (
@@ -241,7 +241,7 @@ function Footer() {
 
       {/* شريط سفلي */}
       <div style={{ borderTop: "1px solid rgba(244,244,245,0.12)" }}>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row items-center justify-between gap-1.5">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-2 sm:min-h-12 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs sm:text-sm" style={{ color: COFFEE.cream }}>
             © {new Date().getFullYear()} {tl(settings, "site_name") || t("سكني")}. {t("جميع الحقوق محفوظة.")}
           </p>

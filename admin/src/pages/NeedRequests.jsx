@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { HelpCircle } from "lucide-react";
 import { COFFEE } from "../constants/constants";
 import NeedRequestToolbar from "../components/reservations/needs/NeedRequestToolbar";
@@ -66,7 +66,7 @@ function NeedRequests() {
         setNeedRequests((prev) => prev.filter((item) => item.id !== id));
         if (selectedRequest?.id === id) setSelectedRequest(null);
         Swal.fire(t("تم الحذف!"), t("تم حذف الطلب بنجاح."), "success");
-      } catch (error) {
+      } catch {
         Swal.fire(t("خطأ"), t("تعذر حذف الطلب."), "error");
       }
     }

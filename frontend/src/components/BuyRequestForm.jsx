@@ -1,4 +1,4 @@
-  import React, { useState } from "react";
+  import { useState } from "react";
   import {
     X,
     MapPin,
@@ -31,7 +31,7 @@ import { t } from "../i18n";
   }
 
   const inputBase =
-    "w-full border-2 rounded-xl p-3.5 mt-2 text-base transition-all duration-300 outline-none bg-white";
+    "w-full border-2 rounded-2xl p-4 mt-2 text-base transition-all duration-300 outline-none bg-white";
 
   function BuyRequestForm({ onClose }) {
     const [form, setForm] = useState({
@@ -44,7 +44,7 @@ import { t } from "../i18n";
       name: "",
       phone: "",
     });
-    const [sent, setSent] = useState(false);
+    const [sending, setSending] = useState(false);
   
     const change = (e) => {
       setForm({ ...form, [e.target.name]: e.target.value });
@@ -53,6 +53,8 @@ import { t } from "../i18n";
     
 
 const submit = async () => {
+  if (sending) return;
+  setSending(true);
   try {
 
     await createNeedRequest({
@@ -93,6 +95,8 @@ onClose();
   text: t("تعذر إرسال الطلب، حاول مرة أخرى."),
   confirmButtonColor: COFFEE.gold,
 });
+  } finally {
+    setSending(false);
   }
 };
 
@@ -102,7 +106,7 @@ onClose();
         style={{ backgroundColor: "rgba(23,25,28,0.55)", backdropFilter: "blur(4px)" }}
       >
         <div
-          className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl shadow-2xl animate-popIn"
+          className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl shadow-2xl animate-popIn"
           style={{ backgroundColor: COFFEE.creamSoft }}
         >
           {/* الهيدر */}
@@ -122,7 +126,7 @@ onClose();
               <h2 className="text-2xl sm:text-3xl font-extrabold" style={{ color: COFFEE.cream }}>
                 {t("طلب شراء")}
               </h2>
-              <p className="text-sm mt-1.5" style={{ color: `${COFFEE.cream}99` }}>
+              <p className="text-sm mt-2" style={{ color: `${COFFEE.cream}99` }}>
                 {t("املأ البيانات وهنتواصل معاك في أقرب وقت")}
               </p>
             </div>
@@ -130,7 +134,7 @@ onClose();
           </div>
 
           {/* الحقول */}
-          <div className="px-8 sm:px-10 py-8 space-y-7">
+          <div className="px-8 sm:px-10 py-8 space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <Field icon={MapPin} label={t("المنطقة")}>
   <input
@@ -239,11 +243,12 @@ onClose();
 
             <button
               onClick={submit}
+              disabled={sending}
+              aria-busy={sending}
               className="btn btn--primary btn--block"
-              style={sent ? { backgroundColor: "#2E7D32", color: "#fff" } : undefined}
             >
-              {sent ? (
-                t("تم إرسال الطلب بنجاح ✓")
+              {sending ? (
+                t("جاري الإرسال...")
               ) : (
                 <>
                   <Send className="w-5 h-5" />

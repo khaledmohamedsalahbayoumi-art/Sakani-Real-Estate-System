@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { MessageCircle } from "lucide-react";
 import { getSiteSettings } from "../services/settingsService";
 import { toWhatsAppNumber } from "../utils/helpers";

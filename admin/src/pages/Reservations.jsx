@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 import ReservationHeader from "../components/reservations/ReservationHeader";
 import ReservationToolbar from "../components/reservations/ReservationToolbar";
@@ -16,7 +16,7 @@ import {
 import Swal from "sweetalert2";
 import {
   getNeedRequests,
-  deleteNeedRequest,
+  
 } from "../services/needRequestService";
 import { t } from "../i18n";
 function Reservations() {
@@ -31,10 +31,6 @@ const [needRequests, setNeedRequests] = useState([]);
 const [selectedRequest, setSelectedRequest] = useState(null);
 
   const [reservations, setReservations] = useState([]);
-  useEffect(() => {
-  loadReservations();
-  loadNeedRequests();
-}, []);
 
 const loadReservations = async () => {
   try {
@@ -166,6 +162,12 @@ const handleSaveRequestStatus = (newStatus) => {
 
   setSelectedRequest(null);
 };
+
+
+  useEffect(() => {
+    loadReservations();
+    loadNeedRequests();
+  }, []);
 
   return (
     <div className="p-8">

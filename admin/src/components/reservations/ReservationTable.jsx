@@ -1,4 +1,3 @@
-import React from "react";
 import ReservationRow from "./ReservationRow";
 import { t } from "../../i18n";
 

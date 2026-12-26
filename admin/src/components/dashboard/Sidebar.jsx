@@ -1,5 +1,4 @@
-import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { logout } from "../../services/authService";
 import {
   LayoutDashboard,
@@ -76,7 +75,6 @@ const menuItems = [
 ];
 
 function Sidebar() {
-  const navigate = useNavigate();
 
   return (
     <aside

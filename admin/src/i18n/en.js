@@ -521,6 +521,15 @@ const en = {
   "لا يمكنك حذف حسابك الحالي": "You can't delete your own account",
   "لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول به.": "You can't delete the account you're signed in with.",
   "فشل تحميل المستخدمين:": "Failed to load users:",
+  "مكان العقار على الخريطة (اختياري)": "Location on the map (optional)",
+  "مش قادرين نقرا الإحداثيات. الصق رابط جوجل ماب أو اكتبها كده: 31.41, 31.81": "Could not read the coordinates. Paste a Google Maps link or type them like: 31.41, 31.81",
+  "الصق رابط المكان من جوجل ماب أو الإحداثيات، وهتظهر خريطة في صفحة العقار.": "Paste the Google Maps link or coordinates and a map will show on the property page.",
+  "الأكتر مشاهدة": "Most viewed",
+  "لسه مفيش مشاهدات.": "No views yet.",
+  "الطلبات جاية منين": "Where requests come from",
+  "لسه مفيش طلبات.": "No requests yet.",
+  "أكتر المناطق طلبًا": "Most requested areas",
+  "طلبات محتاج إيه": '"What do you need" requests',
 };
 
 export default en;

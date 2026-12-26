@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { ShieldCheck, User, Lock, Eye, EyeOff, AlertCircle } from "lucide-react";
 import { COFFEE } from "../constants/constants";
 import { useNavigate } from "react-router-dom";

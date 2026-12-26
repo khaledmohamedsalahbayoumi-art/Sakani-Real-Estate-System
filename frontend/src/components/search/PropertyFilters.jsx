@@ -6,7 +6,7 @@ import useDebouncedValue from "../../hooks/useDebouncedValue";
 import { t, tl } from "../../i18n";
 
 const fieldClass =
-  "w-full h-11 rounded-xl border bg-white px-3 text-sm font-semibold text-zinc-700 outline-none transition focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20";
+  "w-full h-11 rounded-2xl border bg-white px-4 text-sm font-semibold text-zinc-700 outline-none transition focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20";
 
 /** Text/number input that only reports its value after the user stops typing. */
 function DebouncedInput({ value, onCommit, ...props }) {
@@ -30,7 +30,7 @@ function DebouncedInput({ value, onCommit, ...props }) {
 
 function SelectField({ label, value, onChange, children }) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className="flex flex-col gap-2">
       <span className="text-xs font-bold text-zinc-500">{label}</span>
       <select className={fieldClass} style={{ borderColor: "#E4E4E7" }} value={value ?? ""} onChange={(e) => onChange(e.target.value)}>
         {children}
@@ -41,7 +41,7 @@ function SelectField({ label, value, onChange, children }) {
 
 function NumberField({ label, value, onCommit, placeholder }) {
   return (
-    <label className="flex flex-col gap-1.5">
+    <label className="flex flex-col gap-2">
       <span className="text-xs font-bold text-zinc-500">{label}</span>
       <DebouncedInput
         type="number"
@@ -77,9 +77,9 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
   const hasAny = activeCount > 0 || filters.q || filters.location_id;
 
   return (
-    <div className="bg-white rounded-3xl border shadow-sm p-4 sm:p-5 mb-8" style={{ borderColor: "#E9EBEE" }}>
+    <div className="bg-white rounded-2xl border shadow-sm p-4 sm:p-6 mb-8" style={{ borderColor: "#E9EBEE" }}>
       {/* السطر الأول: بحث + ترتيب + زرار الفلاتر */}
-      <div className="flex flex-col sm:flex-row gap-3">
+      <div className="flex flex-col sm:flex-row gap-4">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute top-1/2 -translate-y-1/2 start-3.5 text-zinc-500" />
           <DebouncedInput
@@ -92,7 +92,7 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
           />
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-4">
           <select
             aria-label={t("الترتيب")}
             className={`${fieldClass} sm:w-48`}
@@ -108,7 +108,7 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="h-11 shrink-0 inline-flex items-center gap-2 rounded-xl px-4 text-sm font-bold transition hover:opacity-90"
+            className="h-11 shrink-0 inline-flex items-center gap-2 rounded-2xl px-4 text-sm font-bold transition hover:opacity-90"
             style={{ backgroundColor: open ? COFFEE.dark : COFFEE.cream, color: open ? "#fff" : COFFEE.dark }}
             aria-expanded={open}
           >
@@ -133,7 +133,7 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
                 key={loc.id || "all"}
                 type="button"
                 onClick={() => set("location_id")(String(loc.id))}
-                className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold border transition"
+                className="shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold border transition"
                 style={
                   active
                     ? { backgroundColor: COFFEE.gold, borderColor: COFFEE.gold, color: COFFEE.onAccent }
@@ -150,7 +150,7 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
 
       {/* الفلاتر المتقدمة */}
       {open && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-4 mt-3 border-t animate-fadePop" style={{ borderColor: "#F0F1F3" }}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 mt-4 border-t animate-fadePop" style={{ borderColor: "#F0F1F3" }}>
           <SelectField label={t("نوع العقار")} value={filters.property_type_id} onChange={set("property_type_id")}>
             <option value="">{t("الكل")}</option>
             {types.map((type) => (
@@ -188,7 +188,7 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
               type="button"
               onClick={onReset}
               disabled={!hasAny}
-              className="h-11 w-full inline-flex items-center justify-center gap-1.5 rounded-xl border text-sm font-bold transition hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="h-11 w-full inline-flex items-center justify-center gap-2 rounded-2xl border text-sm font-bold transition hover:bg-zinc-50 disabled:opacity-40 disabled:cursor-not-allowed"
               style={{ borderColor: "#E4E4E7", color: COFFEE.dark }}
             >
               <X className="w-4 h-4" />

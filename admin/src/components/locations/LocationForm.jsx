@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X, MapPinned } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import {
@@ -13,8 +13,8 @@ import { t } from "../../i18n";
 import EnglishField from "../EnglishField";
 function LocationForm({
   location,
-  locations,
-  setLocations,
+  
+  
   onClose,
 }) {
   const [name, setName] = useState("");
@@ -74,7 +74,7 @@ function LocationForm({
             {location ? t("تعديل المكان") : t("إضافة مكان جديد")}
           </h2>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="text-white hover:rotate-90 transition"
           >

@@ -1,4 +1,3 @@
-import React from "react";
 import LocationRow from "./LocationRow";
 import { t } from "../../i18n";
 

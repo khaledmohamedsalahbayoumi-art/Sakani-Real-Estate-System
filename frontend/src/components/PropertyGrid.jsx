@@ -1,4 +1,3 @@
-import React from "react";
 import PropertyCard from "./PropertyCard";
 import { t } from "../i18n";
 

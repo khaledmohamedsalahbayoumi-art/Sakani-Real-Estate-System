@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Globe,
   Phone,
@@ -8,7 +8,7 @@ import {
   Share2,
   FileText,
   Save,
-  CheckCircle,
+  
 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import Swal from "sweetalert2";

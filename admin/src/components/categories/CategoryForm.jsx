@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { X, FolderTree, Sparkles } from "lucide-react";
+import { useState, useEffect } from "react";
+import { X, FolderTree } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import {
   createCategory,
@@ -83,7 +83,7 @@ function CategoryForm({
             {category ? t("تعديل بيانات القسم") : t("إضافة قسم عقاري جديد")}
           </h2>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition"
           >

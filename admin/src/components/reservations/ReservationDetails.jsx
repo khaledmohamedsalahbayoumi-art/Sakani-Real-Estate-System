@@ -1,4 +1,3 @@
-import React from "react";
 import {
   X,
   User,
@@ -17,6 +16,7 @@ import Swal from "sweetalert2";
 
 import { COFFEE } from "../../constants/constants";
 import { updateReservation } from "../../services/reservationService";
+import { optimizeImage } from "../../utils/helpers";
 import { t } from "../../i18n";
 
 function InfoRow({ icon: Icon, label, value }) {
@@ -59,7 +59,7 @@ function ReservationDetails({
 
   const image =
     property.images?.length > 0
-      ? property.images[0].image_url
+      ? optimizeImage(property.images[0].image_url, 400)
       : "";
 
   const status = reservation.status || "pending";
@@ -107,7 +107,7 @@ function ReservationDetails({
             {t("تفاصيل طلب الحجز")}
           </h2>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="text-white"
           >

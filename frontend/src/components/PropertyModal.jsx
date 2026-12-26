@@ -17,7 +17,7 @@ import {
 
 import { COFFEE } from "../constants/constants";
 
-import { SAMPLE_IMG, fmtPrice } from "../utils/helpers";
+import { SAMPLE_IMG, fmtPrice, optimizeImage } from "../utils/helpers";
 import { t, tl } from "../i18n";
 
 
@@ -35,7 +35,7 @@ function PropertyModal({
   if (!property) return null;
   const images =
     property.images && property.images.length
-      ? property.images.map((img) => img.image_url)
+      ? property.images.map((img) => optimizeImage(img.image_url, 900))
       : [SAMPLE_IMG(property.id)];
   const next = (e) => { e.stopPropagation(); setImgIndex((i) => (i + 1) % images.length); };
   const prev = (e) => { e.stopPropagation(); setImgIndex((i) => (i - 1 + images.length) % images.length); };

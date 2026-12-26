@@ -1,5 +1,4 @@
-import React from "react";
-import { Plus, FolderTree, ArrowRight, Building2, Tag } from "lucide-react";
+import { Plus, FolderTree, ArrowRight, Building2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { COFFEE } from "../../constants/constants";
 import { t } from "../../i18n";

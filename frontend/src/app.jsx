@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 
 import "./styles/global.css";
 import "./styles/animations.css";
@@ -31,7 +31,7 @@ export default function App() {
   const [activeProperty, setActiveProperty] = useState(null);
   const [reservationOpen, setReservationOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
-  const [transitioning, setTransitioning] = useState(false);
+  const [transitioning] = useState(false);
 
   const refreshProperties = useCallback(async () => {
     try {

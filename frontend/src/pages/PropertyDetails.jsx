@@ -7,13 +7,15 @@ import {
 } from "lucide-react";
 import { COFFEE } from "../constants/constants";
 import { FINISHING_LABELS, FURNISHING_LABELS, STATUS_LABELS } from "../constants/propertyOptions";
-import { fmtPrice, toWhatsAppNumber } from "../utils/helpers";
+import { fmtPrice, optimizeImage, toWhatsAppNumber } from "../utils/helpers";
 import { getProperty, recordPropertyView, searchProperties } from "../services/propertyService";
 import { getSiteSettings } from "../services/settingsService";
 import PropertyGallery from "../components/property/PropertyGallery";
 import PropertyCard from "../components/PropertyCard";
 import SectionHeader from "../components/SectionHeader";
+import PropertyMap from "../components/property/PropertyMap";
 import ReservationModal from "../components/ReservationModal";
+import useSeo from "../hooks/useSeo";
 import { locale, t, tl } from "../i18n";
 
 const DEFAULT_WHATSAPP = "201001234567";
@@ -122,16 +124,28 @@ function PropertyDetails({ favorites, onToggleFav }) {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!property) return undefined;
-    const previous = document.title;
-    document.title = `${tl(property, "title")} | ${t("سكني")}`;
-    return () => {
-      document.title = previous;
-    };
-  }, [property]);
-
   const images = useMemo(() => (property?.images || []).map((img) => img.image_url).filter(Boolean), [property]);
+
+  const seoDescription = property ? (tl(property, "description") || "").replace(/\s+/g, " ").slice(0, 160) : undefined;
+  const seoImage = images[0] ? optimizeImage(images[0], 600) : undefined;
+  const jsonLd = useMemo(() => {
+    if (!property) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "RealEstateListing",
+      name: tl(property, "title"),
+      description: seoDescription,
+      url: window.location.origin + window.location.pathname,
+      ...(seoImage ? { image: seoImage } : {}),
+      offers: {
+        "@type": "Offer",
+        price: property.price,
+        priceCurrency: "EGP",
+        availability: property.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+      },
+    };
+  }, [property, seoDescription, seoImage]);
+  useSeo({ title: property ? tl(property, "title") : undefined, description: seoDescription, image: seoImage, jsonLd });
 
   if (status === "loading") {
     return (
@@ -251,6 +265,10 @@ function PropertyDetails({ favorites, onToggleFav }) {
                 </div>
               </Section>
             )}
+
+            <Section title={t("الموقع على الخريطة")}>
+              <PropertyMap property={property} />
+            </Section>
 
             {property.video_url && (
               <Section title={t("فيديو العقار")}>

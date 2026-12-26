@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Dashboard address used for links inside notification e-mails.
+    'admin_url' => env('ADMIN_URL', 'http://localhost:5174'),
+
+    // Public site address, used for sitemap.xml links.
+    'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

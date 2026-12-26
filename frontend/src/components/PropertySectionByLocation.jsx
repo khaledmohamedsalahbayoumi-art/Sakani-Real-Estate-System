@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { MapPin, ChevronLeft, ArrowRight } from "lucide-react";
 import PropertyGrid from "./PropertyGrid";
 import { COFFEE } from "../constants/constants";

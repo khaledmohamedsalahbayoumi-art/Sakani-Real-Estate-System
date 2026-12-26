@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\ContactMessage;
+use App\Models\NeedRequest;
 use App\Models\Location;
 use App\Models\Property;
 use App\Models\Reservation;
@@ -130,6 +132,68 @@ $saleRatio = $totalProperties > 0
             'reservation_status'     => $reservationStatus,
             'recent_activity'        => $recentActivity,
             'summary'                => $summary,
+            'top_viewed'             => $this->topViewed(),
+            'requests_by_source'     => $this->requestsBySource(),
+            'requests_by_location'   => $this->requestsByLocation(),
         ]);
+    }
+
+    /** The five most visited property pages. */
+    private function topViewed(): array
+    {
+        return Property::with('category:id,name')
+            ->where('views', '>', 0)
+            ->orderByDesc('views')
+            ->take(5)
+            ->get(['id', 'title', 'views', 'category_id'])
+            ->map(fn (Property $p) => [
+                'id'       => $p->id,
+                'title'    => $p->title,
+                'views'    => (int) $p->views,
+                'category' => $p->category->name ?? null,
+            ])
+            ->all();
+    }
+
+    /** How many requests each public form brought in. */
+    private function requestsBySource(): array
+    {
+        return [
+            ['key' => 'reservations', 'name' => 'طلبات الحجز', 'value' => Reservation::count()],
+            ['key' => 'need_requests', 'name' => 'طلبات محتاج إيه', 'value' => NeedRequest::count()],
+            ['key' => 'contact', 'name' => 'رسائل التواصل', 'value' => ContactMessage::count()],
+        ];
+    }
+
+    /**
+     * Top areas by demand: reservations counted by their property's area,
+     * plus "need" requests by the area the visitor asked for.
+     */
+    private function requestsByLocation(): array
+    {
+        $fromReservations = Reservation::query()
+            ->join('properties', 'properties.id', '=', 'reservations.property_id')
+            ->join('locations', 'locations.id', '=', 'properties.location_id')
+            ->selectRaw('locations.name as name, COUNT(*) as total')
+            ->groupBy('locations.name')
+            ->pluck('total', 'name');
+
+        $fromNeeds = NeedRequest::query()
+            ->whereNotNull('location')->where('location', '!=', '')
+            ->selectRaw('location as name, COUNT(*) as total')
+            ->groupBy('location')
+            ->pluck('total', 'name');
+
+        $merged = [];
+        foreach ([$fromReservations, $fromNeeds] as $set) {
+            foreach ($set as $name => $total) {
+                $merged[$name] = ($merged[$name] ?? 0) + (int) $total;
+            }
+        }
+        arsort($merged);
+
+        return collect($merged)->take(5)
+            ->map(fn ($value, $name) => ['name' => $name, 'value' => $value])
+            ->values()->all();
     }
 }

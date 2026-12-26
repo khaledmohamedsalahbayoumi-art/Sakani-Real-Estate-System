@@ -1,4 +1,3 @@
-import React from "react";
 import { Tag } from "lucide-react";
 import ListingPage from "./ListingPage";
 import { t } from "../i18n";

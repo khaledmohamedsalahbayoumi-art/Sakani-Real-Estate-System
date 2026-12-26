@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import PropertyHeader from "../components/properties/PropertyHeader";
 import PropertyToolbar from "../components/properties/PropertyToolbar";
@@ -52,7 +52,7 @@ const loadCategories = async () => {
   try {
     const data = await getCategories();
     setCategories(data);
-  } catch (error) {
+  } catch {
     errorToast(t("تعذر تحميل الأقسام"));
   }
 };
@@ -61,7 +61,7 @@ const loadLocations = async () => {
   try {
     const data = await getLocations();
     setLocations(data);
-  } catch (error) {
+  } catch {
     errorToast(t("تعذر تحميل الأماكن"));
   }
 };

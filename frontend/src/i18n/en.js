@@ -273,6 +273,14 @@ const en = {
   "القائمة الرئيسية": "Main menu",
   "تواصل": "Contact",
   "ممكن يعجبك كمان": "You may also like",
+  "مكان العقار على الخريطة": "Property location on the map",
+  "المكان بالظبط": "Exact location",
+  "المنطقة التقريبية": "Approximate area",
+  "افتح في خرائط جوجل": "Open in Google Maps",
+  "الموقع على الخريطة": "Location on the map",
+  "محتاج إيه؟": "What do you need?",
+  "اختار الخدمة اللي تناسبك وهنوجهك للصفحة الصح على طول": "Pick the service that fits you and we will take you straight to the right page",
+  "كلمنا أو ابعتلنا رسالة وهنرد عليك في أقرب وقت.": "Call us or send a message and we will get back to you soon.",
 };
 
 export default en;

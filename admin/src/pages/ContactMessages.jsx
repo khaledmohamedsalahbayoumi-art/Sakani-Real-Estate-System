@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Mail,
   Phone,
-  Calendar,
+  
   MessageSquare,
   X,
   User,
@@ -238,7 +238,7 @@ function ContactMessages() {
                 </div>
               </div>
 
-              <button
+              <button aria-label={t("إغلاق")}
                 onClick={closeMessage}
                 className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 transition"
               >

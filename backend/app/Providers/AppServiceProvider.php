@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\SubmissionNotifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -26,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        SubmissionNotifier::register();
+
         RateLimiter::for('public-forms', function (Request $request) {
             $tooMany = fn () => response()->json([
                 'message' => 'عدد الطلبات كتير، حاول تاني بعد شوية.',

@@ -1,7 +1,6 @@
-import React from "react";
 import { Eye, Trash2 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
-import { SAMPLE_IMG } from "../../utils/helpers";
+import { SAMPLE_IMG, optimizeImage } from "../../utils/helpers";
 import { locale, t } from "../../i18n";
 
 function ReservationRow({
@@ -25,7 +24,7 @@ function ReservationRow({
   const status = statusMap[reservation.status] || statusMap.new;
    const image =
   reservation.property?.images?.length > 0
-    ? reservation.property.images[0].image_url
+    ? optimizeImage(reservation.property.images[0].image_url, 80)
     : SAMPLE_IMG(reservation.property?.id);
 
 const propertyName =

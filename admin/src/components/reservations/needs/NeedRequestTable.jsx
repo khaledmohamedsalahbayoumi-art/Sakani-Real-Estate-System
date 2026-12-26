@@ -1,4 +1,3 @@
-import React from "react";
 import NeedRequestRow from "./NeedRequestRow";
 import { t } from "../../../i18n";
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Bell,
@@ -10,7 +10,7 @@ import {
   MessageSquare,
   CheckCheck,
   Clock,
-  ExternalLink,
+  
   ChevronLeft,
   Inbox,
   Phone,

@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { X, User, Phone, MapPin, CheckCircle2, Home, MessageSquare } from "lucide-react";
 import { COFFEE } from "../constants/constants";
-import { SAMPLE_IMG, fmtPrice } from "../utils/helpers";
+import { SAMPLE_IMG, fmtPrice, optimizeImage } from "../utils/helpers";
 import { createReservation } from "../services/reservationService";
 import { t, tl } from "../i18n";
 
@@ -14,7 +14,7 @@ function ReservationModal({ open, property, onClose }) {
 
   const image =
     property.images && property.images.length
-      ? property.images[0].image_url
+      ? optimizeImage(property.images[0].image_url, 320)
       : SAMPLE_IMG(property.id);
 
   const handleChange = (e) => {
@@ -54,7 +54,7 @@ function ReservationModal({ open, property, onClose }) {
       onClick={handleClose}
     >
       <div
-        className="bg-white rounded-3xl w-full max-w-md shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
+        className="bg-white rounded-2xl w-full max-w-md shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {success ? (
@@ -111,7 +111,7 @@ function ReservationModal({ open, property, onClose }) {
                 <p className="font-extrabold text-lg leading-snug truncate">
                   {tl(property, "title")}
                 </p>
-                <div className="flex items-center gap-1.5 text-xs text-white/85 mt-1">
+                <div className="flex items-center gap-2 text-xs text-white/85 mt-1">
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{tl(property.location, "name")}</span>
                 </div>
@@ -120,7 +120,7 @@ function ReservationModal({ open, property, onClose }) {
 
             {/* -------- ملخص السعر -------- */}
             <div
-              className="flex items-center justify-between px-6 py-3 border-b"
+              className="flex items-center justify-between px-6 py-2 min-h-12 border-b"
               style={{ borderColor: "#E4E4E7", backgroundColor: "#F7F8FA" }}
             >
               <div className="flex items-center gap-2">
@@ -149,10 +149,10 @@ function ReservationModal({ open, property, onClose }) {
                 {t("اكتب بياناتك وهنتواصل معاك في أسرع وقت")}
               </p>
 
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="space-y-4">
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 mb-1.5 px-1">
+                  <label className="block text-xs font-bold text-zinc-500 mb-2 px-1">
                     {t("الاسم بالكامل")}
                   </label>
                   <div className="relative">
@@ -165,7 +165,7 @@ function ReservationModal({ open, property, onClose }) {
                       placeholder={t("مثال: أحمد محمد")}
                       value={form.name}
                       onChange={handleChange}
-                      className="w-full border rounded-xl py-3 ps-12 pe-4 text-[15px] outline-none transition focus:ring-2"
+                      className="w-full border rounded-2xl py-2 min-h-12 ps-16 pe-4 text-[15px] outline-none transition focus:ring-2"
                       style={{ borderColor: "#E4E4E7" }}
                       required
                     />
@@ -173,7 +173,7 @@ function ReservationModal({ open, property, onClose }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 mb-1.5 px-1">
+                  <label className="block text-xs font-bold text-zinc-500 mb-2 px-1">
                     {t("رقم الهاتف")}
                   </label>
                   <div className="relative">
@@ -186,7 +186,7 @@ function ReservationModal({ open, property, onClose }) {
                       placeholder="01xxxxxxxxx"
                       value={form.phone}
                       onChange={handleChange}
-                      className="w-full border rounded-xl py-3 ps-12 pe-4 text-[15px] text-start outline-none transition focus:ring-2"
+                      className="w-full border rounded-2xl py-2 min-h-12 ps-16 pe-4 text-[15px] text-start outline-none transition focus:ring-2"
                       style={{ borderColor: "#E4E4E7", unicodeBidi: "plaintext" }}
                       required
                     />
@@ -194,7 +194,7 @@ function ReservationModal({ open, property, onClose }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-500 mb-1.5 px-1">
+                  <label className="block text-xs font-bold text-zinc-500 mb-2 px-1">
                     {t("ملاحظات أو استفسار")} <span className="font-normal text-zinc-500">{t("(اختياري)")}</span>
                   </label>
                   <div className="relative">
@@ -207,7 +207,7 @@ function ReservationModal({ open, property, onClose }) {
                       value={form.message}
                       onChange={handleChange}
                       rows={2}
-                      className="w-full border rounded-xl py-3 ps-12 pe-4 text-[15px] outline-none transition focus:ring-2 resize-none"
+                      className="w-full border rounded-2xl py-2 min-h-12 ps-16 pe-4 text-[15px] outline-none transition focus:ring-2 resize-none"
                       style={{ borderColor: "#E4E4E7" }}
                     />
                   </div>

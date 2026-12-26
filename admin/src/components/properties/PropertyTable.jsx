@@ -1,4 +1,3 @@
-import React from "react";
 import PropertyRow from "./PropertyRow";
 import { t } from "../../i18n";
 

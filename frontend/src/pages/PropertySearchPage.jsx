@@ -9,6 +9,7 @@ import PropertyCard from "../components/PropertyCard";
 import SectionHeader from "../components/SectionHeader";
 import PropertyFilters from "../components/search/PropertyFilters";
 import { Pagination, PropertyCardSkeleton } from "../components/search/ResultsStates";
+import useSeo from "../hooks/useSeo";
 import { locale, t } from "../i18n";
 
 /** Keys the page reads from / writes to the URL. */
@@ -29,6 +30,7 @@ function readFilters(params) {
  */
 // eslint-disable-next-line no-unused-vars
 function PropertySearchPage({ category, title, subtitle, eyebrow, icon: Icon, favorites, onToggleFav, onOpen }) {
+  useSeo({ title, description: subtitle });
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => readFilters(params), [params]);
 

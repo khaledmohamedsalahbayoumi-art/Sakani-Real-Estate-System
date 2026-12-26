@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 import {
   Phone,
@@ -12,12 +12,14 @@ import SectionHeader from "../components/SectionHeader";
 import { COFFEE } from "../constants/constants";
 import { sendContactMessage } from "../services/contactService";
 import { getSiteSettings } from "../services/settingsService";
+import useSeo from "../hooks/useSeo";
 import { t, tl } from "../i18n";
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: تواصل معنا                                                     */
 /* -------------------------------------------------------------------- */
 function Contact() {
+  useSeo({ title: t("تواصل معنا"), description: t("كلمنا أو ابعتلنا رسالة وهنرد عليك في أقرب وقت.") });
   const [sent, setSent] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");

@@ -15,7 +15,32 @@ function toWhatsAppNumber(raw) {
   return digits.startsWith("0") ? `20${digits.slice(1)}` : digits;
 }
 
+/**
+ * Ask the image CDN for a resized, modern-format copy (AVIF/WebP when the
+ * browser supports it). Cloudinary: inserts a transformation after /upload/.
+ * Unsplash: sets width/format params. Any other URL is returned untouched.
+ * @param {string|undefined} url
+ * @param {number} width  rendered width in CSS px (2x is requested for retina)
+ * @returns {string|undefined}
+ */
+function optimizeImage(url, width) {
+  if (!url || typeof url !== "string") return url;
+  const w = Math.round(width * 2);
+  if (url.includes("res.cloudinary.com") && url.includes("/upload/") && !/\/upload\/[^/]*[fqw]_/.test(url)) {
+    return url.replace("/upload/", `/upload/f_auto,q_auto,c_limit,w_${w}/`);
+  }
+  if (url.includes("images.unsplash.com")) {
+    const u = new URL(url);
+    u.searchParams.set("w", String(w));
+    u.searchParams.set("auto", "format");
+    u.searchParams.set("q", "70");
+    return u.toString();
+  }
+  return url;
+}
+
 export {
+  optimizeImage,
   SAMPLE_IMG,
   fmtPrice,
   toWhatsAppNumber

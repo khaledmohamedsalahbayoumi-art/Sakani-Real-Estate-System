@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import {
   Home as HomeIcon,
-  Tag,
+  
   ShoppingBag,
   KeyRound,
   HelpCircle,

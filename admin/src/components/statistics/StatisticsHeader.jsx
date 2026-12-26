@@ -1,4 +1,3 @@
-import React from "react";
 import { BarChart3 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import { t } from "../../i18n";

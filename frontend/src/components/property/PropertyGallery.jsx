@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
+import { optimizeImage } from "../../utils/helpers";
 import { dir, t } from "../../i18n";
 
 /**
@@ -42,7 +43,7 @@ function PropertyGallery({ images, title, badge }) {
   return (
     <div>
       <div className="relative aspect-[16/10] rounded-3xl overflow-hidden bg-zinc-100 group">
-        <img key={index} src={images[index]} alt={`${title} - ${t("صورة")} ${index + 1}`} className="w-full h-full object-cover animate-fadePop" />
+        <img key={index} src={optimizeImage(images[index], 960)} alt={`${title} - ${t("صورة")} ${index + 1}`} className="w-full h-full object-cover animate-fadePop" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent pointer-events-none" />
 
         {badge && <div className="absolute top-4 start-4">{badge}</div>}
@@ -72,7 +73,7 @@ function PropertyGallery({ images, title, badge }) {
               className="shrink-0 w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl overflow-hidden border-2 transition"
               style={{ borderColor: i === index ? COFFEE.gold : "transparent", opacity: i === index ? 1 : 0.65 }}
             >
-              <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
+              <img src={optimizeImage(src, 96)} alt="" loading="lazy" className="w-full h-full object-cover" />
             </button>
           ))}
         </div>

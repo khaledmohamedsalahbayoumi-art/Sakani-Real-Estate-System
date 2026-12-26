@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useEffect, useState, useCallback } from "react";
+import { useParams } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
   Building2,
-  FolderTree,
+  
   Search,
   Filter,
   Layers,
@@ -35,7 +35,6 @@ import { t } from "../i18n";
 
 function CategoryDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
 
   // Active Tab: "properties" or "types"
   const [activeTab, setActiveTab] = useState("properties");

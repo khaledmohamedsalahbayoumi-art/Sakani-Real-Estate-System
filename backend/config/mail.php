@@ -110,6 +110,9 @@ return [
     |
     */
 
+    // Where new reservation / request / contact e-mails go (falls back to the site settings e-mail).
+    'admin_notify' => env('ADMIN_NOTIFY_EMAIL'),
+
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),

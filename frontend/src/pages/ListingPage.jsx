@@ -1,9 +1,9 @@
-import React from "react";
 
 import PropertyGrid from "../components/PropertyGrid";
 import SectionHeader from "../components/SectionHeader";
 
 import { COFFEE } from "../constants/constants";
+import useSeo from "../hooks/useSeo";
 import { t } from "../i18n";
 
 /* -------------------------------------------------------------------- */
@@ -19,6 +19,7 @@ function ListingPage({
   onToggleFav,
   onOpen,
 }) {
+  useSeo({ title, description: subtitle });
   return (
     <div className="page">
       <div className="max-w-7xl mx-auto">

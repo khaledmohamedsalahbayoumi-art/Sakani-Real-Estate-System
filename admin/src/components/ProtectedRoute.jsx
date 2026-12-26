@@ -26,7 +26,7 @@ function ProtectedRoute({ children }) {
           sessionStorage.clear();
           setAuthorized(false);
         }
-      } catch (error) {
+      } catch {
         sessionStorage.clear();
         setAuthorized(false);
       }

@@ -1,4 +1,3 @@
-import React from "react";
 import { COFFEE } from "../../constants/constants";
 
 function StatCard({

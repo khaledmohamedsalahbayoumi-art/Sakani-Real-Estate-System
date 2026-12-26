@@ -2,7 +2,7 @@ import RequestModal from "../components/RequestModal";
 import RentRequestForm from "../components/RentRequestForm";
 import BuyRequestForm from "../components/BuyRequestForm";
 
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   Tag,
   ShoppingBag,
@@ -14,12 +14,14 @@ import SectionHeader from "../components/SectionHeader";
 
 import { COFFEE } from "../constants/constants";
 import { useNavigate } from "react-router-dom";
+import useSeo from "../hooks/useSeo";
 import { t } from "../i18n";
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: محتاج؟                                                         */
 /* -------------------------------------------------------------------- */
 function Need() {
+  useSeo({ title: t("محتاج إيه؟"), description: t("اختار الخدمة اللي تناسبك وهنوجهك للصفحة الصح على طول") });
   const [openModal, setOpenModal] = useState(false);
 const [requestType, setRequestType] = useState("");
 const navigate = useNavigate();

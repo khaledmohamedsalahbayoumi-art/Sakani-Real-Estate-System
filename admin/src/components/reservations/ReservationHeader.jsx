@@ -1,5 +1,4 @@
-import React from "react";
-import { Plus, ClipboardList } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import { t } from "../../i18n";
 

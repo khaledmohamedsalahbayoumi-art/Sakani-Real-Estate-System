@@ -1,6 +1,5 @@
 
 
-import React from "react";
 
 import { Heart, Trash2, X } from "lucide-react";
 
@@ -8,7 +7,7 @@ import Reveal from "./Reveal";
 
 import { COFFEE } from "../constants/constants";
 
-import { SAMPLE_IMG, fmtPrice } from "../utils/helpers";
+import { SAMPLE_IMG, fmtPrice, optimizeImage } from "../utils/helpers";
 import { t, tl } from "../i18n";
 
 /* -------------------------------------------------------------------- */
@@ -42,7 +41,7 @@ function FavoritesDrawer({ open, properties, favorites, onToggleFav, onOpenPrope
                 onClick={() => { onOpenProperty(p); onClose(); }}
                 className="flex gap-3 items-center bg-zinc-50 rounded-xl p-3 cursor-pointer hover:shadow-md transition-shadow"
               >
-                <img src={p.images?.[0]?.image_url || p.images?.[0] || SAMPLE_IMG(p.id)} className="w-16 h-16 rounded-lg object-cover shrink-0" />
+                <img src={optimizeImage(p.images?.[0]?.image_url || p.images?.[0], 64) || SAMPLE_IMG(p.id)} alt="" width={64} height={64} loading="lazy" className="w-16 h-16 rounded-lg object-cover shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="font-bold text-sm truncate" style={{ color: COFFEE.dark }}>{tl(p, "title")}</p>
                   <p className="text-xs text-zinc-500">{tl(p.location, "name") || p.location || t("دمياط")}</p>

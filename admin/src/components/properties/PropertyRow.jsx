@@ -1,7 +1,7 @@
-import React from "react";
 import { Eye, Pencil, Trash2 } from "lucide-react";
 import PropertyStatus from "./PropertyStatus";
 import { COFFEE } from "../../constants/constants";
+import { optimizeImage } from "../../utils/helpers";
 import { t } from "../../i18n";
 
 function PropertyRow({
@@ -16,7 +16,7 @@ function PropertyRow({
       <td className="px-4 py-4">
 {property.images?.length ? (
   <img
-    src={property.images[0].image_url}
+    src={optimizeImage(property.images[0].image_url, 80)}
     alt={property.title}
     className="w-20 h-14 rounded-lg object-cover bg-zinc-100"
   />

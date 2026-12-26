@@ -2,7 +2,7 @@ async function loadFromStorage() {
   try {
     const res = await window.storage.get("properties", true);
     if (res && res.value) return JSON.parse(res.value);
-  } catch (e) {
+  } catch {
     /* not found or first run */
   }
   return null;
@@ -20,7 +20,7 @@ async function loadFavorites() {
   try {
     const res = await window.storage.get("favorites", false);
     if (res && res.value) return JSON.parse(res.value);
-  } catch (e) {
+  } catch {
     /* not found or first run */
   }
   return [];

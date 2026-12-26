@@ -1,9 +1,8 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import AdminSettings from "../components/settings/AdminSettings";
 import SiteSettings from "../components/settings/SiteSettings";
 import Users from "./Users";
 import { Globe, UserCheck, Users as UsersIcon } from "lucide-react";
-import { COFFEE } from "../constants/constants";
 import { t } from "../i18n";
 
 function Settings() {

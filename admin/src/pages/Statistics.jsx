@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 import StatisticsHeader from "../components/statistics/StatisticsHeader";
 import StatisticsCards from "../components/statistics/StatisticsCards";
 import StatisticsCharts from "../components/statistics/StatisticsCharts";
 import StatisticsActivity from "../components/statistics/StatisticsActivity";
 import StatisticsSummary from "../components/statistics/StatisticsSummary";
+import StatisticsReports from "../components/statistics/StatisticsReports";
 
 import { getStatisticsData } from "../services/statisticsService";
 import { t } from "../i18n";
@@ -15,6 +16,7 @@ function Statistics() {
   const [reservationStatus, setReservationStatus] = useState([]);
   const [activities, setActivities] = useState([]);
   const [summary, setSummary] = useState(null);
+  const [reports, setReports] = useState({ topViewed: [], bySource: [], byLocation: [] });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -27,6 +29,11 @@ function Statistics() {
         setReservationStatus(data.reservation_status || []);
         setActivities(data.recent_activity || []);
         setSummary(data.summary);
+        setReports({
+          topViewed: data.top_viewed || [],
+          bySource: data.requests_by_source || [],
+          byLocation: data.requests_by_location || [],
+        });
       } catch (error) {
         console.error(t("فشل تحميل بيانات الإحصائيات:"), error);
       } finally {
@@ -58,6 +65,9 @@ function Statistics() {
 
       {/* الملخص والتحليل */}
       <StatisticsSummary summary={summary} loading={loading} />
+
+      {/* تقارير الطلب والمشاهدات */}
+      <StatisticsReports {...reports} loading={loading} />
 
     </div>
   );

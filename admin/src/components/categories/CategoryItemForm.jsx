@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { X, FolderTree } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import {
@@ -80,7 +80,7 @@ function CategoryItemForm({
             {item ? t("تعديل النوع") : t("إضافة نوع جديد")}
           </h2>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="text-white hover:rotate-90 transition"
           >

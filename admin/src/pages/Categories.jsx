@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 
@@ -15,7 +15,7 @@ function Categories() {
 
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [setLoading] = useState(true);
   const [openForm, setOpenForm] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 

@@ -1,5 +1,6 @@
 import { X, MapPin, Layers, Ruler, BedDouble, Bath, ArrowUpDown, Paintbrush, Sofa, Building2, ImageIcon, Video, Sparkles } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
+import { optimizeImage } from "../../utils/helpers";
 import { t } from "../../i18n";
 
 const STATUS_MAP = {
@@ -85,7 +86,7 @@ function PropertyPreviewModal({ property, onClose }) {
             >
               {statusInfo.label}
             </span>
-            <button
+            <button aria-label={t("إغلاق")}
               onClick={onClose}
               className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white/10 transition"
             >
@@ -109,7 +110,7 @@ function PropertyPreviewModal({ property, onClose }) {
         {images.map((img, idx) => (
   <img
     key={img.id || idx}
-    src={img.image_url}
+    src={optimizeImage(img.image_url, 600)}
     alt={`${t("صورة")} ${idx + 1}`}
     className="w-40 h-28 rounded-2xl object-cover shrink-0 border"
     style={{ borderColor: COFFEE.line }}

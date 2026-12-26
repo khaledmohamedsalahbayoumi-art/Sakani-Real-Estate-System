@@ -14,6 +14,8 @@ class Property extends Model
     protected $fillable = [
         'title',
         'title_en',
+        'latitude',
+        'longitude',
         'description',
         'description_en',
         'price',

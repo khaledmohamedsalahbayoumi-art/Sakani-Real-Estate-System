@@ -47,6 +47,27 @@ const COFFEE = {
   line: "#E4E4E7",
 };
 
+
+/**
+ * Read "lat, lng" from typed coordinates or a pasted Google Maps link
+ * (…/@31.41,31.81,17z… or …?q=31.41,31.81). Returns null when not found.
+ * @param {string} text
+ * @returns {{ latitude: number, longitude: number } | null}
+ */
+function parseCoords(text) {
+  const m = String(text || "").match(/(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if (!m) return null;
+  const latitude = Number(m[1]);
+  const longitude = Number(m[2]);
+  if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  return { latitude, longitude };
+}
+
+/** Coordinates for the API: both null when the field is empty or unreadable. */
+function coordsPayload(text) {
+  return parseCoords(text) || { latitude: null, longitude: null };
+}
+
 const STEPS = [
   { id: 1, label: t("التصنيف") },
   { id: 2, label: t("البيانات") },
@@ -67,6 +88,7 @@ function PropertyForm({
     category: defaultCategoryId ? Number(defaultCategoryId) : "",
     section: "",
     location: "",
+    mapInput: "",
     title: "",
     description: "",
     title_en: "",
@@ -91,6 +113,10 @@ function PropertyForm({
         category: property.category_id || property.category?.id || "",
         section: property.property_type_id || property.propertyType?.id || "",
         location: property.location_id || property.location?.id || "",
+        mapInput:
+          property.latitude != null && property.longitude != null
+            ? `${property.latitude}, ${property.longitude}`
+            : "",
 
 
         title: property.title || "",
@@ -247,6 +273,7 @@ function PropertyForm({
         category_id: propertyData.category,
         property_type_id: propertyData.section,
         location_id: propertyData.location,
+        ...coordsPayload(propertyData.mapInput),
         area: propertyData.area,
         rooms: propertyData.rooms,
         bathrooms: propertyData.bathrooms,
@@ -395,7 +422,7 @@ function PropertyForm({
             </p>
           </div>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="w-10 h-10 rounded-full flex items-center justify-center transition hover:bg-white/10"
           >
@@ -418,7 +445,7 @@ function PropertyForm({
                       }`}
                       style={{
                         background: done || active ? COFFEE.gold : "white",
-                        color: done || active ? COFFEE.dark : COFFEE.stone,
+                        color: done || active ? COFFEE.onAccent : COFFEE.stone,
                         border: `2px solid ${done || active ? COFFEE.gold : COFFEE.line}`,
                       }}
                     >
@@ -474,7 +501,7 @@ function PropertyForm({
                         style={{
                           borderColor: selected ? COFFEE.gold : COFFEE.line,
                           background: selected ? "rgba(15,118,110,0.14)" : "white",
-                          color: selected ? COFFEE.dark : COFFEE.stone,
+                          color: selected ? COFFEE.onAccent : COFFEE.stone,
                           transform: selected ? "translateY(-2px)" : "none",
                         }}
                       >
@@ -501,7 +528,7 @@ function PropertyForm({
                           style={{
                             borderColor: selected ? COFFEE.gold : COFFEE.line,
                             background: selected ? COFFEE.gold : "white",
-                            color: selected ? COFFEE.dark : COFFEE.stone,
+                            color: selected ? COFFEE.onAccent : COFFEE.stone,
                           }}
                         >
                           {item.name}
@@ -528,7 +555,7 @@ function PropertyForm({
                         style={{
                           borderColor: selected ? COFFEE.gold : COFFEE.line,
                           background: selected ? COFFEE.gold : "white",
-                          color: selected ? COFFEE.dark : COFFEE.stone,
+                          color: selected ? COFFEE.onAccent : COFFEE.stone,
                         }}
                       >
                         {item.name}
@@ -536,6 +563,26 @@ function PropertyForm({
                     );
                   })}
                 </div>
+
+                <label htmlFor="mapInput" className={labelClass} style={{ color: COFFEE.dark }}>
+                  <MapPin size={16} /> {t("مكان العقار على الخريطة (اختياري)")}
+                </label>
+                <input
+                  id="mapInput"
+                  type="text"
+                  name="mapInput"
+                  dir="ltr"
+                  value={propertyData.mapInput}
+                  onChange={handleChange}
+                  placeholder="31.4165, 31.8133"
+                  className={inputClass}
+                  aria-describedby="mapInputHelp"
+                />
+                <p id="mapInputHelp" className="mt-2 text-xs text-zinc-500">
+                  {propertyData.mapInput && !parseCoords(propertyData.mapInput)
+                    ? t("مش قادرين نقرا الإحداثيات. الصق رابط جوجل ماب أو اكتبها كده: 31.41, 31.81")
+                    : t("الصق رابط المكان من جوجل ماب أو الإحداثيات، وهتظهر خريطة في صفحة العقار.")}
+                </p>
               </div>
             )}
 
@@ -668,7 +715,7 @@ function PropertyForm({
                           style={{
                             borderColor: selected ? COFFEE.gold : COFFEE.line,
                             background: selected ? COFFEE.gold : "white",
-                            color: selected ? COFFEE.dark : COFFEE.stone,
+                            color: selected ? COFFEE.onAccent : COFFEE.stone,
                           }}
                         >
                           {opt.label}
@@ -697,7 +744,7 @@ function PropertyForm({
                           style={{
                             borderColor: selected ? COFFEE.gold : COFFEE.line,
                             background: selected ? COFFEE.gold : "white",
-                            color: selected ? COFFEE.dark : COFFEE.stone,
+                            color: selected ? COFFEE.onAccent : COFFEE.stone,
                           }}
                         >
                           {opt.label}
@@ -728,7 +775,7 @@ function PropertyForm({
                           style={{
                             borderColor: selected ? COFFEE.gold : COFFEE.line,
                             background: selected ? COFFEE.gold : "white",
-                            color: selected ? COFFEE.dark : COFFEE.stone,
+                            color: selected ? COFFEE.onAccent : COFFEE.stone,
                           }}
                         >
                           {opt.label}

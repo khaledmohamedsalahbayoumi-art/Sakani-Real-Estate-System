@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { User, Mail, Lock, ImagePlus } from "lucide-react";
+import { useState } from "react";
+import { User, Lock } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import Swal from "sweetalert2";
 import { updateAdminCredentials } from "../../services/settingsService";
@@ -42,7 +42,9 @@ function AdminSettings() {
       const updated = { ...current, username: name };
       sessionStorage.setItem("admin", JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent("sakani:user-updated", { detail: updated }));
-    } catch {}
+    } catch {
+      // sessionStorage can be unavailable (private mode); the save itself already succeeded
+    }
 
     Swal.fire({
       icon: "success",

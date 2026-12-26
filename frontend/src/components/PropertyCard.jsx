@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Heart, Bed, Bath, Maximize, MapPin, PlayCircle } from "lucide-react";
+import { optimizeImage } from "../utils/helpers";
 import { locale, t, tl } from "../i18n";
 
 const STATUS_LABELS = {
@@ -23,7 +24,7 @@ function PropertyCard({ p, isFav, onToggleFav, onOpen }) {
 
   const mainImage =
     !imgError && p.images && p.images.length > 0
-      ? p.images[0].image_url || p.images[0].path
+      ? optimizeImage(p.images[0].image_url || p.images[0].path, 400)
       : null;
 
   const status = STATUS_LABELS[p.status] || STATUS_LABELS.available;

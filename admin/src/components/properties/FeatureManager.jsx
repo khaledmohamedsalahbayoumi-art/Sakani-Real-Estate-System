@@ -1,6 +1,6 @@
 import { X, Plus, Pencil, Trash2 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   getAmenities,
   createAmenity,
@@ -147,7 +147,7 @@ useEffect(() => {
             {t("إدارة المميزات")}
           </h2>
 
-          <button
+          <button aria-label={t("إغلاق")}
             onClick={onClose}
             className="text-white"
           >
