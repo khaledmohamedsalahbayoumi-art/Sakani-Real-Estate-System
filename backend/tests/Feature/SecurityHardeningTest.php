@@ -55,7 +55,9 @@ class SecurityHardeningTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors('password');
 
-        $this->postJson('/api/users', ['username' => 'long', 'password' => 'long-enough-1'])
+        $this->postJson('/api/users', [
+            'username' => 'long', 'password' => 'long-enough-1', 'current_password' => 'secret-pass-123',
+        ])
             ->assertSuccessful();
     }
 }

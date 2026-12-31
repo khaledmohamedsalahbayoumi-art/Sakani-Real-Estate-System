@@ -14,6 +14,7 @@ function AdminSettings() {
     }
   });
  
+  const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
@@ -32,6 +33,7 @@ function AdminSettings() {
   try {
     await updateAdminCredentials({
       username: name,
+      current_password: currentPassword,
       password,
       password_confirmation: confirmPassword,
     });
@@ -49,10 +51,11 @@ function AdminSettings() {
     Swal.fire({
       icon: "success",
       title: t("تم الحفظ"),
-      text: t("تم تحديث اسم المستخدم وكلمة المرور بنجاح."),
+      text: t("تم تحديث بيانات المستخدم بنجاح."),
       confirmButtonColor: COFFEE.gold,
     });
 
+    setCurrentPassword("");
     setPassword("");
     setConfirmPassword("");
   } catch (error) {
@@ -101,12 +104,30 @@ function AdminSettings() {
 
        
 
+        <div>
+          <label htmlFor="admin-current-password" className="flex items-center gap-2 mb-2 font-semibold">
+            <Lock size={18} />
+            {t("كلمة المرور الحالية")}
+          </label>
+
+          <input
+            id="admin-current-password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="********"
+            className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+          />
+        </div>
+
         <div className="grid md:grid-cols-2 gap-6">
 
           <div>
             <label className="flex items-center gap-2 mb-2 font-semibold">
               <Lock size={18} />
-              {t("كلمة المرور الجديدة")}
+              {t("كلمة المرور الجديدة (اتركها فارغة إذا لم ترد تغييرها)")}
             </label>
 
             <input

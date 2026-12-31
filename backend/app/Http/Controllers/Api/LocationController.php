@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Location;
+use App\Models\Property;
 use Illuminate\Http\Request;
 
 class LocationController extends Controller
@@ -68,6 +69,14 @@ class LocationController extends Controller
     public function destroy($id)
     {
         $location = Location::findOrFail($id);
+
+        // Deleting it would cascade to its properties and their reservations.
+        $count = Property::where('location_id', $location->id)->count();
+        if ($count > 0) {
+            return response()->json([
+                'message' => "لا يمكن حذف هذا المكان لأنه مرتبط بعدد {$count} عقارات. يرجى نقلها أو حذفها أولاً."
+            ], 422);
+        }
 
         $location->delete();
 

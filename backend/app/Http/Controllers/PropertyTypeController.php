@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Property;
 use App\Models\PropertyType;
 use Illuminate\Http\Request;
 
@@ -66,7 +67,17 @@ class PropertyTypeController extends Controller
 
     public function destroy($id)
     {
-        PropertyType::findOrFail($id)->delete();
+        $propertyType = PropertyType::findOrFail($id);
+
+        // Deleting it would cascade to its properties and their reservations.
+        $count = Property::where('property_type_id', $propertyType->id)->count();
+        if ($count > 0) {
+            return response()->json([
+                'message' => "لا يمكن حذف هذا النوع لأنه مرتبط بعدد {$count} عقارات. يرجى نقلها أو حذفها أولاً."
+            ], 422);
+        }
+
+        $propertyType->delete();
 
         return response()->json([
             'message' => 'Deleted successfully'

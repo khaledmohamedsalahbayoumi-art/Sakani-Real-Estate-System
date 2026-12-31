@@ -1,9 +1,9 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// Baseline security headers. In production set the same headers (plus a CSP)
-// on the web server / host that serves the built files.
+// Baseline security headers. In production set the same headers on the web
+// server / host that serves the built files.
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
@@ -11,11 +11,48 @@ const securityHeaders = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
-export default defineConfig({
+/**
+ * Content-Security-Policy written into the built index.html: only our own
+ * scripts run, and data can only be sent to the API. Build only, because the
+ * dev server relies on inline scripts.
+ */
+function contentSecurityPolicy(apiUrl) {
+  const api = new URL(apiUrl).origin;
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    `img-src 'self' data: blob: https: ${api}`,
+    `media-src 'self' blob: https: ${api}`,
+    `connect-src 'self' ${api}`,
+    "frame-src https://www.google.com https://maps.google.com",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join("; ");
+
+  return {
+    name: "content-security-policy",
+    apply: "build",
+    transformIndexHtml: () => [
+      {
+        tag: "meta",
+        attrs: { "http-equiv": "Content-Security-Policy", content: policy },
+        injectTo: "head-prepend",
+      },
+    ],
+  };
+}
+
+const DEFAULT_API_URL = "http://127.0.0.1:8000/api"; // same fallback as src/services/api.js
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
+    contentSecurityPolicy(loadEnv(mode, import.meta.dirname).VITE_API_URL || DEFAULT_API_URL),
   ],
   server: { headers: securityHeaders },
   preview: { headers: securityHeaders },
-});
+}));

@@ -482,6 +482,9 @@ const en = {
   "فشل تحميل إعدادات الموقع:": "Failed to load site settings:",
   "اسم الأدمن": "Admin name",
   "كلمة المرور الجديدة": "New password",
+  "كلمة المرور الحالية": "Current password",
+  "اكتب كلمة المرور الحالية لحسابك للتأكيد": "Enter your current password to confirm",
+  "كلمة مرور حسابك الحالي (للتأكيد) *": "Your own current password (to confirm) *",
   "حفظ بيانات الأدمن": "Save admin details",
   "تم تحديث اسم المستخدم وكلمة المرور بنجاح.": "Username and password updated.",
 

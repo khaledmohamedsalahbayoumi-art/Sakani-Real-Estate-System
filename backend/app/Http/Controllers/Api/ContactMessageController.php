@@ -49,7 +49,9 @@ class ContactMessageController extends Controller
     {
         $contact = ContactMessage::findOrFail($id);
 
-        $contact->update($request->all());
+        $contact->update($request->validate([
+            'status' => 'required|in:new,read,replied',
+        ]));
 
         return response()->json([
             'message' => 'Message updated successfully',

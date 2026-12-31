@@ -17,8 +17,8 @@ class PropertyImageController extends Controller
         $request->validate([
             'property_id' => 'required|exists:properties,id',
             'image' => 'nullable|image|max:10240',
-            'image_url' => 'nullable|string',
-            'image_public_id' => 'nullable|string',
+            'image_url' => 'required_without:image|nullable|url:https|max:255',
+            'image_public_id' => 'nullable|string|max:255',
         ]);
 
         if ($request->hasFile('image')) {
@@ -51,7 +51,11 @@ class PropertyImageController extends Controller
     {
         $image = PropertyImage::findOrFail($id);
 
-        $image->update($request->all());
+        $image->update($request->validate([
+            'property_id' => 'sometimes|required|exists:properties,id',
+            'image_url' => 'sometimes|required|url:https|max:255',
+            'image_public_id' => 'sometimes|required|string|max:255',
+        ]));
 
         return response()->json([
             'message' => 'Image updated successfully',

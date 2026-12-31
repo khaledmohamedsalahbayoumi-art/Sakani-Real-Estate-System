@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
     private const GUEST_API_PER_MINUTE = 120;
     private const ADMIN_API_PER_MINUTE = 600;
 
+    /** Requests that check the signed-in admin's password (stops guessing it). */
+    private const PASSWORD_CHECKS_PER_MINUTE = 10;
+
     /**
      * Register any application services.
      */
@@ -47,6 +50,12 @@ class AppServiceProvider extends ServiceProvider
                 ? Limit::perMinute(self::ADMIN_API_PER_MINUTE)->by('user:' . $user->id)
                 : Limit::perMinute(self::GUEST_API_PER_MINUTE)->by('ip:' . $request->ip());
         });
+
+        RateLimiter::for('password-check', fn (Request $request) => Limit::perMinute(self::PASSWORD_CHECKS_PER_MINUTE)
+            ->by('password-check:' . $request->user()->id)
+            ->response(fn () => response()->json([
+                'message' => 'محاولات كتير، حاول تاني بعد دقيقة.',
+            ], 429)));
 
         RateLimiter::for('public-forms', function (Request $request) {
             $tooMany = fn () => response()->json([

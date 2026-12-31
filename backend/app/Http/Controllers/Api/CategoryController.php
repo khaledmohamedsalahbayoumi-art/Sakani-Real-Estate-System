@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Property;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -112,6 +113,14 @@ class CategoryController extends Controller
         if ($category->properties_count > 0) {
             return response()->json([
                 'message' => "لا يمكن حذف هذا القسم لأنه يحتوي على {$category->properties_count} عقارات مرتبطة به. يرجى نقل أو حذف العقارات التابعة له أولاً."
+            ], 422);
+        }
+
+        // Its types are deleted with it, and they cascade to properties that may
+        // be filed under another category.
+        if (Property::whereHas('propertyType', fn ($query) => $query->where('category_id', $category->id))->exists()) {
+            return response()->json([
+                'message' => 'لا يمكن حذف هذا القسم لأن أنواع العقارات التابعة له مستخدمة في عقارات بأقسام أخرى. يرجى تعديلها أولاً.'
             ], 422);
         }
 

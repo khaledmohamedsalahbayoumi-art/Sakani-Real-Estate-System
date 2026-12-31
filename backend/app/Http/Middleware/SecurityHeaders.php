@@ -33,6 +33,12 @@ class SecurityHeaders
             $headers['Strict-Transport-Security'] = 'max-age=' . self::HSTS_MAX_AGE . '; includeSubDomains';
         }
 
+        // Signed-in responses hold customers' names and phones: keep them out of
+        // browser and proxy caches.
+        if ($request->bearerToken()) {
+            $response->headers->set('Cache-Control', 'no-store, private');
+        }
+
         foreach ($headers as $name => $value) {
             if (!$response->headers->has($name)) {
                 $response->headers->set($name, $value);

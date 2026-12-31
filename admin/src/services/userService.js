@@ -15,8 +15,10 @@ export const updateUser = async (id, userData) => {
   return response.data;
 };
 
-export const deleteUser = async (id) => {
-  const response = await api.delete(`/users/${id}`);
+export const deleteUser = async (id, currentPassword) => {
+  const response = await api.delete(`/users/${id}`, {
+    data: { current_password: currentPassword },
+  });
   return response.data;
 };
 

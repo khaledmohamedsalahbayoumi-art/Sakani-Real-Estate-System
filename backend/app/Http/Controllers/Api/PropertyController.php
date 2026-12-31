@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Property;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class PropertyController extends Controller
 {
@@ -74,7 +75,7 @@ class PropertyController extends Controller
             'description_en' => 'nullable|string',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'price' => 'required|numeric',
+            'price' => 'required|numeric|min:0',
             'property_type_id' => 'required|exists:property_types,id',
             'category_id' => 'required|exists:categories,id',
             'location_id' => 'required|exists:locations,id',
@@ -85,10 +86,12 @@ class PropertyController extends Controller
             'balconies' => 'nullable|integer',
             'finishing' => 'nullable|in:super_lux,lux,semi_finished,red_brick',
             'furnishing' => 'nullable|in:furnished,unfurnished',
-            'video_url' => 'nullable|string',
-            'video_public_id' => 'nullable|string',
+            'video_url' => 'nullable|url:https|max:255',
+            'video_public_id' => 'nullable|string|max:255',
             'status' => 'nullable|in:available,reserved,sold,rented',
             'featured' => 'boolean',
+            'amenities' => 'nullable|array',
+            'amenities.*' => 'integer|exists:amenities,id',
         ]);
 
         $property = Property::create([
@@ -142,7 +145,7 @@ class PropertyController extends Controller
             'description_en' => 'nullable|string',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
-            'price' => 'sometimes|required|numeric',
+            'price' => 'sometimes|required|numeric|min:0',
             'property_type_id' => 'sometimes|required|exists:property_types,id',
             'category_id' => 'sometimes|required|exists:categories,id',
             'location_id' => 'sometimes|required|exists:locations,id',
@@ -153,13 +156,15 @@ class PropertyController extends Controller
             'balconies' => 'nullable|integer',
             'finishing' => 'nullable|in:super_lux,lux,semi_finished,red_brick',
             'furnishing' => 'nullable|in:furnished,unfurnished',
-            'video_url' => 'nullable|string',
-            'video_public_id' => 'nullable|string',
+            'video_url' => 'nullable|url:https|max:255',
+            'video_public_id' => 'nullable|string|max:255',
             'status' => 'nullable|in:available,reserved,sold,rented',
             'featured' => 'boolean',
+            'amenities' => 'nullable|array',
+            'amenities.*' => 'integer|exists:amenities,id',
         ]);
 
-        $property->update($validated);
+        $property->update(Arr::except($validated, 'amenities'));
 
         if ($request->has('amenities')) {
             $property->amenities()->sync($request->amenities ?? []);

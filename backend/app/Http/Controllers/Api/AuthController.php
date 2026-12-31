@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\SecurityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -25,16 +26,16 @@ class AuthController extends Controller
 
         $keys = $this->throttleKeys($request);
 
-        if ($locked = $this->lockedResponse($keys, 429)) {
+        if ($locked = $this->lockedResponse($keys, 429) ?? $this->reserveAttempt($keys)) {
+            SecurityLog::record('login.locked');
+
             return $locked;
         }
 
         $user = User::where('username', $request->username)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            foreach ($keys as $key) {
-                RateLimiter::hit($key, self::LOCK_SECONDS);
-            }
+        if (!$this->passwordMatches($user, $request->password)) {
+            SecurityLog::record('login.failed', $user);
 
             return response()->json([
                 'message' => 'اسم المستخدم أو كلمة المرور غير صحيحة'
@@ -42,8 +43,10 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($keys['account']);
+        RateLimiter::decrement($keys['ip'], self::LOCK_SECONDS);
 
         $token = $user->createToken('admin-token')->plainTextToken;
+        SecurityLog::record('login.success', $user);
 
         return response()->json([
             'message' => 'تم تسجيل الدخول بنجاح',
@@ -54,6 +57,35 @@ class AuthController extends Controller
                 'role' => $user->role,
             ]
         ]);
+    }
+
+    /**
+     * Counts the attempt before the slow password check, so a burst of parallel
+     * guesses cannot all slip in under the limit. A successful login undoes it.
+     */
+    private function reserveAttempt(array $keys)
+    {
+        $accountAttempts = RateLimiter::hit($keys['account'], self::LOCK_SECONDS);
+        $ipAttempts = RateLimiter::hit($keys['ip'], self::LOCK_SECONDS);
+
+        return $accountAttempts > self::MAX_ATTEMPTS_PER_ACCOUNT || $ipAttempts > self::MAX_ATTEMPTS_PER_IP
+            ? $this->lockedResponse($keys, 429)
+            : null;
+    }
+
+    /**
+     * Hashes even when the user does not exist, so the response time does not
+     * reveal which usernames are real.
+     */
+    private function passwordMatches(?User $user, string $password): bool
+    {
+        if (!$user) {
+            Hash::make($password);
+
+            return false;
+        }
+
+        return Hash::check($password, $user->password);
     }
 
     public function loginStatus(Request $request)
@@ -116,19 +148,24 @@ class AuthController extends Controller
 public function updateCredentials(Request $request)
 {
     $validated = $request->validate([
+        'current_password' => 'required|string|current_password:sanctum',
         'username' => 'required|string|max:255|unique:users,username,' . $request->user()->id,
-        'password' => 'required|string|min:10|confirmed',
-    ]);
+        'password' => 'nullable|string|min:10|max:255|confirmed',
+    ], self::CURRENT_PASSWORD_MESSAGES);
 
     $user = $request->user();
 
-    $user->update([
-        'username' => $validated['username'],
-        'password' => Hash::make($validated['password']),
-    ]);
+    $passwordChanged = !empty($validated['password']);
 
-    // Sign out every other session that used the old credentials.
-    $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
+    $user->update(['username' => $validated['username']]
+        + ($passwordChanged ? ['password' => Hash::make($validated['password'])] : []));
+
+    if ($passwordChanged) {
+        // Sign out every other session that used the old password.
+        $user->tokens()->where('id', '!=', $user->currentAccessToken()->id)->delete();
+    }
+
+    SecurityLog::record('credentials.changed', $user, ['password_changed' => $passwordChanged]);
 
     return response()->json([
         'message' => 'تم تحديث بيانات تسجيل الدخول بنجاح.',

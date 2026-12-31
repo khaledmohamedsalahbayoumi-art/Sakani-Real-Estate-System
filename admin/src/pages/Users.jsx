@@ -35,6 +35,7 @@ function Users() {
     username: "",
     password: "",
     confirmPassword: "",
+    currentPassword: "",
     role: "admin",
   });
   const [submitting, setSubmitting] = useState(false);
@@ -78,6 +79,7 @@ function Users() {
       username: "",
       password: "",
       confirmPassword: "",
+      currentPassword: "",
       role: "admin",
     });
     setFormError("");
@@ -91,6 +93,7 @@ function Users() {
       username: user.username,
       password: "",
       confirmPassword: "",
+      currentPassword: "",
       role: user.role || "admin",
     });
     setFormError("");
@@ -129,6 +132,7 @@ function Users() {
         const payload = {
           username: formData.username.trim(),
           role: formData.role,
+          current_password: formData.currentPassword,
         };
         if (formData.password) {
           payload.password = formData.password;
@@ -158,6 +162,7 @@ function Users() {
           username: formData.username.trim(),
           password: formData.password,
           role: formData.role,
+          current_password: formData.currentPassword,
         });
 
         Swal.fire({
@@ -198,6 +203,11 @@ function Users() {
       title: t("هل أنت متأكد؟"),
       text: t("سيتم حذف المستخدم \"{name}\" نهائياً ولن يتمكن من الدخول مجدداً!", { name: user.username }),
       icon: "warning",
+      input: "password",
+      inputLabel: t("كلمة مرور حسابك الحالي (للتأكيد) *"),
+      inputAttributes: { autocomplete: "current-password" },
+      inputValidator: (value) =>
+        value ? undefined : t("اكتب كلمة المرور الحالية لحسابك للتأكيد"),
       showCancelButton: true,
       confirmButtonColor: "#d33",
       cancelButtonColor: "#3085d6",
@@ -207,7 +217,7 @@ function Users() {
 
     if (result.isConfirmed) {
       try {
-        await deleteUser(user.id);
+        await deleteUser(user.id, result.value);
         Swal.fire({
           icon: "success",
           title: t("تم الحذف"),
@@ -495,6 +505,7 @@ function Users() {
                 </label>
                 <select
                   value={formData.role}
+                  disabled={!!editingUser && currentUser?.id === editingUser.id}
                   onChange={(e) =>
                     setFormData({ ...formData, role: e.target.value })
                   }
@@ -557,6 +568,31 @@ function Users() {
                   </div>
                 </div>
               )}
+
+              {/* تأكيد هوية الأدمن الحالي */}
+              <div>
+                <label htmlFor="current-password" className="block text-xs font-bold text-zinc-700 mb-1.5">
+                  {t("كلمة مرور حسابك الحالي (للتأكيد) *")}
+                </label>
+                <div className="relative">
+                  <input
+                    id="current-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={formData.currentPassword}
+                    onChange={(e) =>
+                      setFormData({ ...formData, currentPassword: e.target.value })
+                    }
+                    placeholder="******"
+                    className="w-full border border-zinc-200 rounded-xl ps-10 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
+                  />
+                  <Lock
+                    size={16}
+                    className="absolute start-3.5 top-3.5 text-zinc-500"
+                  />
+                </div>
+              </div>
 
               {/* الأزرار */}
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-100">

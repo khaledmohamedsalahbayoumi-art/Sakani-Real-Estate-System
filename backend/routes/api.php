@@ -63,7 +63,11 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::apiResource('amenities', AmenityController::class)->except(['index']);
     Route::apiResource('property-types', PropertyTypeController::class)->except(['index']);
     Route::apiResource('settings', SettingController::class)->except(['index']);
-    Route::apiResource('users', UserController::class);
+    Route::apiResource('users', UserController::class)->only(['index', 'show']);
+    Route::middleware('throttle:password-check')->group(function () {
+        Route::apiResource('users', UserController::class)->only(['store', 'update', 'destroy']);
+        Route::put('/admin/credentials', [AuthController::class, 'updateCredentials']);
+    });
 
     Route::post('/properties', [PropertyController::class, 'store']);
     Route::put('/properties/{property}', [PropertyController::class, 'update']);
@@ -77,6 +81,5 @@ Route::middleware(['auth:sanctum', 'admin'])->group(function () {
     Route::get('/notifications', [DashboardController::class, 'notifications']);
     Route::get('/statistics', [StatisticsController::class, 'index']);
     Route::post('/cloudinary/signature', [CloudinaryController::class, 'signature']);
-    Route::put('/admin/credentials', [AuthController::class, 'updateCredentials']);
     Route::put('/site-texts', [SiteTextController::class, 'update']);
 });

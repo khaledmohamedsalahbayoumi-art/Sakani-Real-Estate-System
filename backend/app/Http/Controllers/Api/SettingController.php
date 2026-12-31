@@ -21,7 +21,7 @@ class SettingController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'site_name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
             'email' => 'required|email',
@@ -32,7 +32,7 @@ class SettingController extends Controller
             'about' => 'nullable|string',
         ], self::LINK_MESSAGES);
 
-        $setting = Setting::create($request->all());
+        $setting = Setting::create($validated);
 
         return response()->json([
             'message' => 'Settings saved successfully',

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Support\SecurityLog;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Hash;
  */
 class ResetAdminPassword extends Command
 {
-    private const MIN_LENGTH = 8;
+    private const MIN_LENGTH = 10;
 
     protected $signature = 'admin:reset-password {username? : The username to reset}';
 
@@ -51,6 +52,7 @@ class ResetAdminPassword extends Command
 
         $user->update(['password' => Hash::make($password)]);
         $user->tokens()->delete();
+        SecurityLog::record('password.reset_cli', $user);
 
         $this->info("Password for \"{$user->username}\" was reset. All existing sessions were signed out.");
 
