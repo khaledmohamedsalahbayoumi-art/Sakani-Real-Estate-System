@@ -56,7 +56,7 @@ const en = {
   "كل المناطق": "All areas",
   "أماكن أخرى": "Other areas",
   "رجوع لكل الأماكن": "Back to all areas",
-  "المنطقة": "Area",
+  "المنطقة": "Location",
   "غير محدد": "Not specified",
 
   // ── Property attributes ────────────────────────────────────────
@@ -71,7 +71,7 @@ const en = {
   "مفروش": "Furnished",
   "مفروشة": "Furnished",
   "غير مفروش": "Unfurnished",
-  "على البلاط": "Unfinished floor",
+  "على البلاط": "Unfurnished",
   "التشطيب": "Finishing",
   "نوع التشطيب": "Finishing type",
   "الفرش": "Furnishing",
@@ -207,6 +207,7 @@ const en = {
   "الاسم بالكامل": "Full name",
   "اكتب اسمك بالكامل": "Enter your full name",
   "رقم الهاتف": "Phone number",
+  "عدد الطلبات كتير، حاول تاني بعد شوية.": "Too many requests, please try again shortly",
   "رقم الموبايل لازم يكون 11 رقم": "The mobile number must be 11 digits",
   "الميزانية": "Budget",
   "ملاحظات": "Notes",

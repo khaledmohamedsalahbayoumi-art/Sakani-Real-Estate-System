@@ -245,7 +245,7 @@ function PropertyDetails({ favorites, onToggleFav }) {
               <Fact icon={Sun} label={t("البلكونات")} value={property.balconies} />
               <Fact icon={Sparkles} label={t("التشطيب")} value={FINISHING_LABELS[property.finishing]} />
               <Fact icon={Sofa} label={t("الفرش")} value={FURNISHING_LABELS[property.furnishing]} />
-              {isRent && <Fact icon={Clock} label={t("مدة الإيجار")} value={property.rent_duration} />}
+              {isRent && <Fact icon={Clock} label={t("مدة الإيجار")} value={property.rent_duration && t(property.rent_duration)} />}
             </div>
 
             {tl(property, "description") && (

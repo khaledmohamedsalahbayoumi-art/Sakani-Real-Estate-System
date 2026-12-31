@@ -46,10 +46,10 @@ function ReservationModal({ open, property, onClose }) {
       setSuccess(true);
     } catch (err) {
       console.error(err);
-      // 429 carries a ready Arabic message ("too many requests, try later").
       setError(
-        (err.response?.status === 429 && err.response.data?.message) ||
-          t("تعذر إرسال الطلب، حاول مرة أخرى.")
+        err.response?.status === 429
+          ? t("عدد الطلبات كتير، حاول تاني بعد شوية.")
+          : t("تعذر إرسال الطلب، حاول مرة أخرى.")
       );
     } finally {
       setLoading(false);

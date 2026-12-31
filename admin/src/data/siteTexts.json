@@ -682,6 +682,10 @@
         ]
       },
       {
+        "key": "عدد الطلبات كتير، حاول تاني بعد شوية.",
+        "en": "Too many requests, please try again shortly"
+      },
+      {
         "key": "تعذر إرسال الطلب، حاول مرة أخرى.",
         "en": "Couldn't send the request, please try again.",
         "alsoIn": [
@@ -830,7 +834,7 @@
       },
       {
         "key": "المنطقة",
-        "en": "Area"
+        "en": "Location"
       },
       {
         "key": "مثال: الحي الأول",
@@ -853,7 +857,7 @@
       },
       {
         "key": "على البلاط",
-        "en": "Unfinished floor",
+        "en": "Unfurnished",
         "alsoIn": [
           "general"
         ]

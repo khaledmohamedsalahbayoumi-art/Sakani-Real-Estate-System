@@ -213,7 +213,9 @@
 /* kept as no-ops: staggered hero pieces would animate several elements at once */
 .animate-heroFade-1, .animate-heroFade-2, .animate-heroFade-3 { animation: none; }
 
-.animate-pageIn { animation: enterUp 500ms var(--ease) both; }
+/* "backwards", not "both": a transform left on the page wrapper would make every
+   fixed popup inside it follow the page height instead of the screen. */
+.animate-pageIn { animation: enterUp 500ms var(--ease) backwards; }
 .animate-cardIn { animation: enterUp 500ms var(--ease) both; }
 
 /* user-triggered feedback (modals, drawer, toasts) */

@@ -1,4 +1,3 @@
-import RequestModal from "../components/RequestModal";
 import RentRequestForm from "../components/RentRequestForm";
 import BuyRequestForm from "../components/BuyRequestForm";
 
@@ -93,18 +92,13 @@ const options = [
           })}
         </ul>
       </div>
-      <RequestModal
-  open={openModal}
-  onClose={() => setOpenModal(false)}
->
- {requestType === "rent" && (
-  <RentRequestForm onClose={() => setOpenModal(false)} />
-)}
+      {openModal && requestType === "rent" && (
+        <RentRequestForm onClose={() => setOpenModal(false)} />
+      )}
 
-{requestType === "buy" && (
-  <BuyRequestForm onClose={() => setOpenModal(false)} />
-)}
-</RequestModal>
+      {openModal && requestType === "buy" && (
+        <BuyRequestForm onClose={() => setOpenModal(false)} />
+      )}
     </div>
   );
 }

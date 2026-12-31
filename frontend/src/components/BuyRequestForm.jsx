@@ -112,6 +112,8 @@ onClose();
 
     return (
       <div
+        role="dialog"
+        aria-modal="true"
         className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fadeIn"
         style={{ backgroundColor: "rgba(23,25,28,0.55)", backdropFilter: "blur(4px)" }}
       >
