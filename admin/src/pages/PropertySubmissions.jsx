@@ -115,7 +115,7 @@ function PropertySubmissions() {
       </div>
 
       <div className="bg-white rounded-3xl shadow-sm border border-zinc-200 overflow-x-auto">
-        <table className="w-full min-w-[1000px]">
+        <table className="stack-table w-full min-w-[1000px]">
           <thead className="bg-zinc-100">
             <tr>
               {HEADINGS.map((heading) => (
@@ -133,21 +133,21 @@ function PropertySubmissions() {
             )}
             {visible.map((item) => (
               <tr key={item.id} className="border-t border-zinc-100 hover:bg-zinc-50">
-                <td className="px-4 py-4 font-bold">{item.name}</td>
-                <td className="px-4 py-4">{item.phone}</td>
-                <td className="px-4 py-4">
+                <td data-label={HEADINGS[0]} className="px-4 py-4 font-bold">{item.name}</td>
+                <td data-label={HEADINGS[1]} className="px-4 py-4">{item.phone}</td>
+                <td data-label={HEADINGS[2]} className="px-4 py-4">
                   {item.property_type?.name} · {item.listing_type === "rent" ? t("إيجار") : t("بيع")}
                   <span className="block text-sm text-zinc-500">{item.location?.name}</span>
                 </td>
-                <td className="px-4 py-4 whitespace-nowrap">{fmtPrice(item.price)}</td>
-                <td className="px-4 py-4">{item.images_count}</td>
-                <td className="px-4 py-4">
+                <td data-label={HEADINGS[3]} className="px-4 py-4 whitespace-nowrap">{fmtPrice(item.price)}</td>
+                <td data-label={HEADINGS[4]} className="px-4 py-4">{item.images_count}</td>
+                <td data-label={HEADINGS[5]} className="px-4 py-4">
                   <span className={`px-3 py-1.5 rounded-full text-sm font-bold whitespace-nowrap ${STATUSES[item.status]?.className}`}>
                     {STATUSES[item.status]?.label}
                   </span>
                 </td>
-                <td className="px-4 py-4">{new Date(item.created_at).toLocaleDateString(locale)}</td>
-                <td className="px-4 py-4">
+                <td data-label={HEADINGS[6]} className="px-4 py-4">{new Date(item.created_at).toLocaleDateString(locale)}</td>
+                <td data-label={HEADINGS[7]} className="px-4 py-4">
                   <div className="flex gap-2">
                     <button
                       type="button"

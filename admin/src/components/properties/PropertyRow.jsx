@@ -13,7 +13,7 @@ function PropertyRow({
 }) {
   return (
     <tr className="border-t border-zinc-100 hover:bg-zinc-50 transition">
-      <td className="px-4 py-4">
+      <td data-label={t("الصورة")} className="px-4 py-4">
 {property.images?.length ? (
   <img
     src={optimizeImage(property.images[0].image_url, 80)}
@@ -27,31 +27,31 @@ function PropertyRow({
 )}
       </td>
 
-      <td className="px-4 py-4 font-bold text-zinc-800 truncate" title={property.title}>
+      <td data-label={t("اسم العقار")} className="px-4 py-4 font-bold text-zinc-800 truncate" title={property.title}>
         {property.title}
         <span className="block text-xs font-bold text-teal-800" dir="ltr">{property.code}</span>
       </td>
 
-      <td className="px-4 py-4 whitespace-nowrap">
+      <td data-label={t("النوع")} className="px-4 py-4 whitespace-nowrap">
         {property.category?.name}
       </td>
 
-      <td className="px-4 py-4 truncate" title={property.location?.name}>
+      <td data-label={t("المكان")} className="px-4 py-4 truncate" title={property.location?.name}>
         {property.location?.name}
       </td>
 
-      <td className="px-4 py-4 whitespace-nowrap font-semibold">
+      <td data-label={t("السعر")} className="px-4 py-4 whitespace-nowrap font-semibold">
         {property.price?.toLocaleString()} {t("ج.م")}
       </td>
 
-      <td className="px-4 py-4">
+      <td data-label={t("الحالة")} className="px-4 py-4">
         <PropertyStatus
           value={property.status}
           onChange={onStatusChange && ((status) => onStatusChange(property.id, status))}
         />
       </td>
 
-      <td className="px-4 py-4">
+      <td data-label={t("الإجراءات")} className="px-4 py-4">
         <div className="flex justify-center gap-1.5">
           <button
             onClick={() => onPreview(property)}

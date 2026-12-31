@@ -7,7 +7,7 @@ function CategoryTable({ categories = [], onManage, onEdit, onDelete }) {
       className="bg-white rounded-3xl shadow-sm border border-zinc-200 overflow-hidden"
     >
       <div className="overflow-x-auto">
-        <table className="w-full text-base">
+        <table className="stack-table w-full text-base">
           <thead className="bg-zinc-100/80">
             <tr>
               <th className="px-6 py-5 text-start font-bold text-zinc-700">

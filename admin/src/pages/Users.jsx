@@ -328,7 +328,7 @@ function Users() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-start border-collapse">
+            <table className="stack-table w-full text-start border-collapse">
               <thead>
                 <tr className="bg-zinc-50/80 text-zinc-600 text-xs font-extrabold border-b border-zinc-200">
                   <th className="py-4 px-6">{t("المستخدم")}</th>
@@ -349,7 +349,7 @@ function Users() {
                       }`}
                     >
                       {/* المستخدم */}
-                      <td className="py-4 px-6">
+                      <td data-label={t("المستخدم")} className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <div
                             className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-zinc-700 bg-zinc-100 border border-zinc-200 uppercase"
@@ -379,7 +379,7 @@ function Users() {
                       </td>
 
                       {/* الصلاحية */}
-                      <td className="py-4 px-6">
+                      <td data-label={t("الصلاحية")} className="py-4 px-6">
                         {getRoleBadge(user.role)}
                         {user.role === "moderator" && (
                           <span className="block mt-1 text-[11px] text-zinc-500">
@@ -389,7 +389,7 @@ function Users() {
                       </td>
 
                       {/* تاريخ الإنشاء */}
-                      <td className="py-4 px-6 text-zinc-500 text-xs">
+                      <td data-label={t("تاريخ الإنشاء")} className="py-4 px-6 text-zinc-500 text-xs">
                         <div className="flex items-center gap-1.5 font-medium">
                           <Calendar size={14} className="text-zinc-500" />
                           <span>
@@ -405,7 +405,7 @@ function Users() {
                       </td>
 
                       {/* الإجراءات */}
-                      <td className="py-4 px-6 text-center">
+                      <td data-label={t("الإجراءات")} className="py-4 px-6 text-center">
                         <div className="flex items-center justify-center gap-2">
                           {/* زر تعديل */}
                           <button

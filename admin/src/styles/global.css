@@ -193,3 +193,60 @@ button:active { transform: scale(0.96); }
 
 @keyframes scrollDot { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(10px); } }
 .animate-scrollDot { animation: scrollDot 1.4s ease-in-out infinite; }
+/*
+ * On phones each row of a .stack-table becomes a card, with the column name
+ * (data-label) beside its value. From 768px up it stays an ordinary table.
+ */
+@media (max-width: 767px) {
+  /* iPhones zoom the page in when a field's text is smaller than 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .stack-table thead,
+  .stack-table colgroup {
+    display: none;
+  }
+
+  .stack-table tr {
+    padding: 14px 16px;
+  }
+
+  .stack-table td:not([data-label]) {
+    display: block;
+  }
+
+  .stack-table td[data-label] {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    padding: 6px 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #71717a;
+  }
+
+  .stack-table td[data-label] > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

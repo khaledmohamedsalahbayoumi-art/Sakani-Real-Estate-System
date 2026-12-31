@@ -109,7 +109,7 @@ function ContactMessages() {
 
       {/* Table */}
       <div className="bg-white rounded-2xl shadow overflow-hidden">
-        <table className="w-full">
+        <table className="stack-table w-full">
           <thead
             style={{
               background: COFFEE.dark,
@@ -141,10 +141,10 @@ function ContactMessages() {
             ) : (
               messages.map((item) => (
                 <tr key={item.id} className="text-center border-b">
-                  <td className="py-5">{item.name}</td>
-                  <td>{item.email || "-"}</td>
-                  <td>{item.phone}</td>
-                  <td>
+                  <td data-label={t("الاسم")} className="py-5">{item.name}</td>
+                  <td data-label={t("البريد الإلكتروني")}>{item.email || "-"}</td>
+                  <td data-label={t("رقم الهاتف")}>{item.phone}</td>
+                  <td data-label={t("الحالة")}>
                     <span
                       className="px-3 py-1 rounded-full text-sm"
                       style={{
@@ -169,10 +169,10 @@ function ContactMessages() {
                         : t("تم الرد")}
                     </span>
                   </td>
-                  <td>
+                  <td data-label={t("التاريخ")}>
                     {new Date(item.created_at).toLocaleDateString(locale)}
                   </td>
-                  <td>
+                  <td data-label={t("الإجراءات")}>
                     <div className="flex items-center justify-center gap-2">
                       <button
                         onClick={() => openMessage(item)}

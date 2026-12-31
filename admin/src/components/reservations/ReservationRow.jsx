@@ -23,7 +23,7 @@ const propertyName =
     <tr className="border-t border-zinc-100 hover:bg-zinc-50 transition">
 
       {/* صورة العقار */}
-      <td className="px-4 py-4">
+      <td data-label={t("الصورة")} className="px-4 py-4">
         <img
          src={image}
         alt={propertyName}
@@ -32,7 +32,7 @@ const propertyName =
       </td>
 
       {/* اسم العقار */}
-      <td className="px-4 py-4 font-bold text-zinc-800">
+      <td data-label={t("العقار")} className="px-4 py-4 font-bold text-zinc-800">
         {propertyName}
         {reservation.property?.code && (
           <span className="block text-xs font-bold text-teal-800" dir="ltr">{reservation.property.code}</span>
@@ -40,22 +40,22 @@ const propertyName =
       </td>
 
       {/* اسم العميل */}
-      <td className="px-4 py-4">
+      <td data-label={t("العميل")} className="px-4 py-4">
         {reservation.name}
       </td>
 
       {/* الهاتف */}
-      <td className="px-4 py-4">
+      <td data-label={t("الهاتف")} className="px-4 py-4">
         {reservation.phone}
       </td>
 
       {/* الحالة */}
-      <td className="px-4 py-4">
+      <td data-label={t("الحالة")} className="px-4 py-4">
         <StageBadge status={reservation.status} />
       </td>
 
       {/* تاريخ الطلب */}
-      <td className="px-4 py-4">
+      <td data-label={t("تاريخ الطلب")} className="px-4 py-4">
         {new Date(reservation.created_at).toLocaleDateString(locale)}
         {reservation.viewing_at && (
           <span className="block mt-1 text-xs font-bold text-purple-800">
@@ -65,16 +65,18 @@ const propertyName =
       </td>
 
       {/* المسؤول والمتابعة */}
-      <td className="px-4 py-4">
+      <td data-label={t("المسؤول")} className="px-4 py-4">
         <LeadOwnerCell lead={reservation} />
       </td>
 
       {/* الإجراءات */}
-      <td className="px-4 py-4">
+      <td data-label={t("الإجراءات")} className="px-4 py-4">
         <div className="flex justify-center gap-2">
 
           <button
             onClick={() => onView(reservation)}
+            aria-label={t("عرض")}
+            title={t("عرض")}
             className="w-10 h-10 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition"
           >
             <Eye
@@ -85,6 +87,8 @@ const propertyName =
 
           {onDelete && <button
             onClick={() => onDelete(reservation.id)}
+            aria-label={t("حذف")}
+            title={t("حذف")}
             className="w-10 h-10 rounded-lg hover:bg-red-50 flex items-center justify-center transition"
           >
             <Trash2

@@ -8,7 +8,7 @@ function CategoryRow({ category, onManage, onEdit, onDelete }) {
   return (
     <tr className="border-t border-zinc-100 hover:bg-zinc-50/80 transition-colors">
       {/* اسم القسم */}
-      <td className="px-6 py-5 font-bold text-zinc-800">
+      <td data-label={t("اسم القسم")} className="px-6 py-5 font-bold text-zinc-800">
         <div className="flex items-center gap-3">
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center text-teal-800"
@@ -24,14 +24,14 @@ function CategoryRow({ category, onManage, onEdit, onDelete }) {
       </td>
 
       {/* الرابط اللطيف Slug */}
-      <td className="px-6 py-5 text-center font-mono text-sm text-zinc-500">
+      <td data-label={t("الرابط اللطيف (Slug)")} className="px-6 py-5 text-center font-mono text-sm text-zinc-500">
         <span className="bg-zinc-100 px-3 py-1 rounded-lg text-zinc-600 font-medium text-xs">
           {category.slug || "—"}
         </span>
       </td>
 
       {/* عدد العقارات */}
-      <td className="px-6 py-5 text-center">
+      <td data-label={t("عدد العقارات")} className="px-6 py-5 text-center">
         <span
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold text-xs"
           style={{
@@ -45,7 +45,7 @@ function CategoryRow({ category, onManage, onEdit, onDelete }) {
       </td>
 
       {/* الإجراءات */}
-      <td className="px-6 py-5">
+      <td data-label={t("الإجراءات")} className="px-6 py-5">
         <div className="flex justify-center items-center gap-2">
           {/* إدارة وعرض عقارات القسم */}
           <button

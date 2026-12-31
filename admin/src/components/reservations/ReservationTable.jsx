@@ -11,7 +11,7 @@ function ReservationTable({
       className="bg-white rounded-3xl shadow-sm border border-zinc-200 overflow-hidden"
     >
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1200px] text-base table-fixed">
+        <table className="stack-table w-full min-w-[1200px] text-base table-fixed">
 
           <colgroup>
             <col className="w-[110px]" />

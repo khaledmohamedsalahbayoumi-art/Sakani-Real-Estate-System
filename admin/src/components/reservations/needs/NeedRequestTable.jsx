@@ -12,7 +12,7 @@ function NeedRequestTable({
     >
       <div className="overflow-x-auto">
 
-        <table className="w-full min-w-[1200px] text-base table-fixed">
+        <table className="stack-table w-full min-w-[1200px] text-base table-fixed">
 
           <colgroup>
             <col className="w-[170px]" />

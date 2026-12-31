@@ -552,7 +552,7 @@ function PropertyForm({
                         className="rounded-2xl p-5 text-center font-bold transition-all duration-200 border-2"
                         style={{
                           borderColor: selected ? COFFEE.gold : COFFEE.line,
-                          background: selected ? "rgba(15,118,110,0.14)" : "white",
+                          background: selected ? COFFEE.gold : "white",
                           color: selected ? COFFEE.onAccent : COFFEE.stone,
                           transform: selected ? "translateY(-2px)" : "none",
                         }}

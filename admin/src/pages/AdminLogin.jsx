@@ -207,7 +207,7 @@ sessionStorage.setItem("admin", JSON.stringify(response.user));
           <h1 className="text-4xl font-extrabold text-center mb-3" style={{ color: COFFEE.dark }}>
             {t("دخول لوحة التحكم")}
           </h1>
-          <p className="text-lg text-zinc-500 text-center">
+          <p className="text-lg text-zinc-500 text-center mb-8">
             {t("هذه اللوحة مخصصة لإدارة الشركة فقط")}
           </p>
         </div>
@@ -286,7 +286,7 @@ sessionStorage.setItem("admin", JSON.stringify(response.user));
           <button
   type="submit"
   disabled={lockTime > 0}
-  className="w-full py-5 rounded-xl font-bold text-xl transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+  className="w-full mt-8 py-5 rounded-xl font-bold text-xl transition-all duration-300 hover:scale-[1.02] active:scale-95 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
   style={{ backgroundColor: COFFEE.gold, color: COFFEE.onAccent }}
 >
   {lockTime > 0
