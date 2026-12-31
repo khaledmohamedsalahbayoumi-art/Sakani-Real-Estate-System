@@ -39,7 +39,27 @@ function optimizeImage(url, width) {
   return url;
 }
 
+const PHONE_LENGTH = 11;
+
+/**
+ * Clean what a visitor types in a mobile field: digits only (Arabic digits
+ * become 0-9), "+20 1..." becomes "01...", and never more than 11 digits.
+ * @param {string} raw
+ * @returns {string}
+ */
+function toPhoneInput(raw) {
+  return String(raw || "")
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/\D/g, "")
+    .replace(/^(00)?200?(?=1)/, "0")
+    .slice(0, PHONE_LENGTH);
+}
+
+const isValidPhone = (phone) => phone.length === PHONE_LENGTH;
+
 export {
+  toPhoneInput,
+  isValidPhone,
   optimizeImage,
   SAMPLE_IMG,
   fmtPrice,

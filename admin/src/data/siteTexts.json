@@ -471,10 +471,7 @@
       },
       {
         "key": "ج.م",
-        "en": "EGP",
-        "alsoIn": [
-          "reservation"
-        ]
+        "en": "EGP"
       },
       {
         "key": "المفضلة (",
@@ -677,6 +674,21 @@
     "title": "نافذة الحجز",
     "items": [
       {
+        "key": "رقم الموبايل لازم يكون 11 رقم",
+        "en": "The mobile number must be 11 digits",
+        "alsoIn": [
+          "need",
+          "contact"
+        ]
+      },
+      {
+        "key": "تعذر إرسال الطلب، حاول مرة أخرى.",
+        "en": "Couldn't send the request, please try again.",
+        "alsoIn": [
+          "need"
+        ]
+      },
+      {
         "key": "تم إرسال طلبك بنجاح",
         "en": "Your request was sent successfully"
       },
@@ -873,10 +885,6 @@
       {
         "key": "إرسال الطلب",
         "en": "Send request"
-      },
-      {
-        "key": "تعذر إرسال الطلب، حاول مرة أخرى.",
-        "en": "Couldn't send the request, please try again."
       },
       {
         "key": "طلب شراء",

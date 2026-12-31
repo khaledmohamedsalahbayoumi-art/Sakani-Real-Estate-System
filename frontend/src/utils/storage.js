@@ -15,11 +15,13 @@ async function saveToStorage(list) {
   }
 }
 
-/* المفضلة (خاصة بكل مستخدم) */
+/* المفضلة (محفوظة في متصفح الزائر) */
+const FAVORITES_KEY = "sakani:favorites";
+
 async function loadFavorites() {
   try {
-    const res = await window.storage.get("favorites", false);
-    if (res && res.value) return JSON.parse(res.value);
+    const saved = localStorage.getItem(FAVORITES_KEY);
+    if (saved) return JSON.parse(saved);
   } catch {
     /* not found or first run */
   }
@@ -27,7 +29,7 @@ async function loadFavorites() {
 }
 async function saveFavorites(list) {
   try {
-    await window.storage.set("favorites", JSON.stringify(list), false);
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
   } catch (e) {
     console.error("favorites save failed", e);
   }

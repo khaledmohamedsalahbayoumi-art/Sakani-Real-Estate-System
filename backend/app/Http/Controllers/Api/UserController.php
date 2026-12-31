@@ -31,13 +31,13 @@ class UserController extends Controller
         $validated = $request->validate([
             'current_password' => 'required|string|current_password:sanctum',
             'username' => 'required|string|max:255|unique:users,username',
-            'password' => 'required|string|min:10|max:255',
+            'password' => 'required|string|min:' . User::MIN_PASSWORD_LENGTH . '|max:255',
             'role'     => 'nullable|string|in:admin,moderator',
         ], self::CURRENT_PASSWORD_MESSAGES + [
             'username.required' => 'اسم المستخدم مطلوب',
             'username.unique'   => 'اسم المستخدم مسجل مسبقاً، يرجى اختيار اسم آخر',
             'password.required' => 'كلمة المرور مطلوبة',
-            'password.min'      => 'يجب ألا تقل كلمة المرور عن 10 أحرف',
+            'password.min'      => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
         ]);
 
         $user = User::create([
@@ -79,12 +79,12 @@ class UserController extends Controller
         $validated = $request->validate([
             'current_password' => 'required|string|current_password:sanctum',
             'username' => 'required|string|max:255|unique:users,username,' . $user->id,
-            'password' => 'nullable|string|min:10|max:255',
+            'password' => 'nullable|string|min:' . User::MIN_PASSWORD_LENGTH . '|max:255',
             'role'     => 'nullable|string|in:admin,moderator',
         ], self::CURRENT_PASSWORD_MESSAGES + [
             'username.required' => 'اسم المستخدم مطلوب',
             'username.unique'   => 'اسم المستخدم مسجل مسبقاً، يرجى اختيار اسم آخر',
-            'password.min'      => 'يجب ألا تقل كلمة المرور عن 10 أحرف',
+            'password.min'      => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
         ]);
 
         $isSelf = $request->user()->is($user);

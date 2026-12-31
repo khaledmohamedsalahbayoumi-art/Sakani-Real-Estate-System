@@ -96,7 +96,7 @@ function NeedRequestDetails({
               <div>
                 <label className="text-zinc-500 block mb-1">{t("نوع الطلب")}</label>
                 <div className="font-bold">
-                  {requestTypeMap[request.requestType] || t("غير محدد")}
+                  {requestTypeMap[request.listing_type] || t("غير محدد")}
                 </div>
               </div>
 
@@ -124,13 +124,13 @@ function NeedRequestDetails({
                 <div className="font-bold">{request.rooms || t("غير محدد")}</div>
               </div>
 
-              {request.requestType === "rent" && (
+              {request.listing_type === "rent" && (
                 <div>
                   <label className="text-zinc-500 block mb-1">
                     {t("مدة الإيجار")}
                   </label>
                   <div className="font-bold">
-                    {request.rentDuration || t("غير محدد")}
+                    {request.rent_duration || t("غير محدد")}
                   </div>
                 </div>
               )}

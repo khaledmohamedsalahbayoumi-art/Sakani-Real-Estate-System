@@ -15,6 +15,7 @@ import { COFFEE } from "../constants/constants";
 import Swal from "sweetalert2";
 import { createNeedRequest } from "../services/needRequestService";
 import { t } from "../i18n";
+import { isValidPhone, toPhoneInput } from "../utils/helpers";
 /* الفيلد بقى مكوّن ثابت برّه RentRequestForm عشان مايتعملوش remount */
 function Field({ icon: Icon, label, children }) {
   return (
@@ -45,11 +46,20 @@ function RentRequestForm({ onClose }) {
   const [sending, setSending] = useState(false);
 
   const change = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: name === "phone" ? toPhoneInput(value) : value });
   };
 
   const submit = async () => {
   if (sending) return;
+  if (!isValidPhone(form.phone)) {
+    Swal.fire({
+      icon: "warning",
+      title: t("رقم الموبايل لازم يكون 11 رقم"),
+      confirmButtonColor: COFFEE.gold,
+    });
+    return;
+  }
   setSending(true);
   try {
     await createNeedRequest({
@@ -231,6 +241,9 @@ function RentRequestForm({ onClose }) {
             <Field icon={Phone} label={t("رقم الهاتف")}>
               <input
                 name="phone"
+                type="tel"
+                inputMode="numeric"
+                placeholder="01xxxxxxxxx"
                 value={form.phone}
                 onChange={change}
                 className={inputBase}

@@ -65,11 +65,8 @@ function ReservationToolbar({
             className={selectClass}
           >
             <option value="">{t("كل الطلبات")}</option>
-            <option value="new">{t("طلب جديد")}</option>
+            <option value="pending">{t("طلب جديد")}</option>
             <option value="contacted">{t("تم التواصل")}</option>
-            <option value="rented">{t("تم الإيجار")}</option>
-            <option value="sold">{t("تم البيع")}</option>
-            <option value="cancelled">{t("ملغي")}</option>
           </select>
         </div>
 

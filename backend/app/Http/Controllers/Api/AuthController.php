@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\SecurityLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -15,7 +16,9 @@ class AuthController extends Controller
     /** Failed attempts allowed per username+IP, and per IP across all usernames. */
     private const MAX_ATTEMPTS_PER_ACCOUNT = 5;
     private const MAX_ATTEMPTS_PER_IP = 20;
-    private const LOCK_SECONDS = 15 * 60;
+    /** Failures are remembered this long; reaching a limit locks for LOCK_SECONDS. */
+    private const COUNT_WINDOW_SECONDS = 15 * 60;
+    private const LOCK_SECONDS = 3 * 60;
 
     public function login(Request $request)
     {
@@ -36,6 +39,7 @@ class AuthController extends Controller
 
         if (!$this->passwordMatches($user, $request->password)) {
             SecurityLog::record('login.failed', $user);
+            $this->startLockAtLimit($keys);
 
             return response()->json([
                 'message' => 'اسم المستخدم أو كلمة المرور غير صحيحة'
@@ -43,7 +47,7 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($keys['account']);
-        RateLimiter::decrement($keys['ip'], self::LOCK_SECONDS);
+        RateLimiter::decrement($keys['ip'], self::COUNT_WINDOW_SECONDS);
 
         $token = $user->createToken('admin-token')->plainTextToken;
         SecurityLog::record('login.success', $user);
@@ -65,12 +69,31 @@ class AuthController extends Controller
      */
     private function reserveAttempt(array $keys)
     {
-        $accountAttempts = RateLimiter::hit($keys['account'], self::LOCK_SECONDS);
-        $ipAttempts = RateLimiter::hit($keys['ip'], self::LOCK_SECONDS);
+        $accountAttempts = RateLimiter::hit($keys['account'], self::COUNT_WINDOW_SECONDS);
+        $ipAttempts = RateLimiter::hit($keys['ip'], self::COUNT_WINDOW_SECONDS);
 
         return $accountAttempts > self::MAX_ATTEMPTS_PER_ACCOUNT || $ipAttempts > self::MAX_ATTEMPTS_PER_IP
             ? $this->lockedResponse($keys, 429)
             : null;
+    }
+
+    /**
+     * Restarts the timer when a limit is reached, so the lock lasts a full
+     * LOCK_SECONDS from the last failure instead of counting from the first.
+     */
+    private function startLockAtLimit(array $keys): void
+    {
+        $limits = ['account' => self::MAX_ATTEMPTS_PER_ACCOUNT, 'ip' => self::MAX_ATTEMPTS_PER_IP];
+
+        foreach ($limits as $name => $max) {
+            if (RateLimiter::attempts($keys[$name]) >= $max) {
+                // Overwrite the limiter's two entries in place: clearing them first
+                // would let a parallel request slip in with an empty counter.
+                $until = now()->addSeconds(self::LOCK_SECONDS);
+                Cache::put($keys[$name] . ':timer', $until->getTimestamp(), $until);
+                Cache::put($keys[$name], $max, $until);
+            }
+        }
     }
 
     /**
@@ -150,8 +173,11 @@ public function updateCredentials(Request $request)
     $validated = $request->validate([
         'current_password' => 'required|string|current_password:sanctum',
         'username' => 'required|string|max:255|unique:users,username,' . $request->user()->id,
-        'password' => 'nullable|string|min:10|max:255|confirmed',
-    ], self::CURRENT_PASSWORD_MESSAGES);
+        'password' => 'nullable|string|min:' . User::MIN_PASSWORD_LENGTH . '|max:255|confirmed',
+    ], self::CURRENT_PASSWORD_MESSAGES + [
+        'password.min' => 'يجب ألا تقل كلمة المرور عن 6 أحرف',
+        'password.confirmed' => 'كلمتا المرور غير متطابقتين.',
+    ]);
 
     $user = $request->user();
 

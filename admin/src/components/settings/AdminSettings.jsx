@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { User, Lock } from "lucide-react";
-import { COFFEE } from "../../constants/constants";
+import { COFFEE, MIN_PASSWORD_LENGTH } from "../../constants/constants";
 import Swal from "sweetalert2";
 import { updateAdminCredentials } from "../../services/settingsService";
 import { t } from "../../i18n";
+import PasswordInput from "../PasswordInput";
 function AdminSettings() {
   const [name, setName] = useState(() => {
     try {
@@ -26,6 +27,15 @@ function AdminSettings() {
       icon: "error",
       title: t("خطأ"),
       text: t("كلمتا المرور غير متطابقتين."),
+    });
+    return;
+  }
+
+  if (password && password.length < MIN_PASSWORD_LENGTH) {
+    Swal.fire({
+      icon: "error",
+      title: t("خطأ"),
+      text: t("كلمة المرور يجب ألا تقل عن 6 أحرف"),
     });
     return;
   }
@@ -110,15 +120,14 @@ function AdminSettings() {
             {t("كلمة المرور الحالية")}
           </label>
 
-          <input
+          <PasswordInput
             id="admin-current-password"
-            type="password"
             required
             autoComplete="current-password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="********"
-            className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+            className="w-full border rounded-xl ps-5 pe-12 py-4 outline-none focus:ring-2 focus:ring-teal-200"
           />
         </div>
 
@@ -130,12 +139,11 @@ function AdminSettings() {
               {t("كلمة المرور الجديدة (اتركها فارغة إذا لم ترد تغييرها)")}
             </label>
 
-            <input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="********"
-              className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+              className="w-full border rounded-xl ps-5 pe-12 py-4 outline-none focus:ring-2 focus:ring-teal-200"
             />
           </div>
 
@@ -145,14 +153,13 @@ function AdminSettings() {
               {t("تأكيد كلمة المرور")}
             </label>
 
-            <input
-              type="password"
+            <PasswordInput
               value={confirmPassword}
               onChange={(e) =>
                 setConfirmPassword(e.target.value)
               }
               placeholder="********"
-              className="w-full border rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-teal-200"
+              className="w-full border rounded-xl ps-5 pe-12 py-4 outline-none focus:ring-2 focus:ring-teal-200"
             />
           </div>
 

@@ -70,7 +70,7 @@ function NeedRequestRow({
       <td className="px-4 py-4">{request.phone}</td>
 
       <td className="px-4 py-4">
-        {requestTypeMap[request.requestType]}
+        {requestTypeMap[request.listing_type]}
       </td>
 
       <td className="px-4 py-4">{request.location}</td>

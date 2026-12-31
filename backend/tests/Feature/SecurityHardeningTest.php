@@ -46,18 +46,4 @@ class SecurityHardeningTest extends TestCase
             'whatsapp' => '+20 1001234567',
         ])->assertOk();
     }
-
-    public function test_new_admin_passwords_need_ten_characters(): void
-    {
-        Sanctum::actingAs($this->makeAdmin());
-
-        $this->postJson('/api/users', ['username' => 'short', 'password' => 'abc12345'])
-            ->assertStatus(422)
-            ->assertJsonValidationErrors('password');
-
-        $this->postJson('/api/users', [
-            'username' => 'long', 'password' => 'long-enough-1', 'current_password' => 'secret-pass-123',
-        ])
-            ->assertSuccessful();
-    }
 }

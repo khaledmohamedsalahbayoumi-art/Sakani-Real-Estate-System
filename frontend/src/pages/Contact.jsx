@@ -14,6 +14,7 @@ import { sendContactMessage } from "../services/contactService";
 import { getSiteSettings } from "../services/settingsService";
 import useSeo from "../hooks/useSeo";
 import { t, tl } from "../i18n";
+import { isValidPhone, toPhoneInput } from "../utils/helpers";
 
 /* -------------------------------------------------------------------- */
 /*  صفحة: تواصل معنا                                                     */
@@ -176,8 +177,10 @@ function Contact() {
                 {t("رقم الهاتف")}
               </label>
               <input
+                type="tel"
+                inputMode="numeric"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                onChange={(e) => setPhone(toPhoneInput(e.target.value))}
                 placeholder="01xxxxxxxxx"
                 className="w-full box-border rounded-xl border-2 px-5 py-4 text-base focus:ring-2 outline-none transition-all"
                 style={{ borderColor: "#E4E4E7" }}
@@ -214,6 +217,11 @@ function Contact() {
 
   if (!name.trim() || !phone.trim() || !message.trim()) {
     setFormError(t("من فضلك املأ كل الحقول"));
+    return;
+  }
+
+  if (!isValidPhone(phone)) {
+    setFormError(t("رقم الموبايل لازم يكون 11 رقم"));
     return;
   }
 

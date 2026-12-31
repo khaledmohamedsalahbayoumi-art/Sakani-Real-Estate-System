@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { X, User, Phone, MapPin, CheckCircle2, Home, MessageSquare } from "lucide-react";
 import { COFFEE } from "../constants/constants";
-import { SAMPLE_IMG, fmtPrice, optimizeImage } from "../utils/helpers";
+import { SAMPLE_IMG, fmtPrice, isValidPhone, optimizeImage, toPhoneInput } from "../utils/helpers";
 import { createReservation } from "../services/reservationService";
 import { t, tl } from "../i18n";
 
@@ -9,6 +9,7 @@ function ReservationModal({ open, property, onClose }) {
   const [form, setForm] = useState({ name: "", phone: "", message: "" });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   if (!open || !property) return null;
 
@@ -18,12 +19,20 @@ function ReservationModal({ open, property, onClose }) {
       : SAMPLE_IMG(property.id);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: name === "phone" ? toPhoneInput(value) : value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isValidPhone(form.phone)) {
+      setError(t("رقم الموبايل لازم يكون 11 رقم"));
+      return;
+    }
+
     setLoading(true);
+    setError("");
 
     try {
       await createReservation({
@@ -35,8 +44,13 @@ function ReservationModal({ open, property, onClose }) {
 
       window.dispatchEvent(new CustomEvent("sakani:refresh-notifications"));
       setSuccess(true);
-    } catch (error) {
-      console.error(error);
+    } catch (err) {
+      console.error(err);
+      // 429 carries a ready Arabic message ("too many requests, try later").
+      setError(
+        (err.response?.status === 429 && err.response.data?.message) ||
+          t("تعذر إرسال الطلب، حاول مرة أخرى.")
+      );
     } finally {
       setLoading(false);
     }
@@ -44,6 +58,7 @@ function ReservationModal({ open, property, onClose }) {
 
   const handleClose = () => {
     setSuccess(false);
+    setError("");
     setForm({ name: "", phone: "", message: "" });
     onClose();
   };
@@ -133,7 +148,7 @@ function ReservationModal({ open, property, onClose }) {
                 className="font-extrabold text-lg whitespace-nowrap"
                 style={{ color: COFFEE.gold }}
               >
-                {fmtPrice(property.price)} {t("ج.م")}
+                {fmtPrice(property.price)}
               </span>
             </div>
 
@@ -184,6 +199,7 @@ function ReservationModal({ open, property, onClose }) {
                       type="tel"
                       name="phone"
                       placeholder="01xxxxxxxxx"
+                      inputMode="numeric"
                       value={form.phone}
                       onChange={handleChange}
                       className="w-full border rounded-2xl py-2 min-h-12 ps-16 pe-4 text-[15px] text-start outline-none transition focus:ring-2"
@@ -212,6 +228,12 @@ function ReservationModal({ open, property, onClose }) {
                     />
                   </div>
                 </div>
+
+                {error && (
+                  <p role="alert" className="text-red-500 text-sm bg-red-50 border border-red-200 rounded-lg px-4 py-3 font-semibold">
+                    {error}
+                  </p>
+                )}
 
                 <button
                   type="submit"

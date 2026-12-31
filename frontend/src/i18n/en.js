@@ -207,6 +207,7 @@ const en = {
   "الاسم بالكامل": "Full name",
   "اكتب اسمك بالكامل": "Enter your full name",
   "رقم الهاتف": "Phone number",
+  "رقم الموبايل لازم يكون 11 رقم": "The mobile number must be 11 digits",
   "الميزانية": "Budget",
   "ملاحظات": "Notes",
   "ملاحظات أو استفسار": "Notes or questions",

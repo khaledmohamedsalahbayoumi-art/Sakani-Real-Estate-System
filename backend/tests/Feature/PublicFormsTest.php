@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\NewSubmissionMail;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\MakesSakaniData;
 use Tests\TestCase;
@@ -47,6 +48,22 @@ class PublicFormsTest extends TestCase
         $this->postJson('/api/contact-messages', [
             'name' => 'سارة', 'phone' => '01000000000', 'message' => str_repeat('x', 5001),
         ])->assertStatus(422)->assertJsonValidationErrors('message');
+    }
+
+    public function test_mobile_number_must_be_exactly_eleven_digits(): void
+    {
+        $this->withoutMiddleware(ThrottleRequests::class);
+
+        foreach (['0100000000', '010000000000', '0100000000a'] as $phone) {
+            foreach (['contact-messages', 'reservations', 'need-requests'] as $form) {
+                $this->postJson("/api/{$form}", ['phone' => $phone])
+                    ->assertStatus(422)->assertJsonValidationErrors('phone');
+            }
+        }
+
+        foreach (['contact-messages', 'reservations', 'need-requests'] as $form) {
+            $this->postJson("/api/{$form}", ['phone' => '01000000000'])->assertJsonMissingValidationErrors('phone');
+        }
     }
 
     public function test_public_forms_are_rate_limited(): void

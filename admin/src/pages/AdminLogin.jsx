@@ -52,6 +52,7 @@ sessionStorage.setItem("admin", JSON.stringify(response.user));
         "login_lock_until",
         Date.now() + seconds * 1000
     );
+    sessionStorage.setItem("login_lock_user", user);
 
     errorToast(error.response.data.message);
 
@@ -110,7 +111,7 @@ sessionStorage.setItem("admin", JSON.stringify(response.user));
 
         try {
 
-            const response = await checkLoginStatus();
+            const response = await checkLoginStatus(sessionStorage.getItem("login_lock_user") || "");
 
             if (response.locked) {
 
@@ -122,6 +123,13 @@ sessionStorage.setItem("admin", JSON.stringify(response.user));
                 );
 
                 errorToast(response.message);
+
+            } else {
+
+                // السيرفر هو المرجع: لو القفل اتفك هناك، شيل العد القديم من التاب
+                setLockTime(0);
+
+                sessionStorage.removeItem("login_lock_until");
 
             }
 

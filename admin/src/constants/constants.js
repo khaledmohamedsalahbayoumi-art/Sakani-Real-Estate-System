@@ -20,3 +20,6 @@ const RENT_DURATIONS = [t("شهري"), t("3 شهور"), t("6 شهور"), t("سن
 const FURNISH_TYPES = [t("مفروشة"), t("على البلاط")];
 
 export { COFFEE, THEME, RENT_DURATIONS, FURNISH_TYPES };
+
+/** Keep in step with User::MIN_PASSWORD_LENGTH on the server. */
+export const MIN_PASSWORD_LENGTH = 6;

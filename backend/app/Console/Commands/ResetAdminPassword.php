@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Hash;
  */
 class ResetAdminPassword extends Command
 {
-    private const MIN_LENGTH = 10;
 
     protected $signature = 'admin:reset-password {username? : The username to reset}';
 
@@ -38,9 +37,9 @@ class ResetAdminPassword extends Command
             return self::FAILURE;
         }
 
-        $password = (string) $this->secret('New password (min ' . self::MIN_LENGTH . ' characters)');
+        $password = (string) $this->secret('New password (min ' . User::MIN_PASSWORD_LENGTH . ' characters)');
 
-        if (mb_strlen($password) < self::MIN_LENGTH) {
+        if (mb_strlen($password) < User::MIN_PASSWORD_LENGTH) {
             $this->error('Password is too short — nothing changed.');
             return self::FAILURE;
         }

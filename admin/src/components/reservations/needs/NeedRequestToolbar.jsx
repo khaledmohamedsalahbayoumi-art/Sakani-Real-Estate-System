@@ -69,7 +69,6 @@ function NeedRequestToolbar({
             <option value="">{t("كل الطلبات")}</option>
             <option value="rent">{t("إيجار")}</option>
             <option value="buy">{t("شراء")}</option>
-            <option value="sell">{t("بيع")}</option>
           </select>
         </div>
 
@@ -85,10 +84,8 @@ function NeedRequestToolbar({
             className={selectClass}
           >
             <option value="">{t("كل الحالات")}</option>
-            <option value="new">{t("طلب جديد")}</option>
+            <option value="pending">{t("طلب جديد")}</option>
             <option value="contacted">{t("تم التواصل")}</option>
-            <option value="completed">{t("تم توفير عقار")}</option>
-            <option value="cancelled">{t("ملغي")}</option>
           </select>
         </div>
 

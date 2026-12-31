@@ -13,7 +13,8 @@ import {
   Calendar,
 } from "lucide-react";
 import Swal from "sweetalert2";
-import { COFFEE } from "../constants/constants";
+import { COFFEE, MIN_PASSWORD_LENGTH } from "../constants/constants";
+import PasswordInput from "../components/PasswordInput";
 import {
   getUsers,
   createUser,
@@ -115,8 +116,8 @@ function Users() {
       return;
     }
 
-    if (formData.password && formData.password.length < 10) {
-      setFormError(t("كلمة المرور يجب ألا تقل عن 10 أحرف"));
+    if (formData.password && formData.password.length < MIN_PASSWORD_LENGTH) {
+      setFormError(t("كلمة المرور يجب ألا تقل عن 6 أحرف"));
       return;
     }
 
@@ -523,22 +524,20 @@ function Users() {
                     ? t("كلمة المرور الجديدة (اتركها فارغة إذا لم ترد تغييرها)")
                     : t("كلمة المرور *")}
                 </label>
-                <div className="relative">
-                  <input
-                    type="password"
-                    required={!editingUser}
-                    value={formData.password}
-                    onChange={(e) =>
-                      setFormData({ ...formData, password: e.target.value })
-                    }
-                    placeholder="******"
-                    className="w-full border border-zinc-200 rounded-xl ps-10 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
-                  />
+                <PasswordInput
+                  required={!editingUser}
+                  value={formData.password}
+                  onChange={(e) =>
+                    setFormData({ ...formData, password: e.target.value })
+                  }
+                  placeholder="******"
+                  className="w-full border border-zinc-200 rounded-xl ps-10 pe-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
+                >
                   <Lock
                     size={16}
                     className="absolute start-3.5 top-3.5 text-zinc-500"
                   />
-                </div>
+                </PasswordInput>
               </div>
 
               {/* تأكيد كلمة المرور */}
@@ -547,25 +546,23 @@ function Users() {
                   <label className="block text-xs font-bold text-zinc-700 mb-1.5">
                     {t("تأكيد كلمة المرور *")}
                   </label>
-                  <div className="relative">
-                    <input
-                      type="password"
-                      required
-                      value={formData.confirmPassword}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          confirmPassword: e.target.value,
-                        })
-                      }
-                      placeholder="******"
-                      className="w-full border border-zinc-200 rounded-xl ps-10 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
-                    />
+                  <PasswordInput
+                    required
+                    value={formData.confirmPassword}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        confirmPassword: e.target.value,
+                      })
+                    }
+                    placeholder="******"
+                    className="w-full border border-zinc-200 rounded-xl ps-10 pe-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
+                  >
                     <Lock
                       size={16}
                       className="absolute start-3.5 top-3.5 text-zinc-500"
                     />
-                  </div>
+                  </PasswordInput>
                 </div>
               )}
 
@@ -574,24 +571,22 @@ function Users() {
                 <label htmlFor="current-password" className="block text-xs font-bold text-zinc-700 mb-1.5">
                   {t("كلمة مرور حسابك الحالي (للتأكيد) *")}
                 </label>
-                <div className="relative">
-                  <input
-                    id="current-password"
-                    type="password"
-                    required
-                    autoComplete="current-password"
-                    value={formData.currentPassword}
-                    onChange={(e) =>
-                      setFormData({ ...formData, currentPassword: e.target.value })
-                    }
-                    placeholder="******"
-                    className="w-full border border-zinc-200 rounded-xl ps-10 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
-                  />
+                <PasswordInput
+                  id="current-password"
+                  required
+                  autoComplete="current-password"
+                  value={formData.currentPassword}
+                  onChange={(e) =>
+                    setFormData({ ...formData, currentPassword: e.target.value })
+                  }
+                  placeholder="******"
+                  className="w-full border border-zinc-200 rounded-xl ps-10 pe-12 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
+                >
                   <Lock
                     size={16}
                     className="absolute start-3.5 top-3.5 text-zinc-500"
                   />
-                </div>
+                </PasswordInput>
               </div>
 
               {/* الأزرار */}

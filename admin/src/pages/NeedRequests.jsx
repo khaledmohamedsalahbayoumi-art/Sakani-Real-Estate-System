@@ -128,7 +128,7 @@ function NeedRequests() {
       ) : (
         <NeedRequestTable
           requests={filteredRequests}
-          onSelect={(req) => setSelectedRequest(req)}
+          onView={(req) => setSelectedRequest(req)}
           onDelete={handleDelete}
         />
       )}
@@ -139,7 +139,7 @@ function NeedRequests() {
           request={selectedRequest}
           onClose={() => setSelectedRequest(null)}
           onDelete={handleDelete}
-          onStatusChange={handleStatusChange}
+          onSaveStatus={(newStatus) => handleStatusChange(selectedRequest.id, newStatus)}
         />
       )}
     </div>

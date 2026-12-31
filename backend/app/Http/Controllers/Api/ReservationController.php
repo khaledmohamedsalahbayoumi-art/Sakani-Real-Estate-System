@@ -26,7 +26,7 @@ class ReservationController extends Controller
         $request->validate([
             'property_id' => 'required|exists:properties,id',
             'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
+            'phone' => self::VISITOR_PHONE_RULE,
             'message' => 'nullable|string|max:2000',
         ]);
 
