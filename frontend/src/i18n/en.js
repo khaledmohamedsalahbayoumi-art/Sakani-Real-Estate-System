@@ -111,7 +111,7 @@ const en = {
   "عقار": "properties",
 
   // ── Search / filters ───────────────────────────────────────────
-  "ابحث باسم العقار أو الوصف...": "Search by title or description...",
+  "ابحث بالاسم أو الوصف أو الكود...": "Search by title, description or code...",
   "فلاتر": "Filters",
   "مسح الفلاتر": "Clear filters",
   "الترتيب": "Sort by",

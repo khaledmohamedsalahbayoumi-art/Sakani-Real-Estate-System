@@ -282,8 +282,8 @@
         "en": "Clear filters"
       },
       {
-        "key": "ابحث باسم العقار أو الوصف...",
-        "en": "Search by title or description..."
+        "key": "ابحث بالاسم أو الوصف أو الكود...",
+        "en": "Search by title, description or code..."
       },
       {
         "key": "الترتيب",

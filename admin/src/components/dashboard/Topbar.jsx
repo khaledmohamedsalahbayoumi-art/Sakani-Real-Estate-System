@@ -15,6 +15,7 @@ import {
   Inbox,
   Phone,
   HousePlus,
+  Menu,
 } from "lucide-react";
 
 import { COFFEE } from "../../constants/constants";
@@ -72,7 +73,8 @@ function formatRelativeTime(dateStr) {
   return t("منذ {n} يوم", { n: diffInDays });
 }
 
-function Topbar() {
+/** @param {{ onOpenMenu: () => void }} props */
+function Topbar({ onOpenMenu }) {
   const navigate = useNavigate();
   const can = useCan();
   const dropdownRef = useRef(null);
@@ -271,15 +273,18 @@ function Topbar() {
 
   return (
     <header
-      className="bg-white border-b border-zinc-200 flex items-center justify-between flex-wrap gap-4 relative z-40"
-      style={{
-        paddingInlineStart: "32px",
-        paddingInlineEnd: "32px",
-        paddingTop: "20px",
-        paddingBottom: "20px",
-      }}
+      className="bg-white border-b border-zinc-200 flex items-center justify-between flex-wrap gap-4 relative z-30 px-4 py-4 sm:px-8 sm:py-5"
     >
       {/* يمين: الترحيب والتاريخ */}
+      <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={onOpenMenu}
+        aria-label={t("القائمة")}
+        className="w-11 h-11 rounded-xl border border-zinc-200 flex items-center justify-center text-zinc-700 hover:bg-zinc-100 lg:hidden"
+      >
+        <Menu size={22} />
+      </button>
       <div className="flex flex-col gap-1.5" style={{ paddingInlineStart: "4px" }}>
         <h1
           className="text-2xl font-extrabold leading-relaxed"
@@ -293,9 +298,10 @@ function Topbar() {
           <span>{today}</span>
         </div>
       </div>
+      </div>
 
       {/* شمال: الإشعارات وبيانات الأدمن */}
-      <div className="flex items-center gap-6">
+      <div className="flex items-center gap-3 sm:gap-6">
         <LanguageToggle className="h-10 px-4 rounded-full border border-zinc-200 text-sm text-zinc-700 hover:bg-zinc-100" />
         {/* زر وقائمة الإشعارات */}
         <div className="relative" ref={dropdownRef}>
@@ -329,7 +335,7 @@ function Topbar() {
           {/* القائمة المنسدلة للإشعارات */}
           {isOpen && (
             <div
-              className="absolute end-0 mt-3 w-[340px] sm:w-[410px] bg-white rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150"
+              className="fixed inset-x-3 top-24 sm:absolute sm:inset-x-auto sm:top-auto sm:end-0 sm:mt-3 sm:w-[410px] bg-white rounded-2xl shadow-2xl border border-zinc-200 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150"
               style={{ maxHeight: "580px" }}
             >
               {/* رأس القائمة */}

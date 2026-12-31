@@ -55,6 +55,8 @@ function PropertyRow({
         <div className="flex justify-center gap-1.5">
           <button
             onClick={() => onPreview(property)}
+            aria-label={t("عرض")}
+            title={t("عرض")}
             className="w-9 h-9 rounded-lg hover:bg-zinc-100 flex items-center justify-center transition"
           >
             <Eye size={18} color={COFFEE.dark} />
@@ -62,6 +64,8 @@ function PropertyRow({
 
           {onEdit && <button
             onClick={() => onEdit(property)}
+            aria-label={t("تعديل")}
+            title={t("تعديل")}
             className="w-9 h-9 rounded-lg hover:bg-teal-50 flex items-center justify-center transition"
           >
             <Pencil size={18} color={COFFEE.gold} />
@@ -69,6 +73,8 @@ function PropertyRow({
 
           {onDelete && <button
             onClick={() => onDelete(property.id)}
+            aria-label={t("حذف")}
+            title={t("حذف")}
             className="w-9 h-9 rounded-lg hover:bg-red-50 flex items-center justify-center transition"
           >
             <Trash2 size={18} color="#DC2626" />

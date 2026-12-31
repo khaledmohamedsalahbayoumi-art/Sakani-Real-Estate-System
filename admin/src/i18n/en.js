@@ -693,6 +693,8 @@ const en = {
   "تعذر تصدير الملف": "Could not export the file",
   "اعرض عقارك": "List your property",
   "ترتيب الصور": "Photo order",
+  "تعديل": "Edit",
+  "القائمة": "Menu",
 };
 
 export default en;

@@ -16,6 +16,7 @@ import {
   Type,
   HousePlus,
   History,
+  X,
 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import { PERMISSIONS } from "../../constants/permissions";
@@ -105,7 +106,8 @@ const menuItems = [
   },
 ];
 
-function Sidebar() {
+/** Always there from lg up; a drawer on smaller screens. @param {{ open: boolean, onClose: () => void }} props */
+function Sidebar({ open, onClose }) {
   const can = useCan();
   const user = useCurrentUser();
   const visibleItems = menuItems.filter((item) =>
@@ -114,7 +116,7 @@ function Sidebar() {
 
   return (
     <aside
-      className="w-72 min-h-screen shrink-0 flex flex-col border-e shadow-lg"
+      className={`w-72 shrink-0 flex-col border-e shadow-lg fixed inset-y-0 start-0 z-50 lg:static lg:z-auto lg:flex lg:min-h-screen ${open ? "flex" : "hidden"}`}
       style={{
         backgroundColor: COFFEE.darkest,
         borderColor: "#2B3036",
@@ -122,9 +124,17 @@ function Sidebar() {
     >
       {/* Logo */}
       <div
-        className="border-b border-white/10"
+        className="relative border-b border-white/10"
         style={{ paddingInlineStart: "28px", paddingInlineEnd: "28px", paddingTop: "32px", paddingBottom: "32px" }}
       >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t("إغلاق")}
+          className="absolute top-6 end-4 w-11 h-11 rounded-xl flex items-center justify-center text-white/80 hover:bg-white/10 lg:hidden"
+        >
+          <X size={22} />
+        </button>
         <h1
           className="text-2xl font-extrabold leading-relaxed"
           style={{ color: COFFEE.goldLight }}
@@ -150,6 +160,7 @@ function Sidebar() {
               key={item.path}
               to={item.path}
               end={item.path === "/dashboard"}
+              onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-4 rounded-xl text-base font-semibold transition-all duration-200 ${
                   isActive

@@ -86,7 +86,7 @@ function PropertyFilters({ filters, onChange, onReset, locations, types, isRent 
             type="search"
             className={`${fieldClass} ps-10`}
             style={{ borderColor: "#E4E4E7" }}
-            placeholder={t("ابحث باسم العقار أو الوصف...")}
+            placeholder={t("ابحث بالاسم أو الوصف أو الكود...")}
             value={filters.q}
             onCommit={set("q")}
           />
