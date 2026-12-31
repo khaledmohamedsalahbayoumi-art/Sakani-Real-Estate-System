@@ -10,6 +10,8 @@ const Sell = lazy(() => import("../pages/Sell"));
 const Buy = lazy(() => import("../pages/Buy"));
 const Rent = lazy(() => import("../pages/Rent"));
 const PropertyDetails = lazy(() => import("../pages/PropertyDetails"));
+const Compare = lazy(() => import("../pages/Compare"));
+const ListProperty = lazy(() => import("../pages/ListProperty"));
 const Contact = lazy(() => import("../pages/Contact"));
 
 /** Reserves the page height while a route chunk loads (no layout jump). */
@@ -30,6 +32,8 @@ function AppRoutes({ properties, favorites, onToggleFav, onOpen }) {
         <Route path="/buy" element={<Buy {...listProps} />} />
         <Route path="/rent" element={<Rent {...listProps} />} />
         <Route path="/property/:id" element={<PropertyDetails favorites={favorites} onToggleFav={onToggleFav} />} />
+        <Route path="/compare" element={<Compare />} />
+        <Route path="/list-property" element={<ListProperty />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

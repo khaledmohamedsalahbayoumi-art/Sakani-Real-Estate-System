@@ -1,3 +1,4 @@
+import { stageOf } from "../../constants/leadStages";
 import { t } from "../../i18n";
 
 function RecentReservations({ reservations = [], loading = false }) {
@@ -29,7 +30,7 @@ function RecentReservations({ reservations = [], loading = false }) {
 
               {reservation.status && (
                 <span className="text-zinc-500 text-sm">
-                  {reservation.status}
+                  {stageOf(reservation.status).label}
                 </span>
               )}
             </div>

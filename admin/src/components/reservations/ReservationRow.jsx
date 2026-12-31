@@ -1,27 +1,16 @@
 import { Eye, Trash2 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
 import { SAMPLE_IMG, optimizeImage } from "../../utils/helpers";
+import { formatDateTime } from "../../utils/dates";
 import { locale, t } from "../../i18n";
+import LeadOwnerCell from "../leads/LeadOwnerCell";
+import StageBadge from "../leads/StageBadge";
 
 function ReservationRow({
   reservation,
   onView,
   onDelete,
 }) {
-  const statusMap = {
-  pending: {
-    text: t("جديد"),
-    bg: "bg-yellow-100",
-    color: "text-yellow-700",
-  },
-  contacted: {
-    text: t("تم التواصل"),
-    bg: "bg-blue-100",
-    color: "text-blue-700",
-  },
-};
-
-  const status = statusMap[reservation.status] || statusMap.new;
    const image =
   reservation.property?.images?.length > 0
     ? optimizeImage(reservation.property.images[0].image_url, 80)
@@ -44,7 +33,10 @@ const propertyName =
 
       {/* اسم العقار */}
       <td className="px-4 py-4 font-bold text-zinc-800">
-       {propertyName}
+        {propertyName}
+        {reservation.property?.code && (
+          <span className="block text-xs font-bold text-teal-800" dir="ltr">{reservation.property.code}</span>
+        )}
       </td>
 
       {/* اسم العميل */}
@@ -59,21 +51,22 @@ const propertyName =
 
       {/* الحالة */}
       <td className="px-4 py-4">
-        <span
-          className={`px-4 py-2 rounded-full text-sm font-bold ${status.bg} ${status.color}`}
-        >
-          {status.text}
-        </span>
+        <StageBadge status={reservation.status} />
       </td>
 
       {/* تاريخ الطلب */}
       <td className="px-4 py-4">
-       {new Date(reservation.created_at).toLocaleDateString(locale)}
+        {new Date(reservation.created_at).toLocaleDateString(locale)}
+        {reservation.viewing_at && (
+          <span className="block mt-1 text-xs font-bold text-purple-800">
+            {t("معاينة")}: {formatDateTime(reservation.viewing_at)}
+          </span>
+        )}
       </td>
 
-      {/* آخر تحديث */}
+      {/* المسؤول والمتابعة */}
       <td className="px-4 py-4">
-       {new Date(reservation.updated_at).toLocaleDateString(locale)}
+        <LeadOwnerCell lead={reservation} />
       </td>
 
       {/* الإجراءات */}
@@ -90,7 +83,7 @@ const propertyName =
             />
           </button>
 
-          <button
+          {onDelete && <button
             onClick={() => onDelete(reservation.id)}
             className="w-10 h-10 rounded-lg hover:bg-red-50 flex items-center justify-center transition"
           >
@@ -98,7 +91,7 @@ const propertyName =
               size={18}
               color="#DC2626"
             />
-          </button>
+          </button>}
 
         </div>
       </td>

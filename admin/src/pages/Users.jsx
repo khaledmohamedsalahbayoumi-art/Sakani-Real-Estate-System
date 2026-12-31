@@ -9,12 +9,15 @@ import {
   User,
   
   AlertCircle,
+  Briefcase,
   X,
   Calendar,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { COFFEE, MIN_PASSWORD_LENGTH } from "../constants/constants";
 import PasswordInput from "../components/PasswordInput";
+import UserPermissionsField from "../components/UserPermissionsField";
+import { ALL_PERMISSIONS } from "../constants/permissions";
 import {
   getUsers,
   createUser,
@@ -24,6 +27,18 @@ import {
 } from "../services/userService";
 import { locale, t } from "../i18n";
 
+const POSITION_MAX_LENGTH = 100;
+
+const EMPTY_FORM = {
+  username: "",
+  position: "",
+  password: "",
+  confirmPassword: "",
+  currentPassword: "",
+  role: "moderator",
+  permissions: [],
+};
+
 function Users() {
   const [users, setUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
@@ -32,13 +47,7 @@ function Users() {
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
-  const [formData, setFormData] = useState({
-    username: "",
-    password: "",
-    confirmPassword: "",
-    currentPassword: "",
-    role: "admin",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -76,13 +85,7 @@ function Users() {
   // فتح نافذة الإضافة
   const handleOpenAdd = () => {
     setEditingUser(null);
-    setFormData({
-      username: "",
-      password: "",
-      confirmPassword: "",
-      currentPassword: "",
-      role: "admin",
-    });
+    setFormData(EMPTY_FORM);
     setFormError("");
     setModalOpen(true);
   };
@@ -91,11 +94,11 @@ function Users() {
   const handleOpenEdit = (user) => {
     setEditingUser(user);
     setFormData({
+      ...EMPTY_FORM,
       username: user.username,
-      password: "",
-      confirmPassword: "",
-      currentPassword: "",
-      role: user.role || "admin",
+      position: user.position || "",
+      role: user.role || "moderator",
+      permissions: user.permissions || [],
     });
     setFormError("");
     setModalOpen(true);
@@ -108,6 +111,12 @@ function Users() {
 
     if (!formData.username.trim()) {
       setFormError(t("يرجى إدخال اسم المستخدم"));
+      return;
+    }
+
+    const isSupervisor = formData.role === "moderator";
+    if (isSupervisor && formData.permissions.length === 0) {
+      setFormError(t("اختار صلاحية واحدة على الأقل للمشرف"));
       return;
     }
 
@@ -126,15 +135,19 @@ function Users() {
       return;
     }
 
+    const account = {
+      username: formData.username.trim(),
+      position: formData.position.trim() || null,
+      role: formData.role,
+      ...(isSupervisor ? { permissions: formData.permissions } : {}),
+      current_password: formData.currentPassword,
+    };
+
     setSubmitting(true);
     try {
       if (editingUser) {
         // تحديث
-        const payload = {
-          username: formData.username.trim(),
-          role: formData.role,
-          current_password: formData.currentPassword,
-        };
+        const payload = { ...account };
         if (formData.password) {
           payload.password = formData.password;
         }
@@ -159,12 +172,7 @@ function Users() {
         }
       } else {
         // إضافة جديد
-        await createUser({
-          username: formData.username.trim(),
-          password: formData.password,
-          role: formData.role,
-          current_password: formData.currentPassword,
-        });
+        await createUser({ ...account, password: formData.password });
 
         Swal.fire({
           icon: "success",
@@ -360,6 +368,9 @@ function Users() {
                                 </span>
                               )}
                             </div>
+                            {user.position && (
+                              <span className="block text-xs font-bold text-teal-800">{user.position}</span>
+                            )}
                             <span className="text-xs text-zinc-500 font-mono">
                               ID: #{user.id}
                             </span>
@@ -368,7 +379,14 @@ function Users() {
                       </td>
 
                       {/* الصلاحية */}
-                      <td className="py-4 px-6">{getRoleBadge(user.role)}</td>
+                      <td className="py-4 px-6">
+                        {getRoleBadge(user.role)}
+                        {user.role === "moderator" && (
+                          <span className="block mt-1 text-[11px] text-zinc-500">
+                            {t("{n} من {total} صلاحية", { n: user.permissions?.length || 0, total: ALL_PERMISSIONS.length })}
+                          </span>
+                        )}
+                      </td>
 
                       {/* تاريخ الإنشاء */}
                       <td className="py-4 px-6 text-zinc-500 text-xs">
@@ -435,7 +453,7 @@ function Users() {
           onClick={() => !submitting && setModalOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden border border-zinc-100 animate-in zoom-in-95 duration-200"
+            className="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border border-zinc-100 animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
             {/* رأس المودال */}
@@ -465,7 +483,7 @@ function Users() {
             </div>
 
             {/* نموذج البيانات */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
               {formError && (
                 <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2">
                   <AlertCircle size={16} className="shrink-0" />
@@ -499,6 +517,25 @@ function Users() {
                 </span>
               </div>
 
+              {/* المسمى الوظيفي */}
+              <div>
+                <label htmlFor="user-position" className="block text-xs font-bold text-zinc-700 mb-1.5">
+                  {t("المسمى الوظيفي (اختياري)")}
+                </label>
+                <div className="relative">
+                  <input
+                    id="user-position"
+                    type="text"
+                    maxLength={POSITION_MAX_LENGTH}
+                    value={formData.position}
+                    onChange={(e) => setFormData({ ...formData, position: e.target.value })}
+                    placeholder={t("مثال: مسؤول مبيعات")}
+                    className="w-full border border-zinc-200 rounded-xl ps-10 pe-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300"
+                  />
+                  <Briefcase size={16} className="absolute start-3.5 top-3.5 text-zinc-500" />
+                </div>
+              </div>
+
               {/* الصلاحية */}
               <div>
                 <label className="block text-xs font-bold text-zinc-700 mb-1.5">
@@ -513,12 +550,21 @@ function Users() {
                   className="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white"
                 >
                   <option value="admin">{t("مدير النظام (كامل الصلاحيات)")}</option>
-                  {/* المشرف لسه مالوش صلاحيات تفتح اللوحة، فبيظهر بس للحسابات القديمة */}
-                  {editingUser?.role === "moderator" && (
-                    <option value="moderator">{t("مشرف لوحة التحكم")}</option>
-                  )}
+                  <option value="moderator">{t("مشرف (تحدد صلاحياته بنفسك)")}</option>
                 </select>
+                {formData.role === "admin" && (
+                  <span className="text-[11px] text-zinc-500 mt-1 block">
+                    {t("مدير النظام بيقدر يعمل كل حاجة، ومنها إضافة وحذف المستخدمين.")}
+                  </span>
+                )}
               </div>
+
+              {formData.role === "moderator" && (
+                <UserPermissionsField
+                  value={formData.permissions}
+                  onChange={(permissions) => setFormData({ ...formData, permissions })}
+                />
+              )}
 
               {/* كلمة المرور */}
               <div>

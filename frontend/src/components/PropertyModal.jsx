@@ -122,6 +122,7 @@ function PropertyModal({
             <span>
               {tl(property.location, "name")}
               {property.area && ` · ${property.area} ${t("م²")}`}
+              {property.code && <> · <bdi>{property.code}</bdi></>}
             </span>
           </div>
 

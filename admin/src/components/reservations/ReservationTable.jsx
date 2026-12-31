@@ -52,7 +52,7 @@ function ReservationTable({
               </th>
 
               <th className="px-4 py-5 text-start font-bold text-zinc-600">
-                {t("آخر تحديث")}
+                {t("المسؤول")}
               </th>
 
               <th className="px-4 py-5 text-center font-bold text-zinc-600">

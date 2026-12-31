@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import {
   ArrowRight, BedDouble, Bath, Maximize, Layers, Sun, MapPin, Eye, Heart, Share2,
-  MessageCircle, CalendarCheck, Sparkles, Sofa, Clock, Home as HomeIcon,
+  MessageCircle, CalendarCheck, Sparkles, Sofa, Clock, Home as HomeIcon, Scale, Hash,
 } from "lucide-react";
 import { COFFEE } from "../constants/constants";
 import { FINISHING_LABELS, FURNISHING_LABELS, STATUS_LABELS } from "../constants/propertyOptions";
@@ -15,6 +15,8 @@ import PropertyCard from "../components/PropertyCard";
 import SectionHeader from "../components/SectionHeader";
 import PropertyMap from "../components/property/PropertyMap";
 import ReservationModal from "../components/ReservationModal";
+import InstallmentCalculator from "../components/property/InstallmentCalculator";
+import { useCompare } from "../hooks/useCompare";
 import useSeo from "../hooks/useSeo";
 import { locale, t, tl } from "../i18n";
 
@@ -77,6 +79,7 @@ function PropertyDetails({ favorites, onToggleFav }) {
   const [similarFor, setSimilarFor] = useState({ id: null, list: [] });
   const [whatsapp, setWhatsapp] = useState(DEFAULT_WHATSAPP);
   const [reserveOpen, setReserveOpen] = useState(false);
+  const compare = useCompare();
 
   const status = loaded.id === id ? loaded.status : "loading"; // loading | ready | notfound | error
   const property = loaded.id === id ? loaded.property : null;
@@ -174,7 +177,7 @@ function PropertyDetails({ favorites, onToggleFav }) {
   const statusInfo = STATUS_LABELS[property.status] || STATUS_LABELS.available;
   const isAvailable = property.status === "available";
   const pageUrl = window.location.href;
-  const waText = encodeURIComponent(`${t("السلام عليكم، مهتم بالعقار ده:")} ${tl(property, "title")}\n${pageUrl}`);
+  const waText = encodeURIComponent(`${t("السلام عليكم، مهتم بالعقار ده:")} ${tl(property, "title")} (${property.code})\n${pageUrl}`);
 
   const share = async () => {
     try {
@@ -233,6 +236,7 @@ function PropertyDetails({ favorites, onToggleFav }) {
                 {tl(property.property_type, "name") && (
                   <span className="inline-flex items-center gap-1.5"><HomeIcon className="w-4 h-4" />{tl(property.property_type, "name")}</span>
                 )}
+                <span className="inline-flex items-center gap-1.5" dir="ltr"><Hash className="w-4 h-4" />{property.code}</span>
                 <span className="inline-flex items-center gap-1.5"><Eye className="w-4 h-4" />{new Intl.NumberFormat(locale).format(property.views || 0)} {t("مشاهدة")}</span>
               </div>
             </div>
@@ -263,6 +267,12 @@ function PropertyDetails({ favorites, onToggleFav }) {
                     </span>
                   ))}
                 </div>
+              </Section>
+            )}
+
+            {!isRent && isAvailable && (
+              <Section title={t("احسب القسط")}>
+                <InstallmentCalculator key={property.id} price={property.price} />
               </Section>
             )}
 
@@ -324,6 +334,14 @@ function PropertyDetails({ favorites, onToggleFav }) {
                 >
                   <Share2 className="w-4 h-4" />
                   {t("مشاركة")}
+                </button>
+                <button
+                  onClick={() => compare.toggle(property.id)}
+                  className="btn btn--secondary col-span-2"
+                  aria-pressed={compare.ids.includes(property.id)}
+                >
+                  <Scale className="w-4 h-4" />
+                  {compare.ids.includes(property.id) ? t("شيل من المقارنة") : t("ضيف للمقارنة")}
                 </button>
               </div>
             </div>

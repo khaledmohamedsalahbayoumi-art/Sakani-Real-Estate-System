@@ -3,16 +3,20 @@ import AdminSettings from "../components/settings/AdminSettings";
 import SiteSettings from "../components/settings/SiteSettings";
 import Users from "./Users";
 import { Globe, UserCheck, Users as UsersIcon } from "lucide-react";
+import { PERMISSIONS } from "../constants/permissions";
+import { isAdmin, useCan, useCurrentUser } from "../hooks/useCurrentUser";
 import { t } from "../i18n";
 
 function Settings() {
-  const [activeTab, setActiveTab] = useState("site");
+  const canEditSite = useCan()(PERMISSIONS.settingsManage);
+  const canManageUsers = isAdmin(useCurrentUser());
+  const [activeTab, setActiveTab] = useState(canEditSite ? "site" : "admin");
 
   return (
     <div className="p-8">
       {/* Tabs */}
       <div className="flex flex-wrap gap-4 mb-8 border-b border-zinc-200 pb-4">
-        <button
+        {canEditSite && <button
           onClick={() => setActiveTab("site")}
           className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold transition-all ${
             activeTab === "site"
@@ -22,7 +26,7 @@ function Settings() {
         >
           <Globe size={18} />
           {t("إعدادات الموقع ومعلومات التواصل")}
-        </button>
+        </button>}
 
         <button
           onClick={() => setActiveTab("admin")}
@@ -36,7 +40,7 @@ function Settings() {
           {t("بيانات حسابي")}
         </button>
 
-        <button
+        {canManageUsers && <button
           onClick={() => setActiveTab("users")}
           className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold transition-all ${
             activeTab === "users"
@@ -46,7 +50,7 @@ function Settings() {
         >
           <UsersIcon size={18} />
           {t("إدارة المستخدمين والمشرفين")}
-        </button>
+        </button>}
       </div>
 
       {/* Content */}

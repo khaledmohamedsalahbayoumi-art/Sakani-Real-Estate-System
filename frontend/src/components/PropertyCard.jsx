@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Heart, Bed, Bath, Maximize, MapPin, PlayCircle } from "lucide-react";
+import { Heart, Bed, Bath, Maximize, MapPin, PlayCircle, Scale } from "lucide-react";
 import { optimizeImage } from "../utils/helpers";
+import { useCompare } from "../hooks/useCompare";
 import { locale, t, tl } from "../i18n";
 
 const STATUS_LABELS = {
@@ -21,6 +22,8 @@ function fmtPrice(price) {
 /** The single property card used everywhere on the site. */
 function PropertyCard({ p, isFav, onToggleFav, onOpen }) {
   const [imgError, setImgError] = useState(false);
+  const { ids, toggle } = useCompare();
+  const isCompared = ids.includes(p.id);
 
   const mainImage =
     !imgError && p.images && p.images.length > 0
@@ -87,6 +90,20 @@ function PropertyCard({ p, isFav, onToggleFav, onOpen }) {
           className="absolute top-2 end-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-sm"
         >
           <Heart className="h-4 w-4" aria-hidden="true" fill={isFav ? "var(--gold)" : "none"} style={{ color: "var(--gold-ink)" }} />
+        </button>
+
+        <button
+          type="button"
+          aria-label={isCompared ? t("شيل من المقارنة") : t("ضيف للمقارنة")}
+          aria-pressed={isCompared}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggle(p.id);
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          className={`absolute top-14 end-2 flex h-10 w-10 items-center justify-center rounded-full shadow-sm ${isCompared ? "bg-teal-700 text-white" : "bg-white/90 text-teal-800"}`}
+        >
+          <Scale className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\ActivityRecorder;
 use App\Support\SubmissionNotifier;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -13,6 +14,10 @@ class AppServiceProvider extends ServiceProvider
     /** Public form submissions allowed per IP (reservations, requests, contact). */
     private const FORMS_PER_MINUTE = 5;
     private const FORMS_PER_HOUR = 30;
+
+    /** Offers carry photos, so they fill the disk faster than the other forms. */
+    private const OFFERS_PER_MINUTE = 3;
+    private const OFFERS_PER_HOUR = 10;
 
     // Every API call. Visitors browse a handful of requests per page; the admin
     // dashboard fires several at once, so signed-in users get more headroom.
@@ -42,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         SubmissionNotifier::register();
+        ActivityRecorder::register();
 
         RateLimiter::for('api', function (Request $request) {
             $user = $request->user('sanctum');
@@ -57,15 +63,24 @@ class AppServiceProvider extends ServiceProvider
                 'message' => 'محاولات كتير، حاول تاني بعد دقيقة.',
             ], 429)));
 
-        RateLimiter::for('public-forms', function (Request $request) {
-            $tooMany = fn () => response()->json([
-                'message' => 'عدد الطلبات كتير، حاول تاني بعد شوية.',
-            ], 429);
+        RateLimiter::for('public-forms', fn (Request $request) => $this->formLimits(
+            $request, '', self::FORMS_PER_MINUTE, self::FORMS_PER_HOUR,
+        ));
+        RateLimiter::for('property-offers', fn (Request $request) => $this->formLimits(
+            $request, 'offer-', self::OFFERS_PER_MINUTE, self::OFFERS_PER_HOUR,
+        ));
+    }
 
-            return [
-                Limit::perMinute(self::FORMS_PER_MINUTE)->by('min:' . $request->ip())->response($tooMany),
-                Limit::perHour(self::FORMS_PER_HOUR)->by('hour:' . $request->ip())->response($tooMany),
-            ];
-        });
+    /** @return array<int, Limit> */
+    private function formLimits(Request $request, string $prefix, int $perMinute, int $perHour): array
+    {
+        $tooMany = fn () => response()->json([
+            'message' => 'عدد الطلبات كتير، حاول تاني بعد شوية.',
+        ], 429);
+
+        return [
+            Limit::perMinute($perMinute)->by($prefix.'min:'.$request->ip())->response($tooMany),
+            Limit::perHour($perHour)->by($prefix.'hour:'.$request->ip())->response($tooMany),
+        ];
     }
 }

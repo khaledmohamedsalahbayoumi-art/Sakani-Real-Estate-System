@@ -8,14 +8,24 @@ use App\Models\Property;
 use App\Models\PropertyType;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 trait MakesSakaniData
 {
-    protected function makeAdmin(string $username = 'admin', string $password = 'secret-pass-123', string $role = 'admin'): User
+    /** @var array<string, string> */
+    private static array $passwords = [];
+
+    /** A random password that stays the same for its name, so none is written in the code. */
+    protected static function password(string $name = 'current', int $length = 16): string
+    {
+        return self::$passwords[$name] ??= Str::random($length);
+    }
+
+    protected function makeAdmin(string $username = 'admin', ?string $password = null, string $role = 'admin'): User
     {
         return User::forceCreate([
             'username' => $username,
-            'password' => Hash::make($password),
+            'password' => Hash::make($password ?? self::password()),
             'role' => $role,
         ]);
     }

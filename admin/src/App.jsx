@@ -16,7 +16,11 @@ import ContactMessages from "./pages/ContactMessages";
 import NeedRequests from "./pages/NeedRequests";
 import Users from "./pages/Users";
 import SiteTexts from "./pages/SiteTexts";
+import PropertySubmissions from "./pages/PropertySubmissions";
+import ActivityLog from "./pages/ActivityLog";
 import ProtectedRoute from "./components/ProtectedRoute";
+import RequirePermission from "./components/RequirePermission";
+import { PERMISSIONS } from "./constants/permissions";
 
 /** Admin panel: its own app, talking to the same Laravel API as the public site. */
 export default function App() {
@@ -33,17 +37,19 @@ export default function App() {
         }
       >
         <Route index element={<AdminDashboard />} />
-        <Route path="properties" element={<Properties />} />
-        <Route path="locations" element={<Locations />} />
-        <Route path="categories" element={<Categories />} />
-        <Route path="categories/:id" element={<CategoryDetails />} />
-        <Route path="reservations" element={<Reservations />} />
-        <Route path="statistics" element={<Statistics />} />
-        <Route path="site-texts" element={<SiteTexts />} />
+        <Route path="properties" element={<RequirePermission permission={PERMISSIONS.propertiesManage}><Properties /></RequirePermission>} />
+        <Route path="locations" element={<RequirePermission permission={PERMISSIONS.locationsManage}><Locations /></RequirePermission>} />
+        <Route path="categories" element={<RequirePermission permission={PERMISSIONS.categoriesManage}><Categories /></RequirePermission>} />
+        <Route path="categories/:id" element={<RequirePermission permission={PERMISSIONS.categoriesManage}><CategoryDetails /></RequirePermission>} />
+        <Route path="reservations" element={<RequirePermission permission={PERMISSIONS.reservationsManage}><Reservations /></RequirePermission>} />
+        <Route path="statistics" element={<RequirePermission permission={PERMISSIONS.statisticsView}><Statistics /></RequirePermission>} />
+        <Route path="site-texts" element={<RequirePermission permission={PERMISSIONS.siteTextsManage}><SiteTexts /></RequirePermission>} />
         <Route path="settings" element={<Settings />} />
-        <Route path="need-requests" element={<NeedRequests />} />
-        <Route path="contact-messages" element={<ContactMessages />} />
-        <Route path="users" element={<Users />} />
+        <Route path="need-requests" element={<RequirePermission permission={PERMISSIONS.needsManage}><NeedRequests /></RequirePermission>} />
+        <Route path="contact-messages" element={<RequirePermission permission={PERMISSIONS.messagesManage}><ContactMessages /></RequirePermission>} />
+        <Route path="property-submissions" element={<RequirePermission permission={PERMISSIONS.submissionsManage}><PropertySubmissions /></RequirePermission>} />
+        <Route path="activity" element={<RequirePermission adminOnly><ActivityLog /></RequirePermission>} />
+        <Route path="users" element={<RequirePermission adminOnly><Users /></RequirePermission>} />
       </Route>
 
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

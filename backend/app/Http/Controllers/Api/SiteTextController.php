@@ -46,7 +46,7 @@ class SiteTextController extends Controller
                 $en = $this->clean($item['en'] ?? null);
 
                 if ($ar === null && $en === null) {
-                    SiteText::where('key_hash', $hash)->delete();
+                    SiteText::where('key_hash', $hash)->first()?->delete();
                     continue;
                 }
 

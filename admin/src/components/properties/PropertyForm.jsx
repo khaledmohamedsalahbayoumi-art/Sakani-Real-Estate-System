@@ -27,7 +27,7 @@ import {
 import { getCategories } from "../../services/categoryService";
 import { getAmenities } from "../../services/amenityService";
 import { getPropertyTypes } from "../../services/propertyTypeService";
-import { uploadPropertyImage } from "../../services/propertyImageService";
+import { deletePropertyImage, reorderPropertyImages, uploadPropertyImage } from "../../services/propertyImageService";
 import {
   successToast,
   errorToast,
@@ -35,6 +35,8 @@ import {
 import { uploadToCloudinary } from "../../services/cloudinaryService";
 import { t } from "../../i18n";
 import EnglishField from "../EnglishField";
+import PropertyImagesField from "./PropertyImagesField";
+import { addImageFiles, moveImage, shrinkImage } from "../../utils/images";
 
 const COFFEE = {
   dark: "#2B3036",
@@ -66,6 +68,40 @@ function parseCoords(text) {
 /** Coordinates for the API: both null when the field is empty or unreadable. */
 function coordsPayload(text) {
   return parseCoords(text) || { latitude: null, longitude: null };
+}
+
+/**
+ * Upload one photo: Cloudinary first, the server's own storage as a fallback.
+ * @returns {Promise<number>} id of the saved image
+ */
+async function uploadImageFile(propertyId, file) {
+  const image = await shrinkImage(file);
+  try {
+    const uploaded = await uploadToCloudinary(image, "sakani/properties/images");
+    const saved = await uploadPropertyImage(propertyId, uploaded.secure_url, uploaded.public_id);
+    return saved.data.id;
+  } catch (cloudErr) {
+    console.warn(t("فشل رفع الصورة عبر Cloudinary، جاري استخدام التخزين المحلي:"), cloudErr);
+    const saved = await uploadPropertyImage(propertyId, image);
+    return saved.data.id;
+  }
+}
+
+/**
+ * Run a task on every item, one by one. A failure does not stop the rest.
+ * @returns {Promise<number>} how many items failed
+ */
+async function countFailures(items, task) {
+  let failed = 0;
+  for (const [index, item] of items.entries()) {
+    try {
+      await task(item, index);
+    } catch (error) {
+      console.error(error);
+      failed += 1;
+    }
+  }
+  return failed;
 }
 
 const STEPS = [
@@ -166,8 +202,20 @@ function PropertyForm({
     }));
   };
 
-  const handleImages = (e) => {
-    setPropertyData((prev) => ({ ...prev, images: Array.from(e.target.files) }));
+  const [removedImageIds, setRemovedImageIds] = useState([]);
+
+  const handleAddImages = (files) => {
+    setPropertyData((prev) => ({ ...prev, images: addImageFiles(prev.images, files) }));
+  };
+
+  const handleMoveImage = (from, to) => {
+    setPropertyData((prev) => ({ ...prev, images: moveImage(prev.images, from, to) }));
+  };
+
+  // A saved image is deleted from the server only when the form is saved.
+  const handleRemoveImage = (image) => {
+    setPropertyData((prev) => ({ ...prev, images: prev.images.filter((item) => item !== image) }));
+    if (image.id) setRemovedImageIds((prev) => [...prev, image.id]);
   };
 
   const handleVideo = (e) => {
@@ -303,20 +351,24 @@ function PropertyForm({
 
       // رفع الصور الجديدة إن وجدت (في الإضافة أو التعديل)
       const newImages = propertyData.images.filter((img) => img instanceof File);
-      if (newImages.length > 0) {
-        setSavingMessage(t("جاري رفع الصور ({done}/{total})...", { done: 0, total: newImages.length }));
-        let uploadedCount = 0;
-        for (const image of newImages) {
-          try {
-            const uploaded = await uploadToCloudinary(image, "sakani/properties/images");
-            await uploadPropertyImage(targetPropertyId, uploaded.secure_url, uploaded.public_id);
-          } catch (cloudErr) {
-            console.warn(t("فشل رفع الصورة عبر Cloudinary، جاري استخدام التخزين المحلي:"), cloudErr);
-            await uploadPropertyImage(targetPropertyId, image);
-          }
-          uploadedCount++;
-          setSavingMessage(t("جاري رفع الصور ({done}/{total})...", { done: uploadedCount, total: newImages.length }));
-        }
+      const uploadedIds = new Map();
+      const failedUploads = await countFailures(newImages, async (image, index) => {
+        setSavingMessage(t("جاري رفع الصور ({done}/{total})...", { done: index + 1, total: newImages.length }));
+        uploadedIds.set(image, await uploadImageFile(targetPropertyId, image));
+      });
+      if (failedUploads > 0) {
+        errorToast(t("العقار اتحفظ، بس فيه {n} صورة ما اترفعتش. افتح تعديل العقار وضيفها تاني.", { n: failedUploads }));
+      }
+
+      const failedDeletes = await countFailures(removedImageIds, deletePropertyImage);
+      if (failedDeletes > 0) {
+        errorToast(t("فيه {n} صورة ما اتحذفتش، حاول تاني.", { n: failedDeletes }));
+      }
+
+      const orderedIds = propertyData.images.map((image) => image.id ?? uploadedIds.get(image)).filter(Boolean);
+      if (orderedIds.length > 1) {
+        const failedOrder = await countFailures([orderedIds], (ids) => reorderPropertyImages(targetPropertyId, ids));
+        if (failedOrder > 0) errorToast(t("العقار اتحفظ، بس ترتيب الصور ما اتحفظش."));
       }
 
       await loadProperties();
@@ -831,19 +883,11 @@ function PropertyForm({
               <div>
                 <SectionTitle icon={ImagePlus}>{t("الصور والفيديو")}</SectionTitle>
 
-                <UploadBox
-                  icon={ImagePlus}
-                  title={t("صور العقار")}
-                  hint={t("اسحب الصور هنا أو اضغط للاختيار (يمكن اختيار أكثر من صورة)")}
-                  accept="image/*"
-                  multiple
-                  onChange={handleImages}
-                  info={
-                    propertyData.images.length > 0
-                      ? t("تم اختيار {n} صورة", { n: propertyData.images.length })
-                      : null
-                  }
-                  color={COFFEE}
+                <PropertyImagesField
+                  images={propertyData.images}
+                  onAdd={handleAddImages}
+                  onRemove={handleRemoveImage}
+                  onMove={handleMoveImage}
                 />
 
                 <div className="mt-8">
@@ -995,7 +1039,7 @@ function NumberField({ icon: Icon, label, name, value, onChange, inputClass, lab
   );
 }
 
-function UploadBox({ icon: Icon, title, hint, accept, multiple, onChange, info, color }) {
+function UploadBox({ icon: Icon, title, hint, accept, onChange, info, color }) {
   return (
     <label
       className="block rounded-2xl border-2 border-dashed p-8 text-center cursor-pointer transition hover:bg-white"
@@ -1004,7 +1048,6 @@ function UploadBox({ icon: Icon, title, hint, accept, multiple, onChange, info, 
       <input
         type="file"
         accept={accept}
-        multiple={multiple}
         onChange={onChange}
         className="hidden"
       />

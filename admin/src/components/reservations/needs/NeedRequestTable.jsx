@@ -22,6 +22,7 @@ function NeedRequestTable({
             <col className="w-[170px]" />
             <col className="w-[170px]" />
             <col className="w-[170px]" />
+            <col className="w-[170px]" />
             <col className="w-[120px]" />
           </colgroup>
 
@@ -53,6 +54,10 @@ function NeedRequestTable({
               </th>
 
               <th className="px-4 py-5 text-start font-bold text-zinc-600">
+                {t("المسؤول")}
+              </th>
+
+              <th className="px-4 py-5 text-start font-bold text-zinc-600">
                 {t("تاريخ الطلب")}
               </th>
 
@@ -68,7 +73,7 @@ function NeedRequestTable({
             {requests.length === 0 ? (
               <tr>
                 <td
-                  colSpan={8}
+                  colSpan={9}
                   className="py-20 text-center text-zinc-500 font-semibold text-lg"
                 >
                   {t("لا توجد طلبات حالياً")}

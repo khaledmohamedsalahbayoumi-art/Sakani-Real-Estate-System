@@ -1,10 +1,12 @@
 import { Plus } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
+import ExportButton from "../ExportButton";
 import { t } from "../../i18n";
 
 function PropertyHeader({
   onAdd,
   onOpenFeatures,
+  onExport,
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-5 mb-10">
@@ -22,6 +24,7 @@ function PropertyHeader({
       </div>
 
       <div className="flex flex-wrap gap-3">
+        <ExportButton onClick={onExport} />
 
   <button
     onClick={onOpenFeatures}

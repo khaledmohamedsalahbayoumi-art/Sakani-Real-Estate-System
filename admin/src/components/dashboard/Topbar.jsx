@@ -14,11 +14,14 @@ import {
   ChevronLeft,
   Inbox,
   Phone,
+  HousePlus,
 } from "lucide-react";
 
 import { COFFEE } from "../../constants/constants";
 import { getNotifications } from "../../services/dashboardService";
 import { getCurrentUser } from "../../services/userService";
+import { PERMISSIONS } from "../../constants/permissions";
+import { isAdmin, useCan } from "../../hooks/useCurrentUser";
 import { locale, t } from "../../i18n";
 import LanguageToggle from "../LanguageToggle";
 
@@ -71,6 +74,7 @@ function formatRelativeTime(dateStr) {
 
 function Topbar() {
   const navigate = useNavigate();
+  const can = useCan();
   const dropdownRef = useRef(null);
 
   const [isOpen, setIsOpen] = useState(false);
@@ -246,6 +250,13 @@ function Topbar() {
           bg: "bg-blue-50 border-blue-200/70",
           tag: t("طلب إيجار"),
           tagColor: "bg-blue-100 text-blue-800",
+        };
+      case "offer":
+        return {
+          icon: <HousePlus size={18} className="text-teal-700" />,
+          bg: "bg-teal-50 border-teal-200/70",
+          tag: t("عقار معروض"),
+          tagColor: "bg-teal-100 text-teal-800",
         };
       case "contact":
       default:
@@ -494,7 +505,7 @@ function Topbar() {
 
               {/* أسفل القائمة: روابط سريعة */}
               <div className="p-3 bg-zinc-50 border-t border-zinc-100 flex items-center justify-between text-xs">
-                <button
+                {can(PERMISSIONS.reservationsManage) && <button
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
@@ -504,9 +515,9 @@ function Topbar() {
                 >
                   <span>{t("عرض كل الحجوزات")}</span>
                   <ChevronLeft size={14} className="ltr:-scale-x-100" />
-                </button>
+                </button>}
 
-                <button
+                {can(PERMISSIONS.needsManage) && <button
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
@@ -516,7 +527,7 @@ function Topbar() {
                 >
                   <span>{t("طلبات محتاج إيه؟")}</span>
                   <ChevronLeft size={14} className="ltr:-scale-x-100" />
-                </button>
+                </button>}
               </div>
             </div>
           )}
@@ -527,9 +538,9 @@ function Topbar() {
 
         {/* بيانات المستخدم / الأدمن */}
         <div
-          onClick={() => navigate("/dashboard/users")}
+          onClick={() => navigate(isAdmin(currentUser) ? "/dashboard/users" : "/dashboard/settings")}
           className="flex items-center gap-3 cursor-pointer p-1.5 -m-1.5 rounded-2xl hover:bg-zinc-50 transition"
-          title={t("إدارة المستخدمين")}
+          title={isAdmin(currentUser) ? t("إدارة المستخدمين") : t("بيانات حسابي")}
         >
           <div className="relative">
             <UserCircle2
@@ -546,7 +557,9 @@ function Topbar() {
             </h3>
 
             <p className="text-xs text-zinc-500 mt-0.5 font-medium">
-              {currentUser?.role === "admin"
+              {currentUser?.position
+                ? currentUser.position
+                : currentUser?.role === "admin"
                 ? t("مدير النظام")
                 : currentUser?.role === "moderator"
                 ? t("مشرف")

@@ -1,7 +1,12 @@
+import { useCallback } from "react";
 import { X, MapPin, Layers, Ruler, BedDouble, Bath, ArrowUpDown, Paintbrush, Sofa, Building2, ImageIcon, Video, Sparkles } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
-import { optimizeImage } from "../../utils/helpers";
+import { fmtPrice, optimizeImage } from "../../utils/helpers";
+import { PERMISSIONS } from "../../constants/permissions";
+import { useCan } from "../../hooks/useCurrentUser";
+import { getMatchingRequests } from "../../services/leadService";
 import { t } from "../../i18n";
+import MatchList from "../leads/MatchList";
 
 const STATUS_MAP = {
   available: { label: t("متاح"), color: "#16A34A", bg: "#DCFCE7" },
@@ -47,7 +52,8 @@ function InfoCard({ icon: Icon, label, value }) {
 }
 
 function PropertyPreviewModal({ property, onClose }) {
-  if (!property) return null;
+  const canSeeNeeds = useCan()(PERMISSIONS.needsManage);
+  const loadRequests = useCallback(() => getMatchingRequests(property.id), [property.id]);
 
   const statusInfo = STATUS_MAP[property.status] || {
     label: property.status,
@@ -75,7 +81,7 @@ function PropertyPreviewModal({ property, onClose }) {
           <div>
             <h2 className="text-2xl font-bold text-white">{property.title}</h2>
             <p className="text-sm mt-1" style={{ color: COFFEE.goldLight }}>
-              {property.price?.toLocaleString()} {t("ج.م")}
+              <span dir="ltr">{property.code}</span> · {property.price?.toLocaleString()} {t("ج.م")}
             </p>
           </div>
 
@@ -194,6 +200,26 @@ function PropertyPreviewModal({ property, onClose }) {
               {property.description || t("لا يوجد وصف")}
             </p>
           </div>
+
+          {canSeeNeeds && (
+            <div className="mt-8">
+              <MatchList
+                title={t("عملاء بيدوروا على عقار زي ده")}
+                emptyText={t("مفيش طلب مفتوح مناسب للعقار ده دلوقتي")}
+                load={loadRequests}
+                renderItem={(request) => (
+                  <>
+                    <p className="font-bold text-zinc-800">
+                      {request.name} · <span dir="ltr">{request.phone}</span>
+                    </p>
+                    <p className="text-sm text-zinc-600">
+                      {request.property_type} · {request.location} · {t("الميزانية")}: {fmtPrice(request.budget)}
+                    </p>
+                  </>
+                )}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

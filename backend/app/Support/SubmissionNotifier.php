@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Mail\NewSubmissionMail;
 use App\Models\ContactMessage;
 use App\Models\NeedRequest;
+use App\Models\PropertySubmission;
 use App\Models\Reservation;
 use App\Models\Setting;
 use Illuminate\Support\Facades\Log;
@@ -26,6 +27,7 @@ class SubmissionNotifier
                 'العقار' => optional($r->property)->title,
                 'الاسم' => $r->name,
                 'الموبايل' => $r->phone,
+                'ميعاد المعاينة' => $r->viewing_at?->format('Y-m-d H:i'),
                 'الرسالة' => $r->message,
             ],
             '/dashboard/reservations',
@@ -46,6 +48,20 @@ class SubmissionNotifier
                 'ملاحظات' => $n->notes,
             ],
             '/dashboard/need-requests',
+        ));
+
+        PropertySubmission::created(fn (PropertySubmission $s) => self::send(
+            'عقار معروض من مالكه',
+            [
+                'النوع' => $s->listing_type === 'rent' ? 'إيجار' : 'بيع',
+                'الاسم' => $s->name,
+                'الموبايل' => $s->phone,
+                'نوع العقار' => $s->propertyType?->name,
+                'المكان' => $s->location?->name,
+                'السعر' => $s->price,
+                'الوصف' => $s->description,
+            ],
+            '/dashboard/property-submissions',
         ));
 
         ContactMessage::created(fn (ContactMessage $c) => self::send(

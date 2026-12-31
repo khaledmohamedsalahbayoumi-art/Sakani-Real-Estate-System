@@ -493,6 +493,58 @@
       {
         "key": "دمياط",
         "en": "Damietta"
+      },
+      {
+        "key": "المقارنة",
+        "en": "Comparison"
+      },
+      {
+        "key": "اختار عقار كمان للمقارنة",
+        "en": "Pick one more property to compare"
+      },
+      {
+        "key": "قارن {n} عقارات",
+        "en": "Compare {n} properties"
+      },
+      {
+        "key": "إلغاء المقارنة",
+        "en": "Clear comparison"
+      },
+      {
+        "key": "شيل من المقارنة",
+        "en": "Remove from comparison"
+      },
+      {
+        "key": "ضيف للمقارنة",
+        "en": "Add to comparison"
+      },
+      {
+        "key": "تقدر تقارن {n} عقارات بس في المرة",
+        "en": "You can compare up to {n} properties at a time"
+      },
+      {
+        "key": "سعر المتر",
+        "en": "Price per m²"
+      },
+      {
+        "key": "الحالة",
+        "en": "Status"
+      },
+      {
+        "key": "مقارنة العقارات",
+        "en": "Compare properties"
+      },
+      {
+        "key": "جاري التحميل...",
+        "en": "Loading..."
+      },
+      {
+        "key": "لسه مااخترتش عقارات. اضغط على علامة الميزان في أي عقار عشان تقارنه.",
+        "en": "Nothing to compare yet. Press the scales icon on any property to add it."
+      },
+      {
+        "key": "شيل {name} من المقارنة",
+        "en": "Remove {name} from the comparison"
       }
     ]
   },
@@ -666,6 +718,42 @@
       {
         "key": "احجز الآن",
         "en": "Book now"
+      },
+      {
+        "key": "المقدم",
+        "en": "Down payment"
+      },
+      {
+        "key": "مدة التقسيط",
+        "en": "Payment period"
+      },
+      {
+        "key": "{n} سنة",
+        "en": "{n} yr"
+      },
+      {
+        "key": "الفايدة السنوية",
+        "en": "Yearly interest"
+      },
+      {
+        "key": "القسط الشهري",
+        "en": "Monthly payment"
+      },
+      {
+        "key": "قيمة المقدم",
+        "en": "Down payment amount"
+      },
+      {
+        "key": "إجمالي المدفوع",
+        "en": "Total paid"
+      },
+      {
+        "key": "الحسبة دي تقريبية للتوضيح بس، ونظام السداد الفعلي بيتحدد مع المالك.",
+        "en": "This is a rough estimate. The actual payment plan is agreed with the owner."
+      },
+      {
+        "key": "احسب القسط",
+        "en": "Installment calculator"
       }
     ]
   },
@@ -761,6 +849,34 @@
       {
         "key": "إرسال طلب الحجز",
         "en": "Send booking request"
+      },
+      {
+        "key": "ميعاد المعاينة",
+        "en": "Viewing time"
+      },
+      {
+        "key": "يوم المعاينة",
+        "en": "Viewing day"
+      },
+      {
+        "key": "ساعة المعاينة",
+        "en": "Viewing hour"
+      },
+      {
+        "key": "الساعة",
+        "en": "Hour"
+      },
+      {
+        "key": "اختار ميعاد جاي خلال 60 يوم",
+        "en": "Choose a time in the next 60 days"
+      },
+      {
+        "key": "المعاينات من 10 الصبح لحد 8 بالليل",
+        "en": "Viewings are from 10 AM to 8 PM"
+      },
+      {
+        "key": "الميعاد ده محجوز، اختار ميعاد تاني",
+        "en": "This time is taken. Please choose another one."
       }
     ]
   },
@@ -795,10 +911,6 @@
       {
         "key": "عايز تعرض عقارك",
         "en": "I want to list my property"
-      },
-      {
-        "key": "تواصل معنا لعرض شقتك أو عقارك وتسويقه لأكبر قاعدة مشترين",
-        "en": "Contact us to list your apartment or property and market it to our wide buyer base"
       },
       {
         "key": "محتاج مساعدة؟ قولنا محتاج إيه بالظبط",
@@ -905,6 +1017,112 @@
       {
         "key": "مثال: 1500000",
         "en": "e.g. 1500000"
+      }
+    ]
+  },
+  {
+    "id": "list-property",
+    "title": "اعرض عقارك",
+    "items": [
+      {
+        "key": "اعرض عقارك",
+        "en": "List your property"
+      },
+      {
+        "key": "ضيف صور العقار",
+        "en": "Add property photos"
+      },
+      {
+        "key": "لحد {n} صور، والأولى هي الرئيسية",
+        "en": "Up to {n} photos; the first one is the main photo"
+      },
+      {
+        "key": "صورة {n}",
+        "en": "Photo {n}"
+      },
+      {
+        "key": "حذف الصورة {n}",
+        "en": "Remove photo {n}"
+      },
+      {
+        "key": "فيه صورة مش مقبولة. استخدم صور JPG أو PNG أو WebP.",
+        "en": "One of the photos can't be used. Please use JPG, PNG or WebP photos."
+      },
+      {
+        "key": "راجع البيانات اللي كتبتها وحاول تاني.",
+        "en": "Check what you typed and try again."
+      },
+      {
+        "key": "ابعت بيانات وصور عقارك، وهنراجعها ونعرضه على الموقع.",
+        "en": "Send us your property's details and photos. We'll review them and list it on the site."
+      },
+      {
+        "key": "مقدرناش نحمّل الصفحة كاملة، اعمل تحديث وحاول تاني.",
+        "en": "We couldn't load the whole page. Refresh and try again."
+      },
+      {
+        "key": "أقصى عدد {n} صور",
+        "en": "{n} photos at most"
+      },
+      {
+        "key": "وصلنا عقارك",
+        "en": "We received your property"
+      },
+      {
+        "key": "هنراجع البيانات ونكلمك قبل ما ننشره على الموقع.",
+        "en": "We'll review the details and call you before it goes on the site."
+      },
+      {
+        "key": "الرجوع للرئيسية",
+        "en": "Back to home"
+      },
+      {
+        "key": "عايز",
+        "en": "I want to"
+      },
+      {
+        "key": "تبيع",
+        "en": "Sell"
+      },
+      {
+        "key": "تأجّر",
+        "en": "Rent out"
+      },
+      {
+        "key": "اختار",
+        "en": "Choose"
+      },
+      {
+        "key": "الإيجار الشهري (ج.م)",
+        "en": "Monthly rent (EGP)"
+      },
+      {
+        "key": "السعر المطلوب (ج.م)",
+        "en": "Asking price (EGP)"
+      },
+      {
+        "key": "المساحة (م²)",
+        "en": "Area (m²)"
+      },
+      {
+        "key": "عدد الحمامات",
+        "en": "Bathrooms"
+      },
+      {
+        "key": "وصف العقار",
+        "en": "Property description"
+      },
+      {
+        "key": "مثال: شقة بحري، دور تاني، قريبة من الجامعة...",
+        "en": "Example: north-facing flat, second floor, close to the university..."
+      },
+      {
+        "key": "رقمك للتواصل معاك بس، ومش هيظهر على الموقع.",
+        "en": "We only use your number to call you. It won't appear on the site."
+      },
+      {
+        "key": "إرسال العقار للمراجعة",
+        "en": "Send for review"
       }
     ]
   },

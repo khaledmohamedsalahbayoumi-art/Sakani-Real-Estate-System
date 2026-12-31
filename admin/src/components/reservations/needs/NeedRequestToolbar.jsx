@@ -1,14 +1,16 @@
 import { Search, Filter } from "lucide-react";
 import { COFFEE } from "../../../constants/constants";
+import LeadFilters from "../../leads/LeadFilters";
 import { t } from "../../../i18n";
 
 function NeedRequestToolbar({
   search,
   setSearch,
-  status,
-  setStatus,
   requestType,
   setRequestType,
+  filters,
+  setFilters,
+  assignees,
 }) {
   const selectClass =
     "w-full rounded-xl border border-zinc-300 px-4 py-3.5 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100 bg-white appearance-none cursor-pointer transition";
@@ -31,7 +33,7 @@ function NeedRequestToolbar({
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6">
 
         {/* البحث */}
         <div>
@@ -72,22 +74,7 @@ function NeedRequestToolbar({
           </select>
         </div>
 
-        {/* الحالة */}
-        <div>
-          <label className="block text-base font-bold mb-2.5 text-zinc-600">
-            {t("الحالة")}
-          </label>
-
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className={selectClass}
-          >
-            <option value="">{t("كل الحالات")}</option>
-            <option value="pending">{t("طلب جديد")}</option>
-            <option value="contacted">{t("تم التواصل")}</option>
-          </select>
-        </div>
+        <LeadFilters filters={filters} onChange={setFilters} assignees={assignees} />
 
       </div>
     </div>

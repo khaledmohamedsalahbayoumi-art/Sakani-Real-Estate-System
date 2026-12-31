@@ -14,11 +14,14 @@ import {
   successToast,
   errorToast,
 } from "../../utils/toast";
+import { PERMISSIONS } from "../../constants/permissions";
+import { useCan } from "../../hooks/useCurrentUser";
 import { t } from "../../i18n";
 function FeatureManager({
   open,
   onClose,
 }) {
+  const canDelete = useCan()(PERMISSIONS.propertiesDelete);
   const [featureName, setFeatureName] = useState("");
   const [featureNameEn, setFeatureNameEn] = useState("");
 const [editingFeature, setEditingFeature] = useState(null);
@@ -250,7 +253,7 @@ useEffect(() => {
                           />
                         </button>
 
-                        <button
+                        {canDelete && <button
                           onClick={() =>
                             handleDelete(feature.id)
                           }
@@ -260,7 +263,7 @@ useEffect(() => {
                             size={18}
                             color="#DC2626"
                           />
-                        </button>
+                        </button>}
 
                       </div>
 

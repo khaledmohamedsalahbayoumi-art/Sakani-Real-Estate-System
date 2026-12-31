@@ -10,6 +10,8 @@ import {
   Plus,
 } from "lucide-react";
 
+import { PERMISSIONS } from "../constants/permissions";
+import { useCan } from "../hooks/useCurrentUser";
 import CategoryDetailsHeader from "../components/categories/CategoryDetailsHeader";
 import PropertyTable from "../components/properties/PropertyTable";
 import PropertyForm from "../components/properties/PropertyForm";
@@ -37,6 +39,8 @@ function CategoryDetails() {
   const { id } = useParams();
 
   // Active Tab: "properties" or "types"
+  const can = useCan();
+  const canManageProperties = can(PERMISSIONS.propertiesManage);
   const [activeTab, setActiveTab] = useState("properties");
 
   // Category Info
@@ -187,10 +191,10 @@ function CategoryDetails() {
         categoryName={category?.name || (loading ? t("جارٍ التحميل...") : t("القسم"))}
         propertiesCount={properties.length}
         activeTab={activeTab}
-        onAddProperty={() => {
+        onAddProperty={canManageProperties && (() => {
           setSelectedProperty(null);
           setOpenPropertyForm(true);
-        }}
+        })}
         onAddType={() => {
           setSelectedType(null);
           setOpenTypeForm(true);
@@ -363,7 +367,7 @@ function CategoryDetails() {
               <p className="text-zinc-500 text-sm max-w-md mx-auto mb-6">
                 {t("يمكنك إضافة أول عقار داخل قسم")} "{category?.name}" {t("مباشرة وسينعكس فورياً في الموقع والاستور ولوحة التحكم.")}
               </p>
-              <button
+              {canManageProperties && <button
                 onClick={() => {
                   setSelectedProperty(null);
                   setOpenPropertyForm(true);
@@ -373,18 +377,18 @@ function CategoryDetails() {
               >
                 <Plus size={18} />
                 {t("إضافة عقار لهذا القسم الآن")}
-              </button>
+              </button>}
             </div>
           ) : (
             <PropertyTable
               properties={filteredProperties}
               onPreview={(p) => setPreviewProperty(p)}
-              onEdit={(p) => {
+              onEdit={canManageProperties && ((p) => {
                 setSelectedProperty(p);
                 setOpenPropertyForm(true);
-              }}
-              onDelete={handleDeleteProperty}
-              onStatusChange={handleStatusChange}
+              })}
+              onDelete={can(PERMISSIONS.propertiesDelete) && handleDeleteProperty}
+              onStatusChange={canManageProperties && handleStatusChange}
             />
           )}
         </div>

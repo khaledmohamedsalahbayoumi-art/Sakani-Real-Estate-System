@@ -14,6 +14,8 @@ class PropertyImage extends Model
 
     'image_public_id',
 
+    'sort_order',
+
 ];
 
     public function property()

@@ -8,12 +8,18 @@ use App\Models\ContactMessage;
 use App\Models\NeedRequest;
 use App\Models\Location;
 use App\Models\Property;
+use App\Models\PropertySubmission;
 use App\Models\Reservation;
+use App\Support\LeadStage;
+use App\Support\Permissions;
+use Illuminate\Http\Request;
 
 class StatisticsController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $seesReservations = $request->user()->hasPermission(Permissions::RESERVATIONS_MANAGE);
+
         $cards = [
             'properties'   => Property::count(),
             'reservations' => Reservation::count(),
@@ -37,17 +43,12 @@ class StatisticsController extends Controller
             });
 
         // حالة طلبات الحجز
-        $statusLabels = [
-            'pending'   => 'قيد الانتظار',
-            'contacted' => 'تم التواصل',
-        ];
-
         $reservationStatus = Reservation::selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->get()
-            ->map(function ($row) use ($statusLabels) {
+            ->map(function ($row) {
                 return [
-                    'name'  => $statusLabels[$row->status] ?? $row->status,
+                    'name'  => LeadStage::LABELS[$row->status] ?? $row->status,
                     'value' => $row->total,
                 ];
             });
@@ -64,11 +65,11 @@ class StatisticsController extends Controller
             ]);
         });
 
-        Reservation::latest()->take(5)->get()->each(function ($r) use ($activity) {
+        Reservation::latest()->take(5)->get()->each(function ($r) use ($activity, $seesReservations) {
             $activity->push([
                 'type'        => 'reservation',
                 'title'       => 'تم استلام طلب حجز جديد',
-                'description' => $r->name,
+                'description' => $seesReservations ? $r->name : '',
                 'time'        => $r->created_at,
             ]);
         });
@@ -161,6 +162,7 @@ $saleRatio = $totalProperties > 0
             ['key' => 'reservations', 'name' => 'طلبات الحجز', 'value' => Reservation::count()],
             ['key' => 'need_requests', 'name' => 'طلبات محتاج إيه', 'value' => NeedRequest::count()],
             ['key' => 'contact', 'name' => 'رسائل التواصل', 'value' => ContactMessage::count()],
+            ['key' => 'property_submissions', 'name' => 'عقارات معروضة من أصحابها', 'value' => PropertySubmission::count()],
         ];
     }
 

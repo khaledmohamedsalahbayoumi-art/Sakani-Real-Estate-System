@@ -20,6 +20,12 @@ export const uploadPropertyImage = async (propertyId, imageUrl, imagePublicId) =
   return response.data;
 };
 
+/** @param {number[]} ids image ids in the wanted order; the first one is the main photo */
+export const reorderPropertyImages = async (propertyId, ids) => {
+  const response = await api.put(`/properties/${propertyId}/images/order`, { ids });
+  return response.data;
+};
+
 export const deletePropertyImage = async (id) => {
   const response = await api.delete(`/property-images/${id}`);
   return response.data;

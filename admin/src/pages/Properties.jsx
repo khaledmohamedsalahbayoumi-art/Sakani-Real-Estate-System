@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import PropertyHeader from "../components/properties/PropertyHeader";
 import PropertyToolbar from "../components/properties/PropertyToolbar";
 import PropertyTable from "../components/properties/PropertyTable";
+import { PERMISSIONS } from "../constants/permissions";
+import { useCan } from "../hooks/useCurrentUser";
 import PropertyForm from "../components/properties/PropertyForm";
 import FeatureManager from "../components/properties/FeatureManager";
 import {
@@ -19,8 +21,29 @@ import {
 } from "../utils/toast";
 import { getCategories } from "../services/categoryService";
 import { getLocations } from "../services/locationService";
+import { STATUS_LABELS } from "../constants/propertyOptions";
+import { formatDateTime } from "../utils/dates";
+import { exportExcel } from "../utils/exportExcel";
 import { t } from "../i18n";
+
+const EXPORT_COLUMNS = [
+  { title: t("كود العقار"), value: (p) => p.code },
+  { title: t("اسم العقار"), value: (p) => p.title, width: 34 },
+  { title: t("القسم"), value: (p) => p.category?.name },
+  { title: t("نوع العقار"), value: (p) => p.property_type?.name },
+  { title: t("المكان"), value: (p) => p.location?.name },
+  { title: t("السعر"), value: (p) => Number(p.price) },
+  { title: t("المساحة"), value: (p) => p.area },
+  { title: t("الغرف"), value: (p) => p.rooms },
+  { title: t("الحمامات"), value: (p) => p.bathrooms },
+  { title: t("الدور"), value: (p) => p.floor },
+  { title: t("الحالة"), value: (p) => STATUS_LABELS[p.status]?.text },
+  { title: t("المشاهدات"), value: (p) => p.views },
+  { title: t("تاريخ الإضافة"), value: (p) => formatDateTime(p.created_at), width: 26 },
+];
+
 function Properties() {
+  const can = useCan();
   const [search, setSearch] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
@@ -89,9 +112,9 @@ useEffect(() => {
   
 
   const filteredProperties = properties.filter((property) => {
-    const matchSearch = property.title
-      .toLowerCase()
-      .includes(search.toLowerCase());
+    const matchSearch = [property.title, property.code].some((text) =>
+      text.toLowerCase().includes(search.trim().toLowerCase())
+    );
 
     const matchType = !type || property.category?.name === type;
     const matchStatus = !status || property.status === status;
@@ -108,6 +131,7 @@ useEffect(() => {
     setOpenForm(true);
   }}
   onOpenFeatures={() => setOpenFeatures(true)}
+  onExport={() => exportExcel("properties", EXPORT_COLUMNS, filteredProperties)}
 />
 
       <PropertyToolbar
@@ -136,7 +160,7 @@ useEffect(() => {
           setSelectedProperty(property);
           setOpenForm(true);
         }}
-       onDelete={async (id) => {
+       onDelete={can(PERMISSIONS.propertiesDelete) && (async (id) => {
 
   const result = await Swal.fire({
 
@@ -177,7 +201,7 @@ useEffect(() => {
 
   }
 
-}}
+})}
        onStatusChange={async (id, status) => {
 
   try {

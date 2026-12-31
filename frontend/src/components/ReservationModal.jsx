@@ -1,12 +1,25 @@
 import { useState } from "react";
-import { X, User, Phone, MapPin, CheckCircle2, Home, MessageSquare } from "lucide-react";
+import { X, User, Phone, MapPin, CheckCircle2, Home, MessageSquare, CalendarClock } from "lucide-react";
 import { COFFEE } from "../constants/constants";
 import { SAMPLE_IMG, fmtPrice, isValidPhone, optimizeImage, toPhoneInput } from "../utils/helpers";
 import { createReservation } from "../services/reservationService";
-import { t, tl } from "../i18n";
+import { viewingDayRange, viewingHours } from "../utils/viewingTimes";
+import { locale, t, tl } from "../i18n";
+
+const EMPTY_FORM = { name: "", phone: "", message: "", day: "", time: "" };
+
+const formatHour = (time) =>
+  new Date(`2000-01-01T${time}`).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+
+/** The server explains a refused viewing time (taken, too late) in Arabic. */
+function errorText(error) {
+  if (error.response?.status === 429) return t("عدد الطلبات كتير، حاول تاني بعد شوية.");
+  const refusedTime = error.response?.data?.errors?.viewing_at?.[0];
+  return refusedTime ? t(refusedTime) : t("تعذر إرسال الطلب، حاول مرة أخرى.");
+}
 
 function ReservationModal({ open, property, onClose }) {
-  const [form, setForm] = useState({ name: "", phone: "", message: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -22,6 +35,10 @@ function ReservationModal({ open, property, onClose }) {
     const { name, value } = e.target;
     setForm({ ...form, [name]: name === "phone" ? toPhoneInput(value) : value });
   };
+
+  // The hours depend on the day, so a new day needs a new choice.
+  const handleDayChange = (e) => setForm({ ...form, day: e.target.value, time: "" });
+  const dayRange = viewingDayRange();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,17 +57,14 @@ function ReservationModal({ open, property, onClose }) {
         name: form.name,
         phone: form.phone,
         message: form.message,
+        viewing_at: form.day && form.time ? `${form.day}T${form.time}` : null,
       });
 
       window.dispatchEvent(new CustomEvent("sakani:refresh-notifications"));
       setSuccess(true);
     } catch (err) {
       console.error(err);
-      setError(
-        err.response?.status === 429
-          ? t("عدد الطلبات كتير، حاول تاني بعد شوية.")
-          : t("تعذر إرسال الطلب، حاول مرة أخرى.")
-      );
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }
@@ -59,7 +73,7 @@ function ReservationModal({ open, property, onClose }) {
   const handleClose = () => {
     setSuccess(false);
     setError("");
-    setForm({ name: "", phone: "", message: "" });
+    setForm(EMPTY_FORM);
     onClose();
   };
 
@@ -208,6 +222,40 @@ function ReservationModal({ open, property, onClose }) {
                     />
                   </div>
                 </div>
+
+                <fieldset>
+                  <legend className="flex items-center gap-1.5 text-xs font-bold text-zinc-500 mb-2 px-1">
+                    <CalendarClock className="w-4 h-4" aria-hidden="true" />
+                    {t("ميعاد المعاينة")} <span className="font-normal">{t("(اختياري)")}</span>
+                  </legend>
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="date"
+                      aria-label={t("يوم المعاينة")}
+                      min={dayRange.min}
+                      max={dayRange.max}
+                      value={form.day}
+                      onChange={handleDayChange}
+                      className="w-full border rounded-2xl py-2 min-h-12 px-4 text-[15px] outline-none transition focus:ring-2 bg-white"
+                      style={{ borderColor: "#E4E4E7" }}
+                    />
+                    <select
+                      name="time"
+                      aria-label={t("ساعة المعاينة")}
+                      value={form.time}
+                      onChange={handleChange}
+                      disabled={!form.day}
+                      required={Boolean(form.day)}
+                      className="w-full border rounded-2xl py-2 min-h-12 px-4 text-[15px] outline-none transition focus:ring-2 bg-white disabled:bg-zinc-100"
+                      style={{ borderColor: "#E4E4E7" }}
+                    >
+                      <option value="">{t("الساعة")}</option>
+                      {form.day && viewingHours(form.day).map((time) => (
+                        <option key={time} value={time}>{formatHour(time)}</option>
+                      ))}
+                    </select>
+                  </div>
+                </fieldset>
 
                 <div>
                   <label className="block text-xs font-bold text-zinc-500 mb-2 px-1">

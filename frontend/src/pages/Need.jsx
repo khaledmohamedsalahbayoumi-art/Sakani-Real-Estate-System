@@ -41,7 +41,7 @@ const options = [
     key: "sell",
     label: t("عايز تعرض عقارك"),
     icon: Tag,
-    text: t("تواصل معنا لعرض شقتك أو عقارك وتسويقه لأكبر قاعدة مشترين"),
+    text: t("ابعت بيانات وصور عقارك، وهنراجعها ونعرضه على الموقع."),
   },
 ];
   return (
@@ -66,7 +66,7 @@ const options = [
                 type="button"
                onClick={() => {
                 if (o.key === "sell") {
-                  navigate("/contact");
+                  navigate("/list-property");
                 } else {
                     setRequestType(o.key);
                     setOpenModal(true);

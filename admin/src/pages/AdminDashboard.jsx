@@ -13,10 +13,13 @@ import RecentReservations from "../components/dashboard/RecentReservations";
 import Charts from "../components/dashboard/Charts";
 
 import { COFFEE } from "../constants/constants";
+import { PERMISSIONS } from "../constants/permissions";
+import { useCan } from "../hooks/useCurrentUser";
 import { getDashboardData } from "../services/dashboardService";
 import { t } from "../i18n";
 
 function AdminDashboard() {
+  const canSeeReservations = useCan()(PERMISSIONS.reservationsManage);
   const [counts, setCounts] = useState({
     properties: 0,
     reservations: 0,
@@ -79,11 +82,11 @@ function AdminDashboard() {
           icon={Building2}
         />
 
-        <StatCard
+        {canSeeReservations && <StatCard
           title={t("طلبات الحجز")}
           value={loading ? "..." : counts.reservations}
           icon={ClipboardList}
-        />
+        />}
 
         <StatCard
           title={t("الأقسام")}
@@ -105,7 +108,7 @@ function AdminDashboard() {
 
         <RecentProperties properties={recentProperties} loading={loading} />
 
-        <RecentReservations reservations={recentReservations} loading={loading} />
+        {canSeeReservations && <RecentReservations reservations={recentReservations} loading={loading} />}
 
       </div>
 
@@ -114,6 +117,7 @@ function AdminDashboard() {
       <Charts
         monthlyStats={monthlyStats}
         categoryDistribution={categoryDistribution}
+        showReservations={canSeeReservations}
         loading={loading}
       />
 

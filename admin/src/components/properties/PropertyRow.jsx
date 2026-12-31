@@ -29,6 +29,7 @@ function PropertyRow({
 
       <td className="px-4 py-4 font-bold text-zinc-800 truncate" title={property.title}>
         {property.title}
+        <span className="block text-xs font-bold text-teal-800" dir="ltr">{property.code}</span>
       </td>
 
       <td className="px-4 py-4 whitespace-nowrap">
@@ -46,7 +47,7 @@ function PropertyRow({
       <td className="px-4 py-4">
         <PropertyStatus
           value={property.status}
-          onChange={(status) => onStatusChange(property.id, status)}
+          onChange={onStatusChange && ((status) => onStatusChange(property.id, status))}
         />
       </td>
 
@@ -59,19 +60,19 @@ function PropertyRow({
             <Eye size={18} color={COFFEE.dark} />
           </button>
 
-          <button
+          {onEdit && <button
             onClick={() => onEdit(property)}
             className="w-9 h-9 rounded-lg hover:bg-teal-50 flex items-center justify-center transition"
           >
             <Pencil size={18} color={COFFEE.gold} />
-          </button>
+          </button>}
 
-          <button
+          {onDelete && <button
             onClick={() => onDelete(property.id)}
             className="w-9 h-9 rounded-lg hover:bg-red-50 flex items-center justify-center transition"
           >
             <Trash2 size={18} color="#DC2626" />
-          </button>
+          </button>}
         </div>
       </td>
     </tr>

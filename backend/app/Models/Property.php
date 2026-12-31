@@ -36,6 +36,35 @@ class Property extends Model
         'featured',
     ];
 
+    protected $appends = ['code'];
+
+    /** Codes start at SK-101, so the first ones do not look unused. */
+    private const CODE_PREFIX = 'SK-';
+    private const CODE_OFFSET = 100;
+
+    protected static function booted(): void
+    {
+        // The database would drop these by itself, but leave their notes behind.
+        static::deleting(fn (self $property) => $property->reservations()->get()->each->delete());
+    }
+
+    /** Short name for the phone: "SK-105". */
+    public function getCodeAttribute(): ?string
+    {
+        return $this->id ? self::CODE_PREFIX.($this->id + self::CODE_OFFSET) : null;
+    }
+
+    /** Property id behind a typed code ("SK-105", "sk105"), or null when it is not one. */
+    public static function idFromCode(string $text): ?int
+    {
+        return preg_match('/^\s*sk[\s-]*(\d{1,9})\s*$/i', $text, $found) ? (int) $found[1] - self::CODE_OFFSET : null;
+    }
+
+    public function reservations()
+    {
+        return $this->hasMany(Reservation::class);
+    }
+
     public function category()
     {
         return $this->belongsTo(Category::class);
@@ -53,7 +82,7 @@ class Property extends Model
 
     public function images()
     {
-        return $this->hasMany(PropertyImage::class);
+        return $this->hasMany(PropertyImage::class)->orderBy('sort_order')->orderBy('id');
     }
 
     public function amenities()
@@ -80,15 +109,7 @@ class Property extends Model
             return $query->where('category_id', $category);
         }
 
-        $names = match ($category) {
-            'buy', 'sell' => ['buy', 'sell', 'شراء', 'بيع'],
-            'rent' => ['rent', 'إيجار'],
-            default => [$category],
-        };
-
-        return $query->whereHas('category', function ($sub) use ($names) {
-            $sub->whereIn('slug', $names)->orWhereIn('name', $names);
-        });
+        return $query->whereHas('category', fn ($sub) => $sub->forListing($category));
     }
 
     /** Apply the validated search filters from the listing pages. */
@@ -113,6 +134,11 @@ class Property extends Model
         $query->when($filters['featured'] ?? null, fn ($q) => $q->where('featured', true));
         $query->when($filters['exclude'] ?? null, fn ($q, $id) => $q->whereKeyNot($id));
         $query->when($filters['q'] ?? null, function ($q, $term) {
+            $id = self::idFromCode($term);
+            if ($id !== null) {
+                return $q->whereKey($id);
+            }
+
             $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $term) . '%';
             $q->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like));
         });

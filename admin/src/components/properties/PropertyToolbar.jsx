@@ -41,7 +41,7 @@ locations = [],
             />
             <input
               type="text"
-              placeholder={t("ابحث باسم العقار...")}
+              placeholder={t("ابحث باسم العقار أو كوده...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full rounded-xl border border-zinc-300 ps-12 pe-4 py-3.5 text-base outline-none focus:border-teal-700 focus:ring-2 focus:ring-teal-100 transition"

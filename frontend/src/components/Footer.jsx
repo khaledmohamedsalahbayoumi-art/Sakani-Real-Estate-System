@@ -67,6 +67,7 @@ function Footer() {
     { label: t("شراء"), path: "/buy" },
     { label: t("إيجار"), path: "/rent" },
     { label: t("محتاج اي؟"), path: "/need" },
+    { label: t("اعرض عقارك"), path: "/list-property" },
   ];
 
   const cleanWhatsapp = toWhatsAppNumber(settings.whatsapp || "201001234567");

@@ -6,24 +6,30 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Location;
 use App\Models\Property;
+use App\Models\PropertySubmission;
 use App\Models\Reservation;
 use App\Models\NeedRequest;
 use App\Models\ContactMessage;
+use App\Support\Permissions;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        // Reservations hold customers' names and phones.
+        $seesReservations = $request->user()->hasPermission(Permissions::RESERVATIONS_MANAGE);
+
         $counts = [
             'properties'   => Property::count(),
             'locations'    => Location::count(),
             'categories'   => Category::count(),
-            'reservations' => Reservation::count(),
+            'reservations' => $seesReservations ? Reservation::count() : 0,
         ];
 
         $recentProperties   = Property::latest()->take(5)->get();
-        $recentReservations = Reservation::latest()->take(5)->get();
+        $recentReservations = $seesReservations ? Reservation::latest()->take(5)->get() : [];
 
         // آخر 6 شهور (بما فيهم الشهر الحالي)
         $months = collect(range(5, 0))->map(function ($i) {
@@ -37,10 +43,12 @@ class DashboardController extends Controller
             ->groupBy(fn ($p) => $p->created_at->format('Y-m'))
             ->map->count();
 
-        $reservationsMonthly = Reservation::where('created_at', '>=', $startDate)
-            ->get(['created_at'])
-            ->groupBy(fn ($r) => $r->created_at->format('Y-m'))
-            ->map->count();
+        $reservationsMonthly = $seesReservations
+            ? Reservation::where('created_at', '>=', $startDate)
+                ->get(['created_at'])
+                ->groupBy(fn ($r) => $r->created_at->format('Y-m'))
+                ->map->count()
+            : [];
 
         $monthlyStats = $months->map(function ($month) use ($propertiesMonthly, $reservationsMonthly) {
             return [
@@ -71,9 +79,11 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function notifications()
+    public function notifications(Request $request)
     {
-        $reservations = Reservation::with('property:id,title')
+        $user = $request->user();
+
+        $reservations = !$user->hasPermission(Permissions::RESERVATIONS_MANAGE) ? collect() : Reservation::with('property:id,title')
             ->latest()
             ->take(15)
             ->get()
@@ -92,7 +102,7 @@ class DashboardController extends Controller
                 ];
             });
 
-        $needs = NeedRequest::latest()
+        $needs = !$user->hasPermission(Permissions::NEEDS_MANAGE) ? collect() : NeedRequest::latest()
             ->take(15)
             ->get()
             ->map(function ($n) {
@@ -116,7 +126,7 @@ class DashboardController extends Controller
                 ];
             });
 
-        $messages = ContactMessage::latest()
+        $messages = !$user->hasPermission(Permissions::MESSAGES_MANAGE) ? collect() : ContactMessage::latest()
             ->take(15)
             ->get()
             ->map(function ($m) {
@@ -134,7 +144,24 @@ class DashboardController extends Controller
                 ];
             });
 
-        $all = $reservations->concat($needs)->concat($messages)
+        $offers = !$user->hasPermission(Permissions::SUBMISSIONS_MANAGE) ? collect() : PropertySubmission::with(['propertyType', 'location'])
+            ->latest()
+            ->take(15)
+            ->get()
+            ->map(fn (PropertySubmission $s) => [
+                'id'          => 'offer_' . $s->id,
+                'entity_id'   => $s->id,
+                'category'    => 'offer',
+                'title'       => 'عقار معروض من مالكه',
+                'client_name' => $s->name,
+                'phone'       => $s->phone,
+                'subtitle'    => trim(($s->propertyType->name ?? 'عقار') . ($s->location ? ' في ' . $s->location->name : '')),
+                'status'      => $s->status,
+                'link'        => '/dashboard/property-submissions',
+                'created_at'  => $s->created_at->toISOString(),
+            ]);
+
+        $all = $reservations->concat($needs)->concat($messages)->concat($offers)
             ->sortByDesc('created_at')
             ->values()
             ->take(25);
@@ -146,6 +173,7 @@ class DashboardController extends Controller
                 'reservations' => $reservations->count(),
                 'needs'        => $needs->count(),
                 'messages'     => $messages->count(),
+                'offers'       => $offers->count(),
             ]
         ]);
     }

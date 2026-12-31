@@ -1,42 +1,19 @@
 import { Eye, Trash2 } from "lucide-react";
 import { COFFEE } from "../../../constants/constants";
 import { locale, t } from "../../../i18n";
+import LeadOwnerCell from "../../leads/LeadOwnerCell";
+import StageBadge from "../../leads/StageBadge";
 
 function NeedRequestRow({
   request,
   onView,
   onDelete,
 }) {
-  const statusMap = {
-    new: {
-      text: t("طلب جديد"),
-      bg: "bg-yellow-100",
-      color: "text-yellow-700",
-    },
-    contacted: {
-      text: t("تم التواصل"),
-      bg: "bg-blue-100",
-      color: "text-blue-700",
-    },
-    completed: {
-      text: t("تم توفير عقار"),
-      bg: "bg-green-100",
-      color: "text-green-700",
-    },
-    cancelled: {
-      text: t("ملغي"),
-      bg: "bg-red-100",
-      color: "text-red-700",
-    },
-  };
-
   const requestTypeMap = {
     rent: t("إيجار"),
     buy: t("شراء"),
     sell: t("بيع"),
   };
-
-  const status = statusMap[request.status] || statusMap.new;
 
   // ⚠️ نفس ملاحظة المودال: لو الاسم بيطلع فاضي في الجدول برضو،
   // المشكلة إن request.customerName مش نفس اسم الحقل في الداتا الحقيقية.
@@ -78,11 +55,11 @@ function NeedRequestRow({
       <td className="px-4 py-4">{request.budget}</td>
 
       <td className="px-4 py-4">
-        <span
-          className={`px-4 py-2 rounded-full text-sm font-bold ${status.bg} ${status.color}`}
-        >
-          {status.text}
-        </span>
+        <StageBadge status={request.status} />
+      </td>
+
+      <td className="px-4 py-4">
+        <LeadOwnerCell lead={request} />
       </td>
 
       <td className="px-4 py-4">{formattedDate}</td>
@@ -96,12 +73,12 @@ function NeedRequestRow({
             <Eye size={18} color={COFFEE.dark} />
           </button>
 
-          <button
+          {onDelete && <button
             onClick={() => onDelete(request.id)}
             className="w-10 h-10 rounded-lg hover:bg-red-50 flex items-center justify-center transition"
           >
             <Trash2 size={18} color="#DC2626" />
-          </button>
+          </button>}
         </div>
       </td>
     </tr>

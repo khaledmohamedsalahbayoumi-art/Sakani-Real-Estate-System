@@ -59,6 +59,8 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'username' => $user->username,
                 'role' => $user->role,
+                'position' => $user->position,
+                'permissions' => $user->permissions,
             ]
         ]);
     }

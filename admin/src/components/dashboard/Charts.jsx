@@ -27,7 +27,7 @@ function formatMonth(monthStr) {
   return MONTH_NAMES[month] || monthStr;
 }
 
-function Charts({ monthlyStats = [], categoryDistribution = [], loading = false }) {
+function Charts({ monthlyStats = [], categoryDistribution = [], loading = false, showReservations = true }) {
   const chartData = monthlyStats.map((item) => ({
     ...item,
     monthLabel: formatMonth(item.month),
@@ -74,13 +74,13 @@ function Charts({ monthlyStats = [], categoryDistribution = [], loading = false 
                     stroke="#115E59"
                     strokeWidth={2}
                   />
-                  <Line
+                  {showReservations && <Line
                     type="monotone"
                     dataKey="reservations"
                     name={t("طلبات الحجز")}
                     stroke="#5EAAA3"
                     strokeWidth={2}
-                  />
+                  />}
                 </LineChart>
               </ResponsiveContainer>
             ) : (

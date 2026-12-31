@@ -11,7 +11,7 @@ use Illuminate\Http\Response;
  */
 class SitemapController extends Controller
 {
-    private const STATIC_PAGES = ['/', '/rent', '/buy', '/sell', '/need', '/contact'];
+    private const STATIC_PAGES = ['/', '/rent', '/buy', '/sell', '/need', '/list-property', '/contact'];
 
     public function __invoke(): Response
     {

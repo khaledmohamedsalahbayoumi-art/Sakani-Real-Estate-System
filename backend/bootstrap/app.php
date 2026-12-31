@@ -4,8 +4,10 @@
     use Illuminate\Foundation\Configuration\Exceptions;
     use Illuminate\Foundation\Configuration\Middleware;
     use Illuminate\Http\Request;
+    use Illuminate\Routing\Middleware\SubstituteBindings;
     use App\Http\Middleware\AdminMiddleware;
     use App\Http\Middleware\SecurityHeaders;
+    use App\Http\Middleware\StaffMiddleware;
 
     return Application::configure(basePath: dirname(__DIR__))
         ->withRouting(
@@ -18,7 +20,13 @@
 
     $middleware->alias([
         'admin' => AdminMiddleware::class,
+        'staff' => StaffMiddleware::class,
     ]);
+
+    // Check access before looking up the record, so a refusal does not reveal
+    // which ids exist.
+    $middleware->prependToPriorityList(SubstituteBindings::class, AdminMiddleware::class);
+    $middleware->prependToPriorityList(SubstituteBindings::class, StaffMiddleware::class);
 
     $middleware->append(SecurityHeaders::class);
 

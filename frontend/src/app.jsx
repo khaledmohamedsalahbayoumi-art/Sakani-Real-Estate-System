@@ -19,6 +19,8 @@ import FavoritesDrawer from "./components/FavoritesDrawer";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
 import ScrollToTop from "./components/ScrollToTop";
 import AppRoutes from "./routes/AppRoutes";
+import CompareBar from "./components/CompareBar";
+import { CompareContext, useCompareState } from "./hooks/useCompare";
 import { t } from "./i18n";
 
 /* -------------------------------------------------------------------- */
@@ -32,6 +34,7 @@ export default function App() {
   const [reservationOpen, setReservationOpen] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
   const [transitioning] = useState(false);
+  const compare = useCompareState();
 
   const refreshProperties = useCallback(async () => {
     try {
@@ -79,6 +82,7 @@ export default function App() {
 
 
   return (
+    <CompareContext.Provider value={compare}>
     <div style={{ backgroundColor: COFFEE.creamSoft, minHeight: "100vh" }}>
       {/* شريط تحميل علوي عند تبديل الصفحات */}
       <div
@@ -130,6 +134,8 @@ export default function App() {
  <Footer />
       <FloatingWhatsApp />
       <ScrollToTop />
+      <CompareBar />
     </div>
+    </CompareContext.Provider>
   );
 }

@@ -16,11 +16,11 @@ class SecurityLogTest extends TestCase
     public function test_logins_are_recorded_without_the_typed_secrets(): void
     {
         config(['logging.channels.security' => ['driver' => 'monolog', 'handler' => TestHandler::class]]);
-        $this->makeAdmin('khaled', 'right-password-1');
+        $this->makeAdmin('khaled', self::password());
 
         $this->postJson('/api/login', ['username' => 'typed-secret', 'password' => 'typed-secret'])->assertStatus(401);
         $this->postJson('/api/login', ['username' => 'khaled', 'password' => 'typed-secret'])->assertStatus(401);
-        $this->postJson('/api/login', ['username' => 'khaled', 'password' => 'right-password-1'])->assertOk();
+        $this->postJson('/api/login', ['username' => 'khaled', 'password' => self::password()])->assertOk();
 
         $records = Log::channel(SecurityLog::CHANNEL)->getLogger()->getHandlers()[0]->getRecords();
 

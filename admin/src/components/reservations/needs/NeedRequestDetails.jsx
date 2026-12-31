@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import {
   X,
   User,
@@ -8,15 +9,18 @@ import {
   Home,
 } from "lucide-react";
 import { COFFEE } from "../../../constants/constants";
+import { getMatchingProperties, needRequestLeads } from "../../../services/leadService";
+import { fmtPrice, optimizeImage } from "../../../utils/helpers";
 import { t } from "../../../i18n";
+import LeadFollowUp from "../../leads/LeadFollowUp";
+import MatchList from "../../leads/MatchList";
 
 function NeedRequestDetails({
   request,
   onClose,
-  onSaveStatus,
+  assignees,
+  onChange,
 }) {
-  if (!request) return null;
-
   // ⚠️ مهم: request.customerName كان فاضي عشان الحقل مش موجود بالاسم ده في الداتا الحقيقية.
   // حطيت fallback لأشهر الأسماء المحتملة. لو لسه فاضي، افتح الـ console واعمل
   // console.log(request) عشان تشوف اسم الحقل الصح وابعتهولي.
@@ -33,11 +37,7 @@ function NeedRequestDetails({
     sell: t("بيع"),
   };
 
-  const isContacted = request.status === "contacted";
-
-  const handleMarkContacted = () => {
-    onSaveStatus("contacted");
-  };
+  const loadMatches = useCallback(() => getMatchingProperties(request.id), [request.id]);
 
   return (
     <div
@@ -46,7 +46,7 @@ function NeedRequestDetails({
       <div className="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
         <div
-          className="flex items-center justify-between px-8 py-6"
+          className="sticky top-0 z-10 flex items-center justify-between px-8 py-6"
           style={{ backgroundColor: COFFEE.dark }}
         >
           <h2 className="text-2xl font-extrabold text-white">
@@ -62,6 +62,8 @@ function NeedRequestDetails({
         </div>
 
         <div className="p-8 space-y-10">
+          <LeadFollowUp lead={request} service={needRequestLeads} assignees={assignees} onChange={onChange} />
+
           {/* بيانات العميل */}
           <div>
             <h3 className="text-xl font-bold mb-5 flex items-center gap-2">
@@ -109,12 +111,13 @@ function NeedRequestDetails({
               </div>
 
               <div>
-                <label className="text-zinc-500 block mb-1">
-                  {t("نوع التشطيب")}
-                </label>
-                <div className="font-bold">
-                  {request.finishType || t("غير محدد")}
-                </div>
+                <label className="text-zinc-500 block mb-1">{t("نوع العقار")}</label>
+                <div className="font-bold">{request.property_type || t("غير محدد")}</div>
+              </div>
+
+              <div>
+                <label className="text-zinc-500 block mb-1">{t("المساحة")}</label>
+                <div className="font-bold">{request.area || t("غير محدد")}</div>
               </div>
 
               <div>
@@ -157,27 +160,30 @@ function NeedRequestDetails({
             </div>
           </div>
 
-          {/* تغيير الحالة - زرار واحد بس */}
-          <div>
-            <h3 className="text-xl font-bold mb-4">{t("حالة الطلب")}</h3>
-
-            <button
-              onClick={handleMarkContacted}
-              disabled={isContacted}
-              className={`px-8 py-4 rounded-xl font-bold w-full md:w-auto transition ${
-                isContacted
-                  ? "bg-zinc-200 text-zinc-500 cursor-not-allowed"
-                  : ""
-              }`}
-              style={
-                !isContacted
-                  ? { backgroundColor: COFFEE.gold, color: COFFEE.onAccent }
-                  : {}
-              }
-            >
-              {isContacted ? t("تم التواصل بالفعل") : t("تم التواصل")}
-            </button>
-          </div>
+          <MatchList
+            title={t("عقارات مناسبة للعميل")}
+            emptyText={t("مفيش عقار متاح مناسب للطلب ده دلوقتي")}
+            load={loadMatches}
+            renderItem={(property) => (
+              <div className="flex items-center gap-4">
+                {property.images?.length > 0 && (
+                  <img
+                    src={optimizeImage(property.images[0].image_url, 80)}
+                    alt=""
+                    className="w-20 h-14 rounded-lg object-cover bg-zinc-100"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p className="font-bold text-zinc-800">
+                    {property.title} <span className="text-sm text-teal-800" dir="ltr">{property.code}</span>
+                  </p>
+                  <p className="text-sm text-zinc-600">
+                    {fmtPrice(property.price)} · {property.location?.name} · {property.area} {t("م²")}
+                  </p>
+                </div>
+              </div>
+            )}
+          />
 
           {/* Buttons */}
           <div className="flex justify-end gap-3">

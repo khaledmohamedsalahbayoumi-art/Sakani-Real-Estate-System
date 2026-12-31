@@ -11,9 +11,6 @@ class AccountSecurityTest extends TestCase
 {
     use MakesSakaniData, RefreshDatabase;
 
-    private const PASSWORD = 'secret-pass-123';
-    private const NEW_PASSWORD = 'brand-new-pass-9';
-
     private function signIn(User $user): string
     {
         return $user->createToken('admin-token')->plainTextToken;
@@ -24,15 +21,15 @@ class AccountSecurityTest extends TestCase
         $this->withToken($this->signIn($this->makeAdmin()));
         $payload = [
             'username' => 'admin',
-            'password' => self::NEW_PASSWORD,
-            'password_confirmation' => self::NEW_PASSWORD,
+            'password' => self::password('new'),
+            'password_confirmation' => self::password('new'),
         ];
 
         $this->putJson('/api/admin/credentials', $payload)
             ->assertStatus(422)->assertJsonValidationErrors('current_password');
         $this->putJson('/api/admin/credentials', $payload + ['current_password' => 'wrong'])
             ->assertStatus(422)->assertJsonValidationErrors('current_password');
-        $this->putJson('/api/admin/credentials', $payload + ['current_password' => self::PASSWORD])
+        $this->putJson('/api/admin/credentials', $payload + ['current_password' => self::password()])
             ->assertOk();
     }
 
@@ -41,18 +38,18 @@ class AccountSecurityTest extends TestCase
         $this->withToken($this->signIn($this->makeAdmin()));
         $change = fn (string $password) => $this->putJson('/api/admin/credentials', [
             'username' => 'admin',
-            'current_password' => self::PASSWORD,
+            'current_password' => self::password(),
             'password' => $password,
             'password_confirmation' => $password,
         ]);
 
-        $change('ab12c')->assertStatus(422)->assertJsonValidationErrors('password');
-        $change('ab12cd')->assertOk();
+        $change(self::password('five', 5))->assertStatus(422)->assertJsonValidationErrors('password');
+        $change(self::password('six', 6))->assertOk();
 
-        $user = ['username' => 'new', 'role' => 'admin', 'current_password' => 'ab12cd'];
-        $this->postJson('/api/users', $user + ['password' => 'ab12c'])
+        $user = ['username' => 'new', 'role' => 'admin', 'current_password' => self::password('six', 6)];
+        $this->postJson('/api/users', $user + ['password' => self::password('five', 5)])
             ->assertStatus(422)->assertJsonValidationErrors('password');
-        $this->postJson('/api/users', $user + ['password' => 'ab12cd'])->assertCreated();
+        $this->postJson('/api/users', $user + ['password' => self::password('six', 6)])->assertCreated();
     }
 
     public function test_managing_users_needs_the_acting_admins_password(): void
@@ -60,9 +57,9 @@ class AccountSecurityTest extends TestCase
         $other = $this->makeAdmin('other');
         $this->withToken($this->signIn($this->makeAdmin()));
 
-        $this->postJson('/api/users', ['username' => 'new', 'password' => self::NEW_PASSWORD])
+        $this->postJson('/api/users', ['username' => 'new', 'password' => self::password('new')])
             ->assertStatus(422)->assertJsonValidationErrors('current_password');
-        $this->putJson("/api/users/{$other->id}", ['username' => 'other', 'password' => self::NEW_PASSWORD])
+        $this->putJson("/api/users/{$other->id}", ['username' => 'other', 'password' => self::password('new')])
             ->assertStatus(422)->assertJsonValidationErrors('current_password');
 
         $this->assertDatabaseMissing('users', ['username' => 'new']);
@@ -70,7 +67,7 @@ class AccountSecurityTest extends TestCase
         $this->deleteJson("/api/users/{$other->id}")
             ->assertStatus(422)->assertJsonValidationErrors('current_password');
         $this->assertDatabaseHas('users', ['id' => $other->id]);
-        $this->deleteJson("/api/users/{$other->id}", ['current_password' => self::PASSWORD])->assertOk();
+        $this->deleteJson("/api/users/{$other->id}", ['current_password' => self::password()])->assertOk();
     }
 
     public function test_username_can_change_without_a_new_password(): void
@@ -80,11 +77,11 @@ class AccountSecurityTest extends TestCase
 
         $this->putJson('/api/admin/credentials', [
             'username' => 'renamed', 'password' => '', 'password_confirmation' => '',
-            'current_password' => self::PASSWORD,
+            'current_password' => self::password(),
         ])->assertOk();
 
         $this->assertSame('renamed', $admin->fresh()->username);
-        $this->postJson('/api/login', ['username' => 'renamed', 'password' => self::PASSWORD])->assertOk();
+        $this->postJson('/api/login', ['username' => 'renamed', 'password' => self::password()])->assertOk();
     }
 
     public function test_successful_logins_do_not_use_up_the_limit(): void
@@ -92,7 +89,7 @@ class AccountSecurityTest extends TestCase
         $this->makeAdmin();
 
         for ($i = 0; $i < 25; $i++) {
-            $this->postJson('/api/login', ['username' => 'admin', 'password' => self::PASSWORD])->assertOk();
+            $this->postJson('/api/login', ['username' => 'admin', 'password' => self::password()])->assertOk();
         }
     }
 
@@ -108,17 +105,17 @@ class AccountSecurityTest extends TestCase
         $try('wrong')->assertStatus(401);
 
         $this->travel(170)->seconds();
-        $try(self::PASSWORD)->assertStatus(429)->assertJsonPath('locked', true);
+        $try(self::password())->assertStatus(429)->assertJsonPath('locked', true);
 
         $this->travel(11)->seconds();
-        $try(self::PASSWORD)->assertOk();
+        $try(self::password())->assertOk();
     }
 
     public function test_password_reset_or_demotion_signs_the_user_out(): void
     {
         $this->withToken($this->signIn($this->makeAdmin()));
         $changes = [
-            'reset' => ['password' => self::NEW_PASSWORD],
+            'reset' => ['password' => self::password('new')],
             'demoted' => ['role' => 'moderator'],
         ];
 
@@ -128,7 +125,7 @@ class AccountSecurityTest extends TestCase
 
             $this->putJson("/api/users/{$target->id}", $change + [
                 'username' => $name,
-                'current_password' => self::PASSWORD,
+                'current_password' => self::password(),
             ])->assertOk();
 
             $this->assertSame(0, $target->tokens()->count(), $name);
@@ -143,8 +140,8 @@ class AccountSecurityTest extends TestCase
 
         $this->putJson("/api/users/{$admin->id}", [
             'username' => 'admin',
-            'password' => self::NEW_PASSWORD,
-            'current_password' => self::PASSWORD,
+            'password' => self::password('new'),
+            'current_password' => self::password(),
         ])->assertOk();
 
         $this->assertSame(1, $admin->tokens()->count());
@@ -159,7 +156,7 @@ class AccountSecurityTest extends TestCase
         $this->putJson("/api/users/{$admin->id}", [
             'username' => 'admin',
             'role' => 'moderator',
-            'current_password' => self::PASSWORD,
+            'current_password' => self::password(),
         ])->assertStatus(422)->assertJsonValidationErrors('role');
 
         $this->assertSame('admin', $admin->fresh()->role);

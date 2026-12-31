@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Property;
 use App\Models\PropertyImage;
+use App\Support\ActivityRecorder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
 class PropertyImageController extends Controller
 {
     public function index()
@@ -34,12 +38,41 @@ class PropertyImageController extends Controller
             'property_id' => $request->property_id,
             'image_url' => $imageUrl,
             'image_public_id' => $publicId,
+            'sort_order' => 1 + (int) PropertyImage::where('property_id', $request->property_id)->max('sort_order'),
         ]);
 
         return response()->json([
             'message' => 'Image added successfully',
             'data' => $image
         ], 201);
+    }
+
+    /** Save the order staff dragged the photos into; the first one is the main photo. */
+    public function reorder(Request $request, Property $property)
+    {
+        $ids = $request->validate([
+            'ids' => 'required|array|max:200',
+            'ids.*' => 'integer|distinct',
+        ])['ids'];
+
+        // Photos added meanwhile by someone else are missing from the list: keep them last.
+        $current = $property->images()->pluck('id')->all();
+        $ordered = array_values(array_unique([...array_intersect($ids, $current), ...$current]));
+
+        DB::transaction(function () use ($ordered) {
+            foreach ($ordered as $position => $id) {
+                PropertyImage::whereKey($id)->update(['sort_order' => $position]);
+            }
+        });
+
+        if ($ordered !== $current) {
+            ActivityRecorder::recordUpdate($property, ['images_order']);
+        }
+
+        return response()->json([
+            'message' => 'Images reordered successfully',
+            'data' => $property->images()->get(),
+        ]);
     }
 
     public function show($id)

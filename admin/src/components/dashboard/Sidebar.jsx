@@ -14,8 +14,12 @@ import {
   LogOut,
   ExternalLink,
   Type,
+  HousePlus,
+  History,
 } from "lucide-react";
 import { COFFEE } from "../../constants/constants";
+import { PERMISSIONS } from "../../constants/permissions";
+import { isAdmin, useCan, useCurrentUser } from "../../hooks/useCurrentUser";
 import { t } from "../../i18n";
 
 /** Public site this panel manages (same Laravel API). */
@@ -31,47 +35,68 @@ const menuItems = [
     title: t("إدارة العقارات"),
     icon: Building2,
     path: "/dashboard/properties",
+    permission: PERMISSIONS.propertiesManage,
   },
   {
     title: t("إدارة الأقسام"),
     icon: FolderTree,
     path: "/dashboard/categories",
+    permission: PERMISSIONS.categoriesManage,
   },
   {
     title: t("إدارة الأماكن"),
     icon: MapPinned,
     path: "/dashboard/locations",
+    permission: PERMISSIONS.locationsManage,
   },
   {
     title: t("طلبات الحجز"),
     icon: ClipboardList,
     path: "/dashboard/reservations",
+    permission: PERMISSIONS.reservationsManage,
   },
   {
     title: t("طلبات محتاج إيه؟"),
     icon: HelpCircle,
     path: "/dashboard/need-requests",
+    permission: PERMISSIONS.needsManage,
+  },
+  {
+    title: t("عقارات معروضة من أصحابها"),
+    icon: HousePlus,
+    path: "/dashboard/property-submissions",
+    permission: PERMISSIONS.submissionsManage,
   },
   {
     title: t("رسائل التواصل"),
     icon: MessageSquare,
     path: "/dashboard/contact-messages",
+    permission: PERMISSIONS.messagesManage,
   },
 
   {
     title: t("الإحصائيات"),
     icon: BarChart3,
     path: "/dashboard/statistics",
+    permission: PERMISSIONS.statisticsView,
   },
   {
     title: t("إدارة المستخدمين"),
     icon: Users,
     path: "/dashboard/users",
+    adminOnly: true,
+  },
+  {
+    title: t("سجل النشاط"),
+    icon: History,
+    path: "/dashboard/activity",
+    adminOnly: true,
   },
   {
     title: t("نصوص الموقع"),
     icon: Type,
     path: "/dashboard/site-texts",
+    permission: PERMISSIONS.siteTextsManage,
   },
   {
     title: t("الإعدادات"),
@@ -81,6 +106,11 @@ const menuItems = [
 ];
 
 function Sidebar() {
+  const can = useCan();
+  const user = useCurrentUser();
+  const visibleItems = menuItems.filter((item) =>
+    item.adminOnly ? isAdmin(user) : can(item.permission)
+  );
 
   return (
     <aside
@@ -112,7 +142,7 @@ function Sidebar() {
         className="flex-1 space-y-2 overflow-y-auto"
         style={{ paddingTop: "24px", paddingBottom: "24px", paddingInlineStart: "16px", paddingInlineEnd: "16px" }}
       >
-        {menuItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
 
           return (

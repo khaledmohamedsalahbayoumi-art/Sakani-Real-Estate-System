@@ -12,12 +12,11 @@ import {
   Paintbrush,
 } from "lucide-react";
 
-import Swal from "sweetalert2";
-
 import { COFFEE } from "../../constants/constants";
-import { updateReservation } from "../../services/reservationService";
+import { reservationLeads } from "../../services/leadService";
 import { optimizeImage } from "../../utils/helpers";
 import { t } from "../../i18n";
+import LeadFollowUp from "../leads/LeadFollowUp";
 
 function InfoRow({ icon: Icon, label, value }) {
   return (
@@ -34,24 +33,11 @@ function InfoRow({ icon: Icon, label, value }) {
   );
 }
 
-const STATUS_MAP = {
-  pending: {
-    label: t("طلب جديد"),
-    bg: "#CCFBF1",
-    text: "#8A6D1D",
-  },
-
-  contacted: {
-    label: t("تم التواصل"),
-    bg: "#DCEFE1",
-    text: "#1F7A3F",
-  },
-};
-
 function ReservationDetails({
   reservation,
   onClose,
-  onSaveStatus,
+  assignees,
+  onChange,
 }) {
   if (!reservation) return null;
 
@@ -62,45 +48,13 @@ function ReservationDetails({
       ? optimizeImage(property.images[0].image_url, 400)
       : "";
 
-  const status = reservation.status || "pending";
-  const statusInfo =
-    STATUS_MAP[status] || STATUS_MAP.pending;
-
-  const handleMarkContacted = async () => {
-    try {
-      await updateReservation(reservation.id, {
-        status: "contacted",
-      });
-
-      onSaveStatus("contacted");
-
-      Swal.fire({
-        icon: "success",
-        title: t("تم"),
-        text: t("تم تحديث حالة الطلب."),
-        timer: 1500,
-        showConfirmButton: false,
-      });
-
-      onClose();
-    } catch (error) {
-      console.error(error);
-
-      Swal.fire({
-        icon: "error",
-        title: t("خطأ"),
-        text: t("تعذر تحديث الحالة."),
-      });
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-[300] bg-black/50 flex items-center justify-center p-6">
 
-      <div className="bg-white rounded-3xl w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl">
+      <div className="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] overflow-y-auto shadow-2xl">
 
         <div
-          className="flex items-center justify-between px-8 py-5 sticky top-0"
+          className="flex items-center justify-between px-8 py-5 sticky top-0 z-10"
           style={{ backgroundColor: COFFEE.dark }}
         >
           <h2 className="text-xl font-extrabold text-white">
@@ -117,15 +71,13 @@ function ReservationDetails({
 
         <div className="p-8 space-y-8">
 
-          <div
-            className="px-5 py-3 rounded-xl font-bold inline-block"
-            style={{
-              background: statusInfo.bg,
-              color: statusInfo.text,
-            }}
-          >
-            {statusInfo.label}
-          </div>
+          <LeadFollowUp
+            lead={reservation}
+            service={reservationLeads}
+            assignees={assignees}
+            onChange={onChange}
+            showViewing
+          />
 
           <div className="grid lg:grid-cols-2 gap-8">
 
@@ -183,6 +135,7 @@ function ReservationDetails({
                 style={{ color: COFFEE.dark }}
               >
                 {property.title}
+                {property.code && <span className="block mt-1 text-sm text-teal-800" dir="ltr">{property.code}</span>}
               </div>
 
               <InfoRow
@@ -249,16 +202,7 @@ function ReservationDetails({
 
           </div>
 
-          <div className="flex justify-between">
-
-            {status === "pending" && (
-              <button
-                onClick={handleMarkContacted}
-                className="px-8 py-3 rounded-xl text-white font-bold bg-green-600 hover:bg-green-700"
-              >
-                {t("تم التواصل")}
-              </button>
-            )}
+          <div className="flex justify-end">
 
             <button
               onClick={onClose}

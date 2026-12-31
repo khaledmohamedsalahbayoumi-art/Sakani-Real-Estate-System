@@ -1,40 +1,44 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { getUser } from "../services/authService";
+import { CurrentUserContext } from "../hooks/useCurrentUser";
 import { t } from "../i18n";
+
+const DASHBOARD_ROLES = ["admin", "moderator"];
 
 function ProtectedRoute({ children }) {
   const [loading, setLoading] = useState(true);
-  const [authorized, setAuthorized] = useState(false);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
     const checkAuth = async () => {
       const token = sessionStorage.getItem("token");
 
       if (!token) {
-        setAuthorized(false);
         setLoading(false);
         return;
       }
 
       try {
-        const user = await getUser();
+        const account = await getUser();
 
-        if (user.role === "admin") {
-          setAuthorized(true);
+        if (DASHBOARD_ROLES.includes(account.role)) {
+          setUser(account);
         } else {
           sessionStorage.clear();
-          setAuthorized(false);
         }
       } catch {
         sessionStorage.clear();
-        setAuthorized(false);
       }
 
       setLoading(false);
     };
 
     checkAuth();
+
+    const handleUserUpdated = (e) => e.detail && setUser(e.detail);
+    window.addEventListener("sakani:user-updated", handleUserUpdated);
+    return () => window.removeEventListener("sakani:user-updated", handleUserUpdated);
   }, []);
 
   if (loading) {
@@ -45,11 +49,11 @@ function ProtectedRoute({ children }) {
     );
   }
 
-  if (!authorized) {
+  if (!user) {
     return <Navigate to="/login" replace />;
   }
 
-  return children;
+  return <CurrentUserContext.Provider value={user}>{children}</CurrentUserContext.Provider>;
 }
 
 export default ProtectedRoute;

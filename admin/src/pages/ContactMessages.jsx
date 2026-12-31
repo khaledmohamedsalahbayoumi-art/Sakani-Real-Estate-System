@@ -8,6 +8,8 @@ import {
   User,
   Trash2,
 } from "lucide-react";
+import { PERMISSIONS } from "../constants/permissions";
+import { useCan } from "../hooks/useCurrentUser";
 import { COFFEE } from "../constants/constants";
 import {
   getContactMessages,
@@ -21,6 +23,7 @@ function ContactMessages() {
   const [loading, setLoading] = useState(true);
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const canDelete = useCan()(PERMISSIONS.messagesDelete);
   const [messageToDelete, setMessageToDelete] = useState(null);
 
   useEffect(() => {
@@ -181,13 +184,13 @@ function ContactMessages() {
                         {t("عرض")}
                       </button>
 
-                      <button
+                      {canDelete && <button
                         onClick={() => setMessageToDelete(item)}
                         className="w-9 h-9 flex items-center justify-center rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition"
                         title={t("حذف الرسالة")}
                       >
                         <Trash2 size={16} />
-                      </button>
+                      </button>}
                     </div>
                   </td>
                 </tr>
