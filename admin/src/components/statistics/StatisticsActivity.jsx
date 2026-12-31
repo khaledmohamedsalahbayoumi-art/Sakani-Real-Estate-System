@@ -79,7 +79,7 @@ function StatisticsActivity({ activities = [], loading }) {
                   className="font-bold text-lg"
                   style={{ color: COFFEE.dark }}
                 >
-                  {activity.title}
+                  {t(activity.title)}
                 </h3>
 
                 <p className="text-zinc-500 mt-1">

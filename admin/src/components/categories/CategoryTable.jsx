@@ -35,7 +35,7 @@ function CategoryTable({ categories = [], onManage, onEdit, onDelete }) {
                   colSpan={4}
                   className="py-20 text-center text-zinc-500 font-semibold text-lg"
                 >
-                  {t("لا توجد أقسام حالياً. اضغط على")} t("+ إضافة قسم جديد") {t("للبدء.")}
+                  {t("لا توجد أقسام حالياً. اضغط على")} {t("+ إضافة قسم جديد")} {t("للبدء.")}
                 </td>
               </tr>
             ) : (

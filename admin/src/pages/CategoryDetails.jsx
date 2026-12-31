@@ -67,7 +67,9 @@ function CategoryDetails() {
       setLoading(true);
       const data = await getCategory(id);
       setCategory(data);
-      setProperties(data.properties || []);
+      setProperties(
+        (data.properties || []).map((p) => ({ ...p, category: { id: data.id, name: data.name } }))
+      );
     } catch (error) {
       errorToast(t("تعذر تحميل بيانات القسم"));
       console.error(error);

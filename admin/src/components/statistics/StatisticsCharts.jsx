@@ -93,7 +93,7 @@ function StatisticsCharts({ propertyDistribution = [], reservationStatus = [], l
           </div>
         ) : hasReservationData ? (
           <ResponsiveContainer width="100%" height={320}>
-            <BarChart data={reservationStatus}>
+            <BarChart data={reservationStatus.map((s) => ({ ...s, name: t(s.name) }))}>
 
               <CartesianGrid strokeDasharray="3 3" />
 

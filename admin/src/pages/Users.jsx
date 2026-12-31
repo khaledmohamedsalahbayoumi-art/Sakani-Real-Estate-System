@@ -513,7 +513,10 @@ function Users() {
                   className="w-full border border-zinc-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 bg-white"
                 >
                   <option value="admin">{t("مدير النظام (كامل الصلاحيات)")}</option>
-                  <option value="moderator">{t("مشرف لوحة التحكم")}</option>
+                  {/* المشرف لسه مالوش صلاحيات تفتح اللوحة، فبيظهر بس للحسابات القديمة */}
+                  {editingUser?.role === "moderator" && (
+                    <option value="moderator">{t("مشرف لوحة التحكم")}</option>
+                  )}
                 </select>
               </div>
 

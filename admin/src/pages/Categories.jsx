@@ -15,20 +15,16 @@ function Categories() {
 
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState([]);
-  const [setLoading] = useState(true);
   const [openForm, setOpenForm] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   const loadCategories = async () => {
     try {
-      setLoading(true);
       const data = await getCategories();
       setCategories(data);
     } catch (error) {
       errorToast(t("تعذر تحميل الأقسام"));
       console.error(error);
-    } finally {
-      setLoading(false);
     }
   };
 

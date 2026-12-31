@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Reservation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\MakesSakaniData;
 use Tests\TestCase;
@@ -39,6 +40,21 @@ class PropertyFeaturesTest extends TestCase
             ->assertJsonPath('top_viewed.0.title', 'الأكتر مشاهدة')
             ->assertJsonPath('top_viewed.0.views', 2)
             ->assertJsonCount(3, 'requests_by_source');
+    }
+
+    public function test_statistics_name_every_reservation_status_in_arabic(): void
+    {
+        $property = $this->makeProperty();
+        foreach (['pending', 'contacted'] as $status) {
+            Reservation::create([
+                'property_id' => $property->id, 'name' => 'عميل', 'phone' => '01000000000', 'status' => $status,
+            ]);
+        }
+
+        $names = $this->actingAs($this->makeAdmin(), 'sanctum')->getJson('/api/statistics')
+            ->assertOk()->json('reservation_status.*.name');
+
+        $this->assertEqualsCanonicalizing(['قيد الانتظار', 'تم التواصل'], $names);
     }
 
     public function test_sitemap_lists_only_properties_on_the_market(): void

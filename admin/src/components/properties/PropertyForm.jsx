@@ -111,7 +111,7 @@ function PropertyForm({
     if (property) {
       setPropertyData({
         category: property.category_id || property.category?.id || "",
-        section: property.property_type_id || property.propertyType?.id || "",
+        section: property.property_type_id || property.property_type?.id || "",
         location: property.location_id || property.location?.id || "",
         mapInput:
           property.latitude != null && property.longitude != null
@@ -516,7 +516,6 @@ function PropertyForm({
                 </div>
                 <div className="flex flex-wrap gap-3 mb-8">
                   {propertyTypes
-                    .filter(item => !propertyData.category || !item.category_id || item.category_id == propertyData.category || propertyTypes.length <= 6)
                     .map((item) => {
                       const selected = propertyData.section === item.id;
                       return (

@@ -38,9 +38,8 @@ class StatisticsController extends Controller
 
         // حالة طلبات الحجز
         $statusLabels = [
-            'pending'  => 'قيد الانتظار',
-            'accepted' => 'مقبول',
-            'rejected' => 'مرفوض',
+            'pending'   => 'قيد الانتظار',
+            'contacted' => 'تم التواصل',
         ];
 
         $reservationStatus = Reservation::selectRaw('status, COUNT(*) as total')
@@ -69,7 +68,7 @@ class StatisticsController extends Controller
             $activity->push([
                 'type'        => 'reservation',
                 'title'       => 'تم استلام طلب حجز جديد',
-                'description' => 'العميل: ' . $r->name,
+                'description' => $r->name,
                 'time'        => $r->created_at,
             ]);
         });

@@ -141,7 +141,7 @@ function PropertyPreviewModal({ property, onClose }) {
           {/* البيانات الأساسية */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
             <InfoCard icon={Layers} label={t("النوع")} value={property.category?.name} />
-            <InfoCard icon={Building2} label={t("القسم")} value={property.propertyType?.name} />
+            <InfoCard icon={Building2} label={t("القسم")} value={property.property_type?.name} />
             <InfoCard icon={MapPin} label={t("المكان")} value={property.location?.name} />
             <InfoCard icon={Ruler} label={t("المساحة")} value={property.area ? `${property.area} ${t("م²")}` : null} />
             <InfoCard icon={BedDouble} label={t("الغرف")} value={property.rooms} />

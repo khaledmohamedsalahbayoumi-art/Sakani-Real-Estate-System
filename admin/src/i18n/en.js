@@ -570,6 +570,11 @@ const en = {
   "تواصل معنا": "Contact us",
   "الفوتر": "Footer",
   "عام (اختيارات العقار ورسائل متفرقة)": "General (property options and messages)",
+  "قيد الانتظار": "Pending",
+  "تم إضافة عقار جديد": "New property added",
+  "تم استلام طلب حجز جديد": "New booking request received",
+  "تم إضافة مكان جديد": "New location added",
+  "تم إنشاء قسم جديد": "New section created",
 };
 
 export default en;
